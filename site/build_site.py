@@ -33,6 +33,17 @@ true, a non-empty checks list, and an sha256 inventory whose files are exactly t
 "<DEPTH_DIR name>/<path>" (for example "site_depth/u/pythia/d32/tstar/set.bin"), with the same hashes.
 
     TMPDIR=/var/tmp uv run --with numpy python site/build_site.py /var/tmp/tm_release --dev --depth /data/tm_depth/site_depth
+
+The "Layer states" tab and Experiments entry H1 (SPEC_HANKEL.md) are built only with --hankel PACK, the output of
+exp1/pack_hankel.py. PACK is copied to OUT/hk/, its facts.json becomes assets/x/hk.facts.json ({{fact:x.hk.<name>}}),
+and xsite/gen_h1.py writes the entry's chart payloads and checks its sentences against the data. A release build
+refuses unless the pack is the full run (not the pilot), complete (every unit, block, origin and cross-checkpoint grid,
+every run gate passed), matches its own inventory, was made from the current exp1/pack_hankel.py, hankel_analyze.py,
+hankel.py and SPEC_HANKEL.md, and its independent audit report (--hankel-audit, default PACK/../audit_hankel/report.json)
+passed with every required check group (HK_AUDIT_GROUPS), records the same source hashes (results.json, embeddings.npz,
+each unit's .npz, probe.json) and the sha256 of the pack's meta.json, and holds a sha256 inventory keyed
+"<PACK name>/<path>" equal to the pack's files. A --dev build includes an unaudited pack, lists these problems in the
+banner, and marks the tab and the entry "unaudited" (and "pilot data" for the pilot).
 """
 from __future__ import annotations
 
@@ -265,6 +276,96 @@ def procrustes_problems(fit: Path, audit_path: Path, depth: Path):
     return problems, report
 
 
+HK_ASSETS = ("hankel_tab.html", "js/hankel.js", "css/hankel.css")
+HK_CAP_BYTES = 40_000_000          # what the Layer states tab and entry H1 add to the site (the full pack is about 6 MB)
+HK_SCHEMA = "hankel-site-v1"
+# The independent audit of the layer-states pack must report checks in each of these groups, all passed:
+#   inputs      the source files (results.json, embeddings.npz, <unit>.npz, probe.json) hash to the recorded values, and
+#               the unit directories' gates and manifests are the ones the analysis read
+#   measures    M1 to M7 recomputed from the saved Gram matrices with the auditor's own code
+#   embeddings  every coordinate decoded from emb/*.bin against the eigenvectors of the auditor's own kernels
+#   rows_tokens each row's document, cut and the hover's token strings against probe.json
+#   charts      every plotted value in charts.json against the recomputed measures
+#   facts       every number in facts.json, and each sentence check in xsite/gen_h1.py, against the recomputed measures
+HK_AUDIT_GROUPS = ("inputs", "measures", "embeddings", "rows_tokens", "charts", "facts")
+
+
+# What turns the audited data into what readers see; the audit must record the hash of exactly these files, so a
+# passing report is not reused after a sentence, a sentence check or the tab's text changes.
+HK_PRESENTATION = ("xsite/gen_h1.py", "content/experiments/h1-layer-states.html", "content/experiments/_lede_hk.html",
+                   "hankel_tab.html", "js/hankel.js")
+
+
+def hk_presentation_sha256():
+    import hashlib
+    return hashlib.sha256(json.dumps({p: sha256_file(HERE / p) for p in HK_PRESENTATION}, sort_keys=True).encode()).hexdigest()
+
+
+def hankel_problems(pack: Path, audit_path: Path):
+    """Everything that makes the layer-states pack unfit to publish (empty list = fit), and the audit report read."""
+    problems = []
+    meta = build_x.read_json(pack / "meta.json")
+    if meta.get("schema") != HK_SCHEMA:
+        return [f"the pack's schema is {meta.get('schema')!r}, not {HK_SCHEMA!r}"], None
+    if meta.get("stage") != "full":
+        problems.append(f"this is the {meta.get('stage')} ({len(set(meta['rows']['documents']))} documents), not the full run")
+    if not meta.get("complete"):
+        for key, label in (("missing_units", "units missing"), ("missing_cross", "cross-checkpoint grids missing"),
+                           ("failed_gates", "blocks whose run gates did not pass")):
+            if meta.get(key):
+                problems.append(f"{label}: {', '.join(meta[key][:6])}{' …' if len(meta[key]) > 6 else ''}")
+    try:
+        sys.path.insert(0, str(ROOT / "exp1"))
+        import pack_hankel  # noqa: PLC0415
+        if meta.get("code_sha256") != pack_hankel.code_hash() or meta.get("spec_sha256") != pack_hankel.file_hash(pack_hankel.SPEC):
+            problems.append("the pack was made from other code (pack_hankel.py, hankel_analyze.py, hankel.py) or another SPEC_HANKEL.md than the current ones")
+    finally:
+        if sys.path and sys.path[0] == str(ROOT / "exp1"):
+            sys.path.pop(0)
+    listed = meta.get("files", {})
+    on_disk = {p.relative_to(pack).as_posix(): p for p in sorted(pack.rglob("*")) if p.is_file() and p.name != "meta.json"}
+    bad = sorted(set(on_disk) ^ set(listed)) + sorted(k for k in on_disk if k in listed and sha256_file(on_disk[k]) != listed[k]["sha256"])
+    if bad:
+        problems.append(f"{len(bad)} file(s) differ from the pack's own inventory: {', '.join(bad[:5])}")
+    if not audit_path.is_file():
+        problems.append(f"the independent layer-states audit report {audit_path} is missing")
+        return problems, None
+    report = build_x.read_json(audit_path)
+    checks = report.get("checks")
+    if report.get("passed") is not True or not isinstance(checks, list) or not checks:
+        problems.append("the independent layer-states audit did not pass")
+    else:
+        groups = {}
+        for c in checks:
+            groups.setdefault(c.get("group"), []).append(c.get("passed") is True)
+        absent = [g for g in HK_AUDIT_GROUPS if g not in groups]
+        failed = sorted(str(g) for g, v in groups.items() if not all(v))
+        if absent:
+            problems.append(f"the audit has no checks in group(s) {', '.join(absent)}")
+        if failed:
+            problems.append(f"audit checks failed in group(s) {', '.join(failed)}")
+    if report.get("sources") != meta.get("sources"):
+        problems.append("the audit checked other source files than the pack was made from (sources differ)")
+    if report.get("presentation_sha256") != hk_presentation_sha256():
+        problems.append("the audit checked other page text or sentence checks than these (presentation_sha256 differs: "
+                        + ", ".join(HK_PRESENTATION) + ")")
+    if report.get("pack_meta_sha256") != sha256_file(pack / "meta.json"):
+        problems.append("the audit was run against another pack (its recorded meta.json hash differs)")
+    inv = report.get("inventory")
+    if not isinstance(inv, dict) or inv.get("algorithm") != "sha256" or not isinstance(inv.get("files"), dict):
+        problems.append("the layer-states audit report has no sha256 inventory, so it cannot vouch for the files")
+        return problems, report
+    prefix = pack.name + "/"
+    audited = {k[len(prefix):]: v for k, v in inv["files"].items() if k.startswith(prefix)}
+    everything = {**{k: sha256_file(p) for k, p in on_disk.items()}, "meta.json": sha256_file(pack / "meta.json")}
+    diff = sorted(set(everything) ^ set(audited)) + sorted(k for k in everything if k in audited and audited[k] != everything[k])
+    if diff:
+        problems.append(f"{len(diff)} layer-states file(s) not as the audit verified them: {', '.join(diff[:5])}")
+    if inv.get("digest") is not None and inv["digest"] != canonical_digest(inv["files"]):
+        problems.append("the layer-states audit inventory's digest does not match its own file list")
+    return problems, report
+
+
 def strip_fit(text: str, keep: bool) -> str:
     """The tab's markup about the fit sits between <!--FIT--> and <!--/FIT-->: kept (markers dropped) or removed."""
     if keep:
@@ -288,7 +389,8 @@ def depth_sets_table(meta):
 class Builder:
     def __init__(self, data: Path, out: Path, dev: bool, allow_placeholders: bool, note: str | None = None,
                  depth: Path | None = None, depth_audit: Path | None = None, depth_release: Path | None = None,
-                 fit: Path | None = None, fit_audit: Path | None = None):
+                 fit: Path | None = None, fit_audit: Path | None = None, hankel: Path | None = None,
+                 hankel_audit: Path | None = None):
         self.data, self.dev, self.allow, self.note = data.resolve(), dev, allow_placeholders, note
         self.depth = depth.resolve() if depth else None
         self.depth_audit = (depth_audit or (self.depth.parent / "audit_depth" / "report.json")) if self.depth else None
@@ -299,10 +401,14 @@ class Builder:
             self.fit = (fit or (default_fit if default_fit.is_dir() else None))
             self.fit = self.fit.resolve() if self.fit else None
             self.fit_audit = (fit_audit or (self.fit.parent / "audit_procrustes" / "report.json")) if self.fit else None
-        else:
-            self.fit = self.fit_audit = None
             require((self.depth_release / "units").is_dir(), self.depth_release,
                     "no units/: not the release exp1/depth.py wrote (entry D1 reads its placement measures; pass --depth-release)")
+        else:
+            self.fit = self.fit_audit = None
+        self.hk = hankel.resolve() if hankel else None
+        self.hk_audit = (hankel_audit or (self.hk.parent / "audit_hankel" / "report.json")) if self.hk else None
+        if self.hk:
+            require((self.hk / "meta.json").is_file(), self.hk, "no meta.json: not the output of exp1/pack_hankel.py")
         requested = out.absolute()
         self.out = out.resolve()
         if (requested.is_symlink() or self.out in (ROOT, HERE) or self.out in ROOT.parents or self.out.is_file()
@@ -321,6 +427,10 @@ class Builder:
             if self.fit:
                 fp, self.fit_report = procrustes_problems(self.fit, self.fit_audit, self.depth)
                 problems += [f"Depth embedding, Procrustes fits: {p}" for p in fp]
+        self.hk_report, self.hk_problems = None, []
+        if self.hk:
+            self.hk_problems, self.hk_report = hankel_problems(self.hk, self.hk_audit)
+            problems += [f"Layer states: {p}" for p in self.hk_problems]
         if problems and not self.dev:
             raise BuildError("not fit for a release build:\n  - " + "\n  - ".join(problems) + "\n(use --dev for a development build)")
         self.problems = problems
@@ -344,6 +454,11 @@ class Builder:
         else:
             for name in DEPTH_ASSETS[1:]:
                 (self.out / name).unlink()
+        if self.hk:
+            self.copy_hankel(xdir)
+        else:
+            for name in HK_ASSETS[1:]:
+                (self.out / name).unlink()
         for name in GENERATORS:
             t = time.time()
             module = __import__(name)
@@ -357,9 +472,19 @@ class Builder:
             except gen_d1.ClaimError as e:
                 raise BuildError(str(e)) from e
             log(f"gen_d1 (Experiments entry D1, from dd/ and {self.depth_release}): {time.time() - t:.1f} s")
+        if self.hk:
+            t = time.time()
+            import gen_h1  # noqa: PLC0415
+            try:
+                gen_h1.run_hankel(self.out / "hk", xdir)
+            except gen_h1.ClaimError as e:
+                raise BuildError(str(e)) from e
+            log(f"gen_h1 (Experiments entry H1, from hk/): {time.time() - t:.1f} s")
         self.assemble(xdir)
         if self.depth:
             self.check_depth_size()
+        if self.hk:
+            self.check_hankel_size()
         for css in (self.out / "css").rglob("*.css"):
             build_x.check_css(css.read_text(encoding="utf-8"), css)
         files = [p for p in self.out.rglob("*") if p.is_file()]
@@ -424,6 +549,46 @@ class Builder:
         log(f"depth: the tab adds {added:,} bytes ({added / 1e6:.2f} MB; cap {DEPTH_CAP_BYTES / 1e6:g} MB); "
             f"{sum(u['status'] == 'packed' for u in m['units'].values())} of {len(m['units'])} embeddings packed")
 
+    def copy_hankel(self, xdir):
+        """Copy the pack to hk/; a release checks the copy against the passing report read before the build."""
+        shutil.copytree(self.hk, self.out / "hk")
+        hk = self.out / "hk"
+        if not self.dev:
+            report = self.hk_report
+            require(report is not None and report.get("passed") is True, self.hk_audit, "layer-states audit did not pass")
+            prefix = self.hk.name + "/"
+            audited = {k[len(prefix):]: v for k, v in report["inventory"]["files"].items() if k.startswith(prefix)}
+            copied = {p.relative_to(hk).as_posix(): sha256_file(p) for p in sorted(hk.rglob("*")) if p.is_file()}
+            if copied != audited:
+                raise BuildError("the copied layer-states files do not match the layer-states audit inventory")
+        self.hk_meta = build_x.read_json(hk / "meta.json")
+        shutil.copy2(hk / "facts.json", xdir / "hk.facts.json")
+
+    def check_hankel_size(self):
+        page = (self.out / "index.html").read_text(encoding="utf-8")
+        a = page.index('<section class="tab-panel" id="tab-layers"')
+        b = page.index('<section class="tab-panel"', a + 10)
+        added = (sum(p.stat().st_size for p in (self.out / "hk").rglob("*") if p.is_file())
+                 + sum((self.out / n).stat().st_size for n in HK_ASSETS[1:]) + len(page[a:b].encode("utf-8"))
+                 + sum((self.out / "assets" / "x" / n).stat().st_size for n in ("hk.facts.json", "h1-layer-states.json", "h1-layer-states.facts.json")))
+        if added > HK_CAP_BYTES:
+            raise BuildError(f"the Layer states tab adds {added / 1e6:.1f} MB, above the {HK_CAP_BYTES / 1e6:g} MB cap")
+        log(f"layer states: the tab and entry add {added:,} bytes ({added / 1e6:.2f} MB; cap {HK_CAP_BYTES / 1e6:g} MB); "
+            f"{self.hk_meta['stage']} data, {len(self.hk_meta['units'])} units, {'audited' if not self.hk_problems else 'NOT audited'}")
+
+    def hk_watermark(self):
+        """The visible mark on the tab and the entry when the pack is not an audited release (dev builds only)."""
+        if not self.hk or not self.hk_problems:
+            return ""
+        pilot = self.hk_meta.get("stage") == "pilot"
+        esc = build_x.html.escape
+        lead = ("Unaudited pilot data, not results." if pilot else "Unaudited data, not results.")
+        why = (f"This is the pilot ({len(set(self.hk_meta['rows']['documents']))} documents, trained weights only), built for "
+               "development; no independent audit has checked it." if pilot else "No passing independent audit covers these files.")
+        items = "".join(f"<li>{esc(p)}</li>" for p in self.hk_problems)
+        return (f'<div class="hk-watermark" role="note"><b>{esc(lead)}</b> {esc(why)}'
+                f'<details><summary>Why this is not publishable</summary><ul>{items}</ul></details></div>')
+
     def stamp(self):
         """Version the site's own scripts and styles so a browser never mixes a cached old module with new HTML."""
         import hashlib
@@ -462,11 +627,18 @@ class Builder:
                      ('{{DEPTH_CSS}}', '<link rel="stylesheet" href="css/depth.css">\n'))
         else:
             depth = (("{{DEPTH_PANEL}}", ""), ("{{DEPTH_TAB_LINK}}", ""), ("{{DEPTH_CSS}}", ""))
-        for key, val in (*depth, ("{{VIEWER}}", (HERE / "viewer_tab.html").read_text(encoding="utf-8")),
+        if self.hk:
+            hk_panel = (HERE / "hankel_tab.html").read_text(encoding="utf-8")
+            hk = (('{{HK_PANEL}}', f'  <section class="tab-panel" id="tab-layers" data-tab="layers" hidden>\n{hk_panel}  </section>\n'),
+                  ('{{HK_TAB_LINK}}', '      <a role="tab" href="#layers" data-tab="layers"><span class="tab-long">Layer states</span><span class="tab-short">Layers</span></a>\n'),
+                  ('{{HK_CSS}}', '<link rel="stylesheet" href="css/hankel.css">\n'))
+        else:
+            hk = (("{{HK_PANEL}}", ""), ("{{HK_TAB_LINK}}", ""), ("{{HK_CSS}}", ""))
+        for key, val in (*depth, *hk, ("{{VIEWER}}", (HERE / "viewer_tab.html").read_text(encoding="utf-8")),
                          ("{{CONTENT_EXPERIMENTS}}", experiments),
                          ("{{CONTENT_METHOD}}", (HERE / "content" / "method.html").read_text(encoding="utf-8")),
                          ("{{DEV_BANNER}}", self.banner()),
-                         ("{{BUILD_DATE}}", dt.date.today().isoformat())):
+                         ("{{BUILD_DATE}}", dt.date.today().isoformat()), ("{{HK_WATERMARK}}", self.hk_watermark())):
             page = page.replace(key, val)
         page = re.sub(r'((?:href|src)="(?:css/[a-z]+\.css|js/main\.js))"', rf'\1?v={self.version}"', page)
         page = build_x.fact_sub(page, facts, "index.html")
@@ -495,10 +667,12 @@ def main():
     ap.add_argument("--procrustes", type=Path, help="the Procrustes fit pack (exp1/procrustes_depth.py pack; default DEPTH's "
                     "sibling site_procrustes/ when it exists); a release needs its passing audit, paired with DEPTH")
     ap.add_argument("--procrustes-audit", type=Path, help="fit audit report (default PROCRUSTES/../audit_procrustes/report.json)")
+    ap.add_argument("--hankel", type=Path, help="packed Layer states data (exp1/pack_hankel.py output); adds the tab and entry H1")
+    ap.add_argument("--hankel-audit", type=Path, help="layer-states audit report (default HANKEL/../audit_hankel/report.json)")
     a = ap.parse_args()
     try:
         Builder(a.data, a.out, a.dev, a.allow_placeholders, a.dev_note, a.depth, a.depth_audit, a.depth_release,
-                a.procrustes, a.procrustes_audit).run()
+                a.procrustes, a.procrustes_audit, a.hankel, a.hankel_audit).run()
     except (BuildError, OSError, KeyError, ValueError) as e:
         ap.exit(1, f"build failed: {e}\n")
 

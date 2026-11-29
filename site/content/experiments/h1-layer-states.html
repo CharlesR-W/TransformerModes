@@ -1,0 +1,231 @@
+<section class="experiment" id="x-h1-layer-states" data-group="Layer states">
+<h2>Which earlier text does one block of a model tell apart?</h2>
+{{HK_WATERMARK}}
+<p class="x-scope"><b>Tested:</b> one block at a time of {{fact:x.hk.model.pythia}}, {{fact:x.hk.model.mamba}} and
+{{fact:x.hk.model.olmo}}, five blocks each (the first, a quarter, half and three quarters of the way through, and the
+last). {{fact:x.hk.rows}} prefixes: {{fact:x.hk.documents}} Pile documents (numbered {{fact:x.hk.row_docs}}), each cut after
+{{fact:x.hk.cut_first}}, {{fact:x.hk.cut_first}} + {{fact:x.hk.cut_step}}, … up to {{fact:x.hk.cut_last}} tokens. {{fact:x.hk.probes}} probes
+(possible next inputs) from documents {{fact:x.hk.bank_a_docs}} and {{fact:x.hk.bank_b_docs}}. This is the
+<b>{{fact:x.hk.stage_word}}</b>. {{fact:x.hk.random_note}} An exploratory study: it describes these checkpoints and
+texts and tests no hypothesis.</p>
+
+<p class="x-answer"><strong>In every block measured, how a block answers new inputs separates prefixes of different
+documents far more than unstructured prefixes would be separated, while prefix length separates them no more than
+about what unstructured prefixes would.</strong> Between documents lies {{fact:x.hk.m7.document.D_dot.min}} to
+{{fact:x.hk.m7.document.D_dot.max}} of the variation among prefixes, against {{fact:x.hk.m7.document.unstructured}} if prefixes
+had no structure; the block's own output on the same prefixes puts {{fact:x.hk.m7.document.out.min}} to
+{{fact:x.hk.m7.document.out.max}} there (lower in {{fact:x.hk.m7.doc_above_out}} of {{fact:x.hk.blocks_trained}} blocks). Between cut
+positions lies {{fact:x.hk.m7.cut.D_dot.min}} to {{fact:x.hk.m7.cut.D_dot.max}}, against {{fact:x.hk.m7.cut.unstructured}} for
+unstructured prefixes.</p>
+
+<div class="x-hkdiagram" role="img" aria-label="How the measurement works: a prefix and a probe go into one block; its answer, minus its answer after the separator alone, is one cell of the answer table; prefixes are compared by their rows">
+<svg class="hk-diagram" viewBox="0 0 730 150" aria-hidden="true">
+  <g class="hk-d-prefix"><rect x="6" y="54" width="26" height="24" rx="3"/><rect x="34" y="54" width="26" height="24" rx="3"/><rect x="62" y="54" width="26" height="24" rx="3"/><rect x="90" y="54" width="26" height="24" rx="3"/></g>
+  <rect class="hk-d-probe" x="122" y="54" width="26" height="24" rx="3"/>
+  <text x="6" y="44">prefix p (separator + t tokens)</text><text x="112" y="98">probe a</text><text x="112" y="112">(from another document)</text>
+  <path class="hk-d-arrow" d="M154 66h30m-6-5 6 5-6 5"/>
+  <rect class="hk-d-block" x="190" y="40" width="96" height="52" rx="6"/><text x="238" y="64" text-anchor="middle" class="strong">one block</text><text x="238" y="80" text-anchor="middle">of the model</text>
+  <path class="hk-d-arrow" d="M290 66h30m-6-5 6 5-6 5"/>
+  <text x="326" y="58">its answer to a, minus</text><text x="326" y="72">its answer to a after the</text><text x="326" y="86">separator alone</text>
+  <path class="hk-d-arrow" d="M452 66h26m-6-5 6 5-6 5"/>
+  <g class="hk-d-table"><rect x="486" y="18" width="128" height="96" rx="3"/><rect class="row" x="486" y="52" width="128" height="16"/><path d="M518 18v96M550 18v96M582 18v96"/></g>
+  <text x="550" y="132" text-anchor="middle">answer table: row p, a block of columns per probe</text>
+  <path class="hk-d-arrow" d="M620 66h24m-6-5 6 5-6 5"/>
+  <g class="hk-d-cloud"><circle cx="664" cy="48" r="3.6"/><circle cx="676" cy="60" r="3.6"/><circle cx="688" cy="44" r="3.6"/><circle cx="694" cy="86" r="3.6"/><circle cx="706" cy="76" r="3.6"/><circle cx="680" cy="70" r="3.6" class="on"/></g>
+  <text x="636" y="112">a dot per prefix</text>
+</svg>
+<p>Rows are compared by their dot product, averaged over probes. The eigenvectors of that comparison table give each
+prefix its coordinates, which the <a href="#layers">Layer states tab</a> plots for all three models side by side.</p>
+</div>
+
+<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m7_document" data-height="250">
+  <div class="live-body"></div>
+  <figcaption><b>Plotted:</b> for each model (panel) and block (relative depth), the share of the variation among
+  prefixes that lies between documents, with zero at the average prefix: the answer table (circles), the block's output
+  (grey diamonds) and its write, output minus input (light diamonds). The line is the share unstructured prefixes would
+  give, (documents − 1)/(prefixes − 1).</figcaption>
+</figure>
+<p class="x-read"><b>Read it as:</b> the answer table separates documents well above the no-structure line in every
+block, and above the block's own output in most.</p>
+
+<div class="x-numbers">
+  <div><b>{{fact:x.hk.m7.document.D_dot.min}}–{{fact:x.hk.m7.document.D_dot.max}}</b><span>of the variation among prefixes lies between documents</span><small>answer table · {{fact:x.hk.blocks_trained}} blocks · no structure: {{fact:x.hk.m7.document.unstructured}}</small></div>
+  <div><b>{{fact:x.hk.m1.average.modes_90.min}}–{{fact:x.hk.m1.average.modes_90.max}}</b><span>modes hold 90% of that variation</span><small>of at most {{fact:x.hk.m1.ceiling}} with this many prefixes</small></div>
+  <div><b>{{fact:x.hk.m4.within_1.min}}–{{fact:x.hk.m4.within_1.max}}</b><span>similarity of prefixes one token apart</span><small>{{fact:x.hk.m4.within_max.min}}–{{fact:x.hk.m4.within_max.max}} at {{fact:x.hk.m4.offset_max}} apart</small></div>
+  <div><b>{{fact:x.hk.m2.below_1pct}}</b><span>blocks where under 1% of the write depends on the prefix</span><small>{{fact:x.hk.m2.below_1pct_where}}</small></div>
+</div>
+
+<h3 id="x-h1-layer-states-what">What was computed</h3>
+<div class="x-tablewrap">
+<table class="x-defs">
+  <thead><tr><th>Quantity</th><th>Definition</th><th>Symbols and choices</th><th>Code</th></tr></thead>
+  <tbody>
+  <tr><td>Answer</td><td>$R_{p,a} = F(x_0, \dots, x_t, a)$</td><td>$F$: one block, run on the activations $x_0 \dots x_t$ that reach it for prefix $p$ (document cut after $t$ tokens; $x_0$ is the separator token), then on the probe $a$ as one more input; $R_{p,a}$ is its output at that last position, a vector of the model's width. Probes are activations recorded at the same block from other documents.</td><td>exp1/hankel.py: OneBlock, response_table</td></tr>
+  <tr><td>Answer table</td><td>$D_{p,a} = R_{p,a} - R_{\varnothing,a}$</td><td>$R_{\varnothing,a}$: the answer to the same probe after the separator alone. Subtracting it changes no distance between prefixes; it only puts zero at the separator-only state.</td><td>exp1/hankel.py: response_table</td></tr>
+  <tr><td>Comparison of two prefixes</td><td>$K(p,p') = \frac{1}{P} \sum_a D_{p,a} \cdot D_{p',a}$</td><td>$P$ = {{fact:x.hk.probes}} probes; a plain dot product, nothing learned.</td><td>exp1/hankel.py: grams</td></tr>
+  <tr><td>Modes and coordinates</td><td>$K = U \Lambda U^\top$; coordinate $k$ of prefix $p$ is $U_{pk}\sqrt{\lambda_k}$</td><td>$\lambda_1 \ge \lambda_2 \ge \dots$ the eigenvalues; mode $k$ is column $k$ of $U$. "Average prefix" origin: the same with $K$ centred, so zero is the average prefix.</td><td>exp1/hankel_analyze.py: eig, centre</td></tr>
+  <tr><td>Share between documents (or cuts)</td><td>variation of the per-document averages ÷ all variation</td><td>with zero at the average prefix; unstructured prefixes give (groups − 1)/(prefixes − 1).</td><td>exp1/hankel_analyze.py: unit_measures (M7)</td></tr>
+  <tr><td>Overlap of two spaces</td><td>$\lVert U_r^\top U'^{}_r \rVert_F^2 / r$</td><td>the first $r$ modes of two kernels on the same prefixes; 1 = the same space, about $r$/prefixes for unrelated ones. <b>Flagged</b> (hollow marks, crosses) when either kernel has two modes within {{fact:x.hk.tie_pct}}% of each other at the cut $r$, or $\lambda_r$ is numerically zero: then the space is not well defined and the number is not read.</td><td>exp1/hankel_analyze.py: overlap, degenerate</td></tr>
+  </tbody>
+</table>
+</div>
+<p>Code: <code>exp1/hankel.py</code> (the measurement), <code>exp1/hankel_analyze.py</code> (every measure below),
+<code>exp1/pack_hankel.py</code> (this page's data). Spec: <code>SPEC_HANKEL.md</code>.</p>
+
+<h3 id="x-h1-layer-states-q1">1 · How many directions do the answers use?</h3>
+<p class="x-answer"><strong>Measured from the separator-only state, one common direction holds much of the answers'
+change; among prefixes, the variation is spread over many modes.</strong> With zero at the separator-only state, the
+direction of the average prefix holds {{fact:x.hk.m1.given.common.min}} to {{fact:x.hk.m1.given.common.max}} of the total, and
+{{fact:x.hk.m1.given.modes_90.min}} to {{fact:x.hk.m1.given.modes_90.max}} modes hold 90%. With zero at the average prefix,
+{{fact:x.hk.m1.average.modes_90.min}} to {{fact:x.hk.m1.average.modes_90.max}} modes hold 90%, of at most
+{{fact:x.hk.m1.ceiling}} (the number of prefixes bounds it, so these counts are not a property of the block alone).</p>
+<figure class="live x-wide-fig" data-live="lines" data-src="assets/x/h1-layer-states.json#spectra_average" data-height="250">
+  <div class="live-body"></div>
+  <figcaption><b>Plotted:</b> zero at the average prefix: the first 64 singular values ($\sqrt{\lambda_k}$) of each block's
+  comparison table, each divided by the largest, on a log scale; one line per block, darker deeper in the model.</figcaption>
+</figure>
+<p class="x-read"><b>Read it as:</b> no block's variation among prefixes collapses onto a few modes at this sample size.</p>
+<details class="x-more">
+  <summary>With zero at the separator-only state, and the table of counts <span class="x-count">(2)</span></summary>
+  <figure class="live x-wide-fig" data-live="lines" data-src="assets/x/h1-layer-states.json#spectra_given" data-height="250">
+    <div class="live-body"></div>
+    <figcaption><b>Plotted:</b> as above with zero at the separator-only state: mode 1 is mostly the common direction.</figcaption>
+  </figure>
+  <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#spectra_table">
+    <div class="live-body"></div>
+    <figcaption>Modes holding 90% of the total, participation ratio ((Σλ)² / Σλ², an effective number of modes) and the
+    share along the common direction, for both origins.</figcaption>
+  </figure>
+</details>
+
+<h3 id="x-h1-layer-states-q2">2 · How much of what a block writes depends on the prefix?</h3>
+<p class="x-answer"><strong>It ranges from almost nothing to about half, depending on the block.</strong> Of what a
+block writes for a probe (its output minus that input), {{fact:x.hk.m2.share.min}} to {{fact:x.hk.m2.share.max}} differs
+between prefixes; the rest is the same whatever came before. It is under 1% in {{fact:x.hk.m2.below_1pct_where}}. Largest
+per model: {{fact:x.hk.model.pythia}} {{fact:x.hk.m2.pythia.max}} (block {{fact:x.hk.m2.pythia.max_block}}),
+{{fact:x.hk.model.mamba}} {{fact:x.hk.m2.mamba.max}} (block {{fact:x.hk.m2.mamba.max_block}}), {{fact:x.hk.model.olmo}}
+{{fact:x.hk.m2.olmo.max}} (block {{fact:x.hk.m2.olmo.max_block}}).</p>
+<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m2" data-height="240">
+  <div class="live-body"></div>
+  <figcaption><b>Plotted:</b> the share of the block's write that differs between two prefixes drawn at random, by
+  relative depth, one colour per model; right: only between prefixes of the same length.</figcaption>
+</figure>
+<p class="x-read"><b>Read it as:</b> in some blocks the prefix changes a large part of the block's answer; in
+{{fact:x.hk.m2.below_1pct_where}} it changes almost none.</p>
+
+<h3 id="x-h1-layer-states-q3">3 · Are prefixes a few tokens apart nearly the same state?</h3>
+<p class="x-answer"><strong>Yes, and prefixes of the same document stay more alike than prefixes of another document
+at the same cuts.</strong> In the first two documents, cut at every position up to {{fact:x.hk.dense_max}}, the cosine
+between the answer rows of two prefixes one token apart is {{fact:x.hk.m4.within_1.min}} to {{fact:x.hk.m4.within_1.max}};
+{{fact:x.hk.m4.offset_max}} tokens apart it is {{fact:x.hk.m4.within_max.min}} to {{fact:x.hk.m4.within_max.max}}, against
+{{fact:x.hk.m4.other_max.min}} to {{fact:x.hk.m4.other_max.max}} for the other document at the same two cuts. The same
+document is the more alike in {{fact:x.hk.m4.within_above_other}} of {{fact:x.hk.m4.comparisons}} comparisons (every block and
+distance).</p>
+<figure class="live x-wide-fig" data-live="lines" data-src="assets/x/h1-layer-states.json#m4" data-height="240">
+  <div class="live-body"></div>
+  <figcaption><b>Plotted:</b> average cosine between the answer rows of two prefixes against the number of tokens between
+  their cuts: same document (solid, dots) and the other document at the same two cuts (dotted), at three depths.</figcaption>
+</figure>
+<p class="x-read"><b>Read it as:</b> nearby prefixes are nearly the same state; the gap to the other document is what
+the document adds beyond position. Shown as measured, nothing removed.</p>
+
+<h3 id="x-h1-layer-states-q4">4 · Does the picture depend on which probes are used?</h3>
+<p class="x-answer"><strong>The two independent probe banks give similar spaces where the comparison can be read,
+but the probe matters: different probes draw different distinctions.</strong> Banks drawn from different documents give
+first-{{fact:x.hk.rank}}-mode spaces overlapping {{fact:x.hk.m3.unflagged.min}} to {{fact:x.hk.m3.unflagged.max}} in the
+{{fact:x.hk.m3.unflagged.n}} blocks where the comparison is readable ({{fact:x.hk.m3.flagged}} of {{fact:x.hk.m3.total}} cut through
+near-equal modes and are not read). Of the differences between prefixes, {{fact:x.hk.m3b.differences.min}} to
+{{fact:x.hk.m3b.differences.max}} depends on the probe (0 would mean every probe draws the same distinction).</p>
+<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m3" data-height="240">
+  <div class="live-body"></div>
+  <figcaption><b>Plotted:</b> overlap of the first {{fact:x.hk.rank}} modes from bank A's probes and from bank B's (zero at
+  the average prefix), using the first 8, 16 and all {{fact:x.hk.probes_per_bank}} probes of each bank; hollow = flagged.</figcaption>
+</figure>
+<p class="x-read"><b>Read it as:</b> readable overlaps are high; many comparisons are flagged, so stability is
+established only for some blocks.</p>
+<details class="x-more">
+  <summary>How much depends on the probe <span class="x-count">(1 figure)</span></summary>
+  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m3b" data-height="230">
+    <div class="live-body"></div>
+    <figcaption><b>Plotted:</b> the share that would be lost by averaging the answers over probes first: of the change
+    from the separator-only state (left) and of the differences between prefixes (right).</figcaption>
+  </figure>
+  <p class="x-read"><b>Read it as:</b> the stability above is not because the answer ignores the probe.</p>
+</details>
+
+<h3 id="x-h1-layer-states-q5">5 · Is it a different arrangement from the block's current output?</h3>
+<p class="x-answer"><strong>Yes.</strong> Against the block's own output on the same prefixes, the first
+{{fact:x.hk.rank}} modes overlap {{fact:x.hk.m5.overlap_unflagged.min}} to {{fact:x.hk.m5.overlap_unflagged.max}} in the
+{{fact:x.hk.m5.overlap_unflagged.n}} readable blocks ({{fact:x.hk.m5.flagged}} flagged), and the distances between prefixes in
+the two correlate {{fact:x.hk.m5.distcorr.min}} to {{fact:x.hk.m5.distcorr.max}}.</p>
+<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m5" data-height="230">
+  <div class="live-body"></div>
+  <figcaption><b>Plotted:</b> left: overlap of the first {{fact:x.hk.rank}} modes of the answer table with those of the block's
+  output (zero at the average prefix; hollow = flagged); right: correlation of all pairwise distances between prefixes.</figcaption>
+</figure>
+<p class="x-read"><b>Read it as:</b> what a block would answer next and what it outputs now arrange prefixes differently.</p>
+
+<h3 id="x-h1-layer-states-q6">6 · Do the three models arrange the same prefixes alike?</h3>
+<p class="x-answer"><strong>Not established by this data.</strong> At matched relative depth, {{fact:x.hk.m6.flagged}} of
+{{fact:x.hk.m6.cells}} comparisons are flagged. In the other {{fact:x.hk.m6.unflagged}}, the first {{fact:x.hk.rank}} modes overlap
+{{fact:x.hk.m6.overlap_unflagged.min}} to {{fact:x.hk.m6.overlap_unflagged.max}}, above the largest overlap obtained by
+pairing the documents wrongly (keeping the cuts) in {{fact:x.hk.m6.above_null_max}} of them; that largest value is
+{{fact:x.hk.m6.null_max_unflagged.min}} to {{fact:x.hk.m6.null_max_unflagged.max}}. {{fact:x.hk.null_note}}</p>
+<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_D_dot_average_trained" data-height="250">
+  <div class="live-body"></div>
+  <figcaption><b>Plotted:</b> for each pair of models, at matched relative depth: overlap of the first {{fact:x.hk.rank}} modes
+  on the same prefixes (orange; hollow = flagged) beside the same overlap after re-pairing whole documents at matching
+  cuts (average and largest, diamonds) and after shuffling prefixes freely (average).</figcaption>
+</figure>
+<p class="x-read"><b>Read it as:</b> agreement that matching the right document adds is the gap between the orange mark
+and the diamonds; with this few documents and this many flags it is not read as a finding.</p>
+<details class="x-more">
+  <summary>Every pair of blocks <span class="x-count">(1 figure)</span></summary>
+  <figure class="live x-wide-fig" data-live="heatmap" data-src="assets/x/h1-layer-states.json#m6grid_trained">
+    <div class="live-body"></div>
+    <figcaption><b>Plotted:</b> overlap of the first {{fact:x.hk.rank}} modes for every pair of blocks of two models (zero at the
+    average prefix); × marks a flagged cell (not read); hover gives the largest re-paired value.</figcaption>
+  </figure>
+</details>
+
+<details class="x-more">
+  <summary>Variation between cut positions <span class="x-count">(1 figure)</span></summary>
+  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m7_cut" data-height="240">
+    <div class="live-body"></div>
+    <figcaption><b>Plotted:</b> as the lead figure, for the share between cut positions (prefix lengths).</figcaption>
+  </figure>
+  <p class="x-read"><b>Read it as:</b> length by itself separates prefixes no more than about what no structure would.</p>
+</details>
+
+<h3 id="x-h1-layer-states-not">What this does not establish</h3>
+<ul class="x-caveats">
+  <li><b>One step only.</b> Each probe is a single next input. The page measures how many directions this table of
+  one-step answers uses, not how much a block remembers: what affects only later steps is invisible here.</li>
+  <li><b>Probes are imposed.</b> They are activations from other documents, put after the prefix; they are not natural
+  continuations of it.</li>
+  <li><b>Three different models.</b> They differ in width, size, training data and kind of block (attention in
+  {{fact:x.hk.model.pythia}} and {{fact:x.hk.model.olmo}}, a recurrent mixer in {{fact:x.hk.model.mamba}}); a difference between them is
+  not an effect of one of these alone.</li>
+  <li><b>The random-weights twin</b> is one seed of each model's configuration: it changes the inputs to the block, the
+  probes and the block at once, so trained against random is "this seed", not the effect of training one block.
+  {{fact:x.hk.random_note}}</li>
+  <li><b>Small sample.</b> {{fact:x.hk.documents}} documents and {{fact:x.hk.probes}} probes; the number of modes for 90% is bounded by
+  the number of prefixes. {{fact:x.hk.null_note}}</li>
+</ul>
+
+<details class="x-more">
+  <summary>Design choices (from the spec, SPEC_HANKEL.md) <span class="x-count">(5)</span></summary>
+  <div class="x-tablewrap"><table class="x-decisions">
+    <thead><tr><th>#</th><th>Decision</th><th>Chosen</th><th>Alternative not taken</th></tr></thead>
+    <tbody>
+    <tr><td>1</td><td>Origin</td><td>the separator-only state; the average prefix shown beside it (distances do not depend on it)</td><td>zero write (output equal to input); the raw output</td></tr>
+    <tr><td>2</td><td>How the answers are computed</td><td>the block alone, replayed on recorded inputs (one code path for all three models; checked against an intervention on the whole model and against the model's own next step; largest relative error {{fact:x.hk.gate_max_error}})</td><td>editing the model's cache</td></tr>
+    <tr><td>3</td><td>Prefixes</td><td>every {{fact:x.hk.cut_step}}th cut in many documents; two documents at every cut for the nearby-prefix curve</td><td>every cut of a few documents</td></tr>
+    <tr><td>4</td><td>Probes</td><td>activations from other documents, imposed</td><td>natural continuations</td></tr>
+    <tr><td>5</td><td>Steps</td><td>one next input</td><td>longer continuations (later)</td></tr>
+    </tbody>
+  </table></div>
+</details>
+
+<p class="x-links"><a href="#layers">Layer states tab</a> · <a href="https://github.com/CharlesR-W/TransformerModes/blob/main/SPEC_HANKEL.md">Spec: SPEC_HANKEL.md</a> · <a href="https://github.com/CharlesR-W/TransformerModes/blob/main/exp1/hankel_analyze.py">Code: hankel_analyze.py</a> · <a class="x-top" href="#experiments">All experiments</a></p>
+</section>

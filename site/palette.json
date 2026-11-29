@@ -6,6 +6,7 @@
     "o-other": "#9d9b94", "o-far": "#2a78d6", "o-near": "#eb6834",
     "t-paper": "#fcfcfb", "t-far": "#92b9eb", "t-near": "#f69b7a", "t-burn": "#e9e8e3",
     "c-corpus": "#15956a", "c-own": "#6250d6",
+    "k-pythia": "#2a78d6", "k-olmo": "#eb6834", "k-mamba": "#1baf7a",
     "seq": ["#e9f1fc", "#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"],
     "neg": "#2166ac", "mid": "#d3d2cc", "pos": "#b2182b",
     "good": "#0a7d0a", "bad": "#b42323"
@@ -16,6 +17,7 @@
     "o-other": "#77756f", "o-far": "#3987e5", "o-near": "#d95926",
     "t-paper": "#1a1a19", "t-far": "#315c92", "t-near": "#8c4227", "t-burn": "#262523",
     "c-corpus": "#199e70", "c-own": "#9085e9",
+    "k-pythia": "#3987e5", "k-olmo": "#d95926", "k-mamba": "#199e70",
     "seq": ["#0d2340", "#12305a", "#184f95", "#256abf", "#3987e5", "#6da7ec", "#9ec5f4", "#cde2fb"],
     "neg": "#6da7ec", "mid": "#3a3936", "pos": "#e66767",
     "good": "#3cc13c", "bad": "#f07070"

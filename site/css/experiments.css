@@ -223,6 +223,8 @@ figure.live:not([data-rendered]) .live-body, .live .live-body:empty { min-height
 .chart-legend .k i.mk.square { border-radius: 1px; }
 .chart-legend .k i.mk.diamond { border-radius: 1px; transform: rotate(45deg) scale(.85); }
 .chart-legend .k i.mk.hollow { background: transparent; box-shadow: inset 0 0 0 1.6px var(--c); }
+.chart-legend .k i.mk-cross { font-style: normal; font: 600 13px/1 var(--sans); color: var(--fg); width: auto; height: auto; background: none; }
+svg text.hm-mark { font: 600 13px/1 var(--sans); fill: var(--fg); opacity: .85; }
 .chart-wrap text.note { font-size: 10.5px; fill: var(--ink-2); }
 .chart-wrap text.na { font-size: 10.5px; fill: var(--mute); }
 .chart-wrap text.reflab { font-size: 10.5px; fill: var(--mute); }

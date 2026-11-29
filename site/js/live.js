@@ -7,7 +7,9 @@ import { h, lineChart, heatmap, barChart, dotChart, histChart, stackChart, point
 
 const css = (v, d) => getComputedStyle(document.documentElement).getPropertyValue(v).trim() || d;
 // pythia / olmo: the two models in entry D1, the colours the Depth embedding tab gives them (css/depth.css)
-const ROLE = { other: "--o-other", far: "--o-far", near: "--o-near", corpus: "--c-corpus", own: "--c-own", ink: "--fg", mute: "--mute", mute2: "--mute-2", wash: "--line", accent: "--accent", pythia: "--dp-cat-1", olmo: "--dp-cat-2" };
+// pythia / olmo / mamba: the checkpoint colours (palette.json k-*; Pythia and OLMo as the Depth tab draws them); seq0..seq7: the sequential ramp
+const ROLE = { other: "--o-other", far: "--o-far", near: "--o-near", corpus: "--c-corpus", own: "--c-own", ink: "--fg", mute: "--mute", mute2: "--mute-2", wash: "--line", accent: "--accent", pythia: "--k-pythia", olmo: "--k-olmo", mamba: "--k-mamba",
+  ...Object.fromEntries([...Array(8).keys()].map(i => [`seq${i}`, `--seq-${i}`])) };
 const colour = (name, i = 0) => name && ROLE[name] ? css(ROLE[name], "#888") : name && name.startsWith("#") ? name : css(["--fg", "--mute", "--mute-2"][i % 3], "#555");
 const hexRgb = x => { const v = parseInt(x.replace("#", ""), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; };
 const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
@@ -70,10 +72,11 @@ function legendFor(kind, o) {
         : h("i", { class: "ln", style: { background: s.dash ? `repeating-linear-gradient(90deg, ${c} 0 ${s.dash === "dot" ? 2 : 4}px, transparent ${s.dash === "dot" ? 2 : 4}px ${s.dash === "dot" ? 5 : 7}px)` : c } });
       items.push(h("span", { class: "k" }, key, s.name));
     });
-    if (kind === "points" && (o.panels || [o]).some(p => p.series.some(s => (s.hollow || []).some(Boolean)))) items.push(h("span", { class: "k" }, h("i", { class: "mk circle hollow", style: { "--c": colour("mute") } }), "hollow: fails the completeness rule (E3)"));
-    if (kind === "points") items.push(h("span", { class: "k" }, h("i", { class: "whisk" }), "5–95% over documents"));
+    if (kind === "points" && (o.panels || [o]).some(p => p.series.some(s => (s.hollow || []).some(Boolean)))) items.push(h("span", { class: "k" }, h("i", { class: "mk circle hollow", style: { "--c": colour("mute") } }), o.hollowLabel || "hollow: fails the completeness rule (E3)"));
+    if (kind === "points" && o.interval !== false) items.push(h("span", { class: "k" }, h("i", { class: "whisk" }), o.intervalLabel || "5–95% over documents"));
     if ((first.series || []).some(s => s.band)) items.push(h("span", { class: "k" }, h("i", { class: "band" }), "band: middle half over heads"));
   }
+  if (kind === "heatmap" && o.markLabel && (o.panels || [o]).some(p => (p.marks || []).some(r => r.some(Boolean)))) items.push(h("span", { class: "k" }, h("i", { class: "mk-cross" }, "×"), o.markLabel));
   return items.length ? h("div", { class: "chart-legend fig-legend" }, ...items) : null;
 }
 
@@ -96,7 +99,7 @@ export async function render(fig) {
       const grid = h("div", { class: `chart-panels${o.mobile_stack ? " mobile-stack" : ""}`, style: { "--cols": o.cols || Math.min(o.panels.length, 2) } });
       body.append(grid);
       const boxes = o.panels.map(p => { const b = h("div", { class: "chart-box" }); grid.append(h("div", { class: "chart-panel" }, p.title ? h("p", { class: "chart-title", text: p.title }) : null, p.sub ? h("p", { class: "chart-sub", text: p.sub }) : null, b)); return b; });
-      const shared = ["categories", "segments", "segcolors", "ylabel", "xlabel", "short", "maxAgreement"];
+      const shared = ["categories", "segments", "segcolors", "ylabel", "xlabel", "short", "maxAgreement", "yscale", "xticklabels", "xname", "fmt", "yrange", "zrange", "zlabel", "rowlabel", "collabel", "hollowText"];
       const reserveTop = o.panels.some(p => p.notes || p.zero_near);
       const draw = () => o.panels.forEach((p, i) => {
         const q = { ...p, reserveTop };

@@ -1,0 +1,160 @@
+    <div class="hk" id="hk" data-state="loading">
+{{HK_WATERMARK}}
+      <header class="hk-head">
+        <h1>Earlier text, placed by how one block answers what comes next</h1>
+        <p>Each dot is one <b>prefix</b>: the start of a document, cut after some number of tokens. One block of a
+        model reads the prefix, and is then asked how it would answer each of {{fact:x.hk.probes}} possible next
+        inputs. Prefixes the block answers alike sit close together. The three plots show the same
+        {{fact:x.hk.rows}} prefixes in three models; the slider moves all three to the same relative depth.</p>
+      </header>
+      <details class="primer hk-primer" id="hk-primer">
+        <summary><span>Primer: what a dot is, how its position is computed, what the controls mean</span><span class="primer-hint">every index in a sentence · click to fold</span></summary>
+        <div class="primer-grid">
+          <section class="pc pc-wide" id="hk-p-how">
+            <svg class="pc-fig hk-diagram" viewBox="0 0 640 118" role="img" aria-label="Diagram: a prefix goes into one block; each probe is appended as the next input; the block's answers form one row of the answer table">
+              <g class="hk-d-prefix"><rect x="4" y="34" width="22" height="20" rx="3"/><rect x="28" y="34" width="22" height="20" rx="3"/><rect x="52" y="34" width="22" height="20" rx="3"/><rect x="76" y="34" width="22" height="20" rx="3"/></g>
+              <rect class="hk-d-probe" x="104" y="34" width="22" height="20" rx="3"/>
+              <text x="4" y="26">prefix p: separator + t tokens</text><text x="98" y="72">probe a</text>
+              <path class="hk-d-arrow" d="M132 44h26m-6-5 6 5-6 5"/>
+              <rect class="hk-d-block" x="164" y="22" width="78" height="44" rx="6"/><text x="203" y="48" text-anchor="middle">one block</text>
+              <path class="hk-d-arrow" d="M246 44h26m-6-5 6 5-6 5"/>
+              <g class="hk-d-table"><rect x="280" y="10" width="150" height="80" rx="3"/><rect class="row" x="280" y="38" width="150" height="14"/>
+                <path d="M317 10v80M355 10v80M392 10v80"/></g>
+              <text x="355" y="104" text-anchor="middle">answer table: row per prefix, columns per probe</text>
+              <path class="hk-d-arrow" d="M436 50h26m-6-5 6 5-6 5"/>
+              <g class="hk-d-cloud"><circle cx="500" cy="36" r="3.4"/><circle cx="514" cy="46" r="3.4"/><circle cx="522" cy="30" r="3.4"/><circle cx="566" cy="64" r="3.4"/><circle cx="580" cy="56" r="3.4"/><circle cx="590" cy="70" r="3.4"/><circle cx="548" cy="44" r="3.4" class="on"/></g>
+              <text x="508" y="104">a dot per prefix</text>
+            </svg>
+            <h3>How a dot's position is computed</h3>
+            <p>A <b>prefix</b> <i>p</i> is a document cut after <i>t</i> tokens. The block is given the activations that
+            reach it for the prefix (the model's own run of the text), and then one more input, a <b>probe</b> <i>a</i>:
+            an activation recorded at the same block from a different document. The block's output for that last input
+            is its <b>answer</b> to the probe after this prefix. From every answer the answer to the same probe after the
+            separator token alone is subtracted, so a row of the <b>answer table</b> says how this prefix changes the
+            block's answers. Two prefixes are compared by the dot product of their rows, averaged over probes; the
+            eigenvectors of that table of comparisons (its Gram matrix), each scaled by the square root of its
+            eigenvalue, are the <b>modes</b>, and a dot's coordinates on the two axes are two of its modes. Nothing is
+            trained or fitted.</p>
+          </section>
+          <section class="pc" id="hk-p-dot">
+            <h3>A dot is a prefix</h3>
+            <p>{{fact:x.hk.documents}} Pile documents (numbered {{fact:x.hk.row_docs}}), each cut at
+            {{fact:x.hk.cuts_per_document}} places: after {{fact:x.hk.cut_first}}, {{fact:x.hk.cut_first}} + {{fact:x.hk.cut_step}}, … up to
+            {{fact:x.hk.cut_last}} tokens. Hover a dot (tap on a phone) to read its document, its cut and the last
+            {{fact:x.hk.tail}} tokens of the prefix; the same prefix is ringed in the other two plots.</p>
+          </section>
+          <section class="pc" id="hk-p-probes">
+            <h3>Probes</h3>
+            <p>{{fact:x.hk.probes}} probes: {{fact:x.hk.probes_per_bank}} positions drawn at random from documents
+            {{fact:x.hk.bank_a_docs}} and {{fact:x.hk.probes_per_bank}} from documents {{fact:x.hk.bank_b_docs}}, none of them a row
+            document. Each model's probe is its own activation at the block's input at that position. Probes are
+            imposed inputs, not natural continuations of the prefix, and only one step is asked: two prefixes that
+            differ only in what the block would do two inputs later look the same here.</p>
+          </section>
+          <section class="pc" id="hk-p-depth">
+            <h3>Block: the slider</h3>
+            <p>Each model is measured at five blocks: the first, a quarter, half and three quarters of the way
+            through, and the last. {{fact:x.hk.model.pythia}}: blocks {{fact:x.hk.model.pythia.chosen}} of 0–{{fact:x.hk.model.pythia.last}};
+            {{fact:x.hk.model.mamba}}: {{fact:x.hk.model.mamba.chosen}} of 0–{{fact:x.hk.model.mamba.last}};
+            {{fact:x.hk.model.olmo}}: {{fact:x.hk.model.olmo.chosen}} of 0–{{fact:x.hk.model.olmo.last}}. ← and → step the slider.</p>
+          </section>
+          <section class="pc" id="hk-p-origin">
+            <h3>Origin: where zero is</h3>
+            <p><b>Separator-only state</b>: zero is the block's answers after the separator token alone, so mode 1
+            mostly measures how far a prefix has moved the block from that state. <b>Average prefix</b>: zero is the
+            average of the prefixes shown, so the modes describe how prefixes differ from one another. The distances
+            between dots are the same under both; only the axes change.</p>
+          </section>
+          <section class="pc" id="hk-p-modes">
+            <h3>Axes are modes</h3>
+            <p>Modes are numbered <i>k</i> = 1, 2, … from the largest; {{fact:x.hk.modes}} are carried here. Each plot's
+            caption gives the share of the whole table's variation each plotted mode holds. A mode within
+            {{fact:x.hk.tie_pct}}% of a neighbour (in singular value) is marked <b>near-tied</b>: such modes can mix,
+            so the single axis is not meaningful on its own. A mode's sign is arbitrary.</p>
+          </section>
+          <section class="pc" id="hk-p-models">
+            <h3>Three models side by side</h3>
+            <p>{{fact:x.hk.model.pythia}} ({{fact:x.hk.model.pythia.blocks}} blocks, width {{fact:x.hk.model.pythia.width}}),
+            {{fact:x.hk.model.mamba}} ({{fact:x.hk.model.mamba.blocks}} blocks, width {{fact:x.hk.model.mamba.width}}; a recurrent
+            model without attention) and {{fact:x.hk.model.olmo}} ({{fact:x.hk.model.olmo.blocks}} blocks, width
+            {{fact:x.hk.model.olmo.width}}) read exactly the same prefixes. Their axes are <b>not matched</b>: mode 2 of one need
+            not resemble mode 2 of another. The models also differ in size, width and training data, so a difference
+            between plots is not a difference of architecture alone.</p>
+          </section>
+          <section class="pc" id="hk-p-colour">
+            <h3>Colour and paths</h3>
+            <p><b>Document</b>: up to 8 documents in colour at once, the rest grey; click names in the key to choose.
+            <b>Cut</b>: the prefix's length, from {{fact:x.hk.cut_first}} to {{fact:x.hk.cut_last}} tokens along the ramp shown in the key. <b>Path</b>: one
+            document's prefixes joined in reading order, the others faded.</p>
+          </section>
+          <section class="pc pc-wide" id="hk-p-index">
+            <h3>Every index on this page</h3>
+            <p><b>p</b>: a prefix (a document and a cut). <b>t</b>: the cut, the number of tokens after the separator,
+            {{fact:x.hk.cut_first}} to {{fact:x.hk.cut_last}}. <b>a</b>: a probe, 1 to {{fact:x.hk.probes}}. <b>k</b>: a mode, 1 to
+            {{fact:x.hk.modes}}. <b>Block</b>: a block's number in its own model, counted from 0. <b>Depth</b> 0, ¼, ½, ¾,
+            last: where that block sits in its model.</p>
+          </section>
+        </div>
+      </details>
+
+      <div class="hk-grid">
+        <section class="hk-stage" aria-label="Plots">
+          <div class="hk-transport">
+            <div class="hk-where"><div class="hk-blockhead" id="hk-blockhead" aria-live="polite">–</div>
+              <div class="hk-blocksub" id="hk-blocksub"></div></div>
+            <div class="hk-track">
+              <input type="range" id="hk-depth" min="0" max="4" step="1" value="0" aria-label="Relative depth of the block">
+              <div class="hk-ticks" aria-hidden="true"><span>0</span><span>¼</span><span>½</span><span>¾</span><span>last</span></div>
+            </div>
+          </div>
+          <div class="hk-card">
+            <div id="hk-legend" class="hk-legend"></div>
+            <p class="hk-hint"><span class="mouse-only">Hover a dot to read its prefix; the same prefix is ringed in the other plots. ← → step the block.</span><span class="touch-only">Tap a dot to read its prefix.</span></p>
+            <div class="hk-plots" id="hk-plots"></div>
+            <div id="hk-status" class="hk-status" role="status">loading…</div>
+          </div>
+          <details class="hk-card hk-notes">
+            <summary>Display choices made for this page</summary>
+            <div class="hk-tablewrap"><table class="hk-choices">
+              <thead><tr><th>Choice</th><th>Here</th><th>Alternative</th></tr></thead>
+              <tbody>
+                <tr><td>Axis limits</td><td>each axis holds the middle 99% of its mode's coordinates; the few prefixes beyond are drawn on the frame's edge as open circles and counted</td><td>every prefix inside the frame</td></tr>
+                <tr><td>Scale</td><td>each plot on its own scale (the models' answers differ in size)</td><td>one scale for all three</td></tr>
+                <tr><td>Precision</td><td>coordinates stored as 16-bit whole numbers, one scale per mode</td><td>full precision (the analysis files)</td></tr>
+                <tr><td>Kernel</td><td>the study's primary one: change from the separator-only state, plain dot product, averaged over probes</td><td>the sensitivities in the Experiments entry (block's write, cosine, probe-equalised)</td></tr>
+              </tbody>
+            </table></div>
+          </details>
+          <div id="hk-tip" class="hk-tip" role="status"></div>
+        </section>
+
+        <aside class="hk-ctl" id="hk-controls" aria-label="Layer states controls">
+          <section class="hk-group">
+            <h2>Weights</h2>
+            <div class="hk-seg" role="radiogroup" aria-label="Weights" id="hk-weights"></div>
+            <p class="hk-hint" id="hk-weights-hint"></p>
+          </section>
+          <section class="hk-group">
+            <h2>Origin</h2>
+            <div class="hk-seg" role="radiogroup" aria-label="Origin" id="hk-origin"></div>
+          </section>
+          <section class="hk-group">
+            <h2>Axes</h2>
+            <div class="hk-axes">
+              <label class="hk-field">x: mode<select id="hk-ax"></select></label>
+              <label class="hk-field">y: mode<select id="hk-ay"></select></label>
+            </div>
+          </section>
+          <section class="hk-group">
+            <h2>Colour</h2>
+            <div class="hk-seg" role="radiogroup" aria-label="Colour" id="hk-colour"></div>
+          </section>
+          <section class="hk-group">
+            <h2><label for="hk-path">Path</label></h2>
+            <select id="hk-path"></select>
+            <p class="hk-hint">One document's prefixes joined in reading order.</p>
+          </section>
+          <p class="hk-hint"><a href="#experiments/x-h1-layer-states">What this study measured and found →</a></p>
+        </aside>
+      </div>
+    </div>

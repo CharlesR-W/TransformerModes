@@ -84,6 +84,26 @@ Experiments entry D1.
   share under 10%); standalone per-layer curves carry no near-tie flags; the final D1 text was not re-read by the
   reviewer of its draft; unspecified conventions the auditor had to infer are listed in its report.
 
+### Layer states: past–future response of one block (site part, 2026-11-29)
+
+The study is specified in `SPEC_HANKEL.md` (measurement `exp1/hankel.py`, runner `exp1/hankel_modal.py`, measures
+`exp1/hankel_analyze.py`). Its site part: `exp1/pack_hankel.py` packs an analysis directory (results.json,
+embeddings.npz, `<unit>.npz`) and the probe's token strings into site data (`meta.json`, `emb/<unit>.bin`,
+`charts.json`, `facts.json`); `site/hankel_tab.html` + `js/hankel.js` + `css/hankel.css` are the "Layer states" tab
+(the three checkpoints' embeddings of the same prefixes side by side, block slider by relative depth);
+`site/content/experiments/h1-layer-states.html` + `xsite/gen_h1.py` are entry H1 (figures from `charts.json`, every
+qualitative sentence checked against the facts at build time). Tests: `exp1/test_pack_hankel.py`.
+
+```bash
+OPENBLAS_NUM_THREADS=3 uv run --with numpy python exp1/pack_hankel.py <analysis dir> /data/tm_acts/probe/probe.json <pack dir>
+TMPDIR=/data/tmp uv run --with numpy python site/build_site.py /data/tmp/var-tmp-archive-2026-11-28/tm_release --dev \
+  --depth /data/tm_depth_modal/site_depth --hankel <pack dir> --out <out dir>
+```
+
+A release build refuses the study unless the pack is the complete full run made from the current code and spec and
+an independent audit (`<pack dir>/../audit_hankel/report.json`, check groups in `build_site.HK_AUDIT_GROUPS`) passed
+with matching sources and inventory; a `--dev` build marks the tab and entry "unaudited". Not audited or published yet.
+
 ## Later (owner's list)
 
 - **A retrieval-style baseline.** Embed the same contexts with a sentence-embedding model (SentenceTransformers or

@@ -1,8 +1,8 @@
 // Page shell (adapted from the DepthEmbedding site): hash router (#viewer?<state>, #depth?<state>, #experiments/<entry>,
 // #method/<id>), maths, heading anchors, and lazy live charts in Experiments and Method (js/live.js).
-// The tabs are the panels the build included (the Depth embedding tab only when it was built with --depth).
+// The tabs are the panels the build included (Depth embedding only with --depth, Layer states only with --hankel).
 const TABS = [...document.querySelectorAll(".tab-panel")].map(p => p.dataset.tab);
-let viewer = null, depth = null;
+let viewer = null, depth = null, layers = null;
 
 function resolveHash() {
   const raw = decodeURIComponent(location.hash.slice(1));
@@ -41,6 +41,16 @@ async function route() {
       depth = window.__depth = new DepthView(document.getElementById("dp"));
     }
     await depth.show(query);
+    if (anchor) scrollToAnchor(anchor);
+    return;
+  }
+  if (tab === "layers") {
+    document.title = "Layer states · TransformerModes";
+    if (!layers) {
+      const { LayersView } = await import("./hankel.js");
+      layers = window.__layers = new LayersView(document.getElementById("hk"));
+    }
+    await layers.show(query);
     if (anchor) scrollToAnchor(anchor);
     return;
   }
@@ -140,7 +150,7 @@ async function renderFigure(f) {
 function maths() {
   window.renderMathInElement(document.body, {
     delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\[", right: "\\]", display: true }, { left: "$", right: "$", display: false }, { left: "\\(", right: "\\)", display: false }],
-    ignoredClasses: ["no-math", "tooltip", "vw", "dp"], throwOnError: false,
+    ignoredClasses: ["no-math", "tooltip", "vw", "dp", "hk-plots"], throwOnError: false,
   });
 }
 function anchors() {

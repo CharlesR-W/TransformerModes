@@ -18,10 +18,11 @@ XDIR = HERE / "content" / "experiments"
 ID = re.compile(r"[a-z][a-z0-9-]*")
 FACT = re.compile(r"\{\{\s*fact:([^{}]+)\}\}")
 LIVE_KINDS = ("lines", "heatmap", "bars", "dots", "hist", "stack", "points", "table", "agreement", "paired")
-GROUPS = {"stage-a": "Stage A: the neighbour census", "depth": "Depth embedding"}
+GROUPS = {"stage-a": "Stage A: the neighbour census", "depth": "Depth embedding", "layers": "Layer states"}
 # An entry with "requires": "<name>" is included only when the build wrote assets/x/<name>.facts.json (D1 needs the
-# depth pack: build_site.py --depth). The lede addition _lede_<name>.html follows the same rule.
-REQUIRES = {"depth"}
+# depth pack: build_site.py --depth; H1 needs the layer-states pack: --hankel). The lede addition _lede_<name>.html
+# follows the same rule.
+REQUIRES = {"depth", "hk"}
 SHOW_CARDS = False
 
 

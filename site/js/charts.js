@@ -219,9 +219,13 @@ export function heatmap(container, o) {
       for (let c = 0; c < nc; c++) {
         const v = Z[r][c];
         const rect = el("rect", { x: ml + c * cw + .5, y: mt + r * ch + .5, width: cw - 1, height: ch - 1, rx: 1.5, fill: Number.isFinite(v) ? o.color((v - zl) / (zh - zl)) : css("--line-2", "#efeee9") }, svg);
+        // optional marks [r][c]: a cross drawn over a flagged cell (its value is shown but not to be read)
+        const marked = o.marks && o.marks[r] && o.marks[r][c];
+        if (marked) { const t = el("text", { x: ml + c * cw + cw / 2, y: mt + r * ch + ch / 2 + 4, "text-anchor": "middle", class: "hm-mark" }, svg); t.textContent = "×"; t.style.pointerEvents = "none"; }
+        const extra = o.extra && o.extra[r] && o.extra[r][c] ? Object.entries(o.extra[r][c]).map(([name, value]) => ({ name, value: String(value) })) : [];
         rect.addEventListener("pointermove", ev => showTip(ev.clientX, ev.clientY, tipRows(null, [
           { name: o.rowlabel || "row", value: String(o.rows[r]) }, { name: o.collabel || "column", value: String(o.cols[c]) },
-          { name: o.zlabel || "value", value: Number.isFinite(v) ? zfmt(v) : "n/a" }])));
+          { name: o.zlabel || "value", value: (Number.isFinite(v) ? zfmt(v) : "n/a") + (marked ? " · flagged, not interpreted" : "") }, ...extra])));
         rect.addEventListener("pointerleave", hideTip);
       }
     }
@@ -577,7 +581,7 @@ export function pointChart(container, o) {
       const hollow = s.hollow && s.hollow[i], r = 4.2, cy = Y(v);
       const st = hollow ? { fill: surf, stroke: s.color, "stroke-width": 1.7 } : { fill: s.color, stroke: surf, "stroke-width": 1.2 };
       const shape = s.marker === "diamond" ? el("path", { d: `M${cx},${cy - r * 1.3}L${cx + r * 1.15},${cy}L${cx},${cy + r * 1.3}L${cx - r * 1.15},${cy}Z`, ...st }, g) : el("circle", { cx, cy, r, ...st }, g);
-      shape.addEventListener("pointermove", ev => showTip(ev.clientX, ev.clientY, tipRows(`${o.xname || "memory "}${c(i)}`, [{ name: s.name, value: vf(v) + (s.lo && Number.isFinite(s.lo[i]) ? ` (5–95%: ${vf(s.lo[i])} to ${vf(s.hi[i])})` : "") + (hollow ? " · ineligible" : ""), color: s.color }])));
+      shape.addEventListener("pointermove", ev => showTip(ev.clientX, ev.clientY, tipRows(`${o.xname || "memory "}${c(i)}`, [{ name: s.name, value: vf(v) + (s.lo && Number.isFinite(s.lo[i]) ? ` (5–95%: ${vf(s.lo[i])} to ${vf(s.hi[i])})` : "") + (hollow ? ` · ${o.hollowText || "ineligible"}` : ""), color: s.color }])));
       shape.addEventListener("pointerleave", hideTip);
     });
   });
