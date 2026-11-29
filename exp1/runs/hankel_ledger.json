@@ -1,0 +1,320 @@
+{
+ "caps": {
+  "pilot": 1.0,
+  "total": 15.0
+ },
+ "calls": [
+  {
+   "stage": "pilot",
+   "unit": "pythia_trained",
+   "call_id": "fc-01M8MJE8B56JQ70CY8X07QRKBD",
+   "reserved_usd": 0.31611839999999997,
+   "launched": "2026-11-29T21:12:40Z",
+   "attempt": "first",
+   "error": "cancelled: container could not import the runner module (never started work); reservation kept"
+  },
+  {
+   "stage": "pilot",
+   "unit": "mamba_trained",
+   "call_id": "fc-01M8MJE8W7EC05E6EAN3NP4R5N",
+   "reserved_usd": 0.31611839999999997,
+   "launched": "2026-11-29T21:12:40Z",
+   "attempt": "first",
+   "error": "cancelled: container could not import the runner module (never started work); reservation kept"
+  },
+  {
+   "stage": "pilot",
+   "unit": "olmo_trained",
+   "call_id": "fc-01M8MJE98R3VYJJWWD6H8ZFK6R",
+   "reserved_usd": 0.31611839999999997,
+   "launched": "2026-11-29T21:12:41Z",
+   "attempt": "first",
+   "error": "cancelled: container could not import the runner module (never started work); reservation kept"
+  },
+  {
+   "stage": "pilot",
+   "unit": "pythia_trained",
+   "attempt": "20261129T212046Z",
+   "reserved_usd": 0.31611839999999997,
+   "call_id": "fc-01M8MJX4GNTPQNNMCYE4S1TD0S",
+   "launched": "2026-11-29T21:20:46Z",
+   "result": {
+    "passed": true,
+    "seconds": 116.876956455,
+    "estimated_usd": 0.0734129063445336,
+    "checkpoint": "pythia",
+    "weights": "trained",
+    "attempt": "20261129T212046Z",
+    "longest_row_seconds": {
+     "0": 0.06615838500000137,
+     "3": 0.0558379729999956,
+     "6": 0.056717500999994286,
+     "9": 0.055622956999997086,
+     "11": 0.05540111200001263
+    },
+    "replay_seconds": {
+     "0": 16.120440604,
+     "3": 16.271743436,
+     "6": 16.612165370999996,
+     "9": 16.786793625,
+     "11": 16.783720859
+    },
+    "cuda_peak_bytes": 1900110336
+   }
+  },
+  {
+   "stage": "pilot",
+   "unit": "mamba_trained",
+   "attempt": "20261129T212048Z",
+   "reserved_usd": 0.31611839999999997,
+   "call_id": "fc-01M8MJX62GN80KQFKXWAGR5ZJ2",
+   "launched": "2026-11-29T21:20:48Z",
+   "result": {
+    "passed": true,
+    "seconds": 293.029269958,
+    "estimated_usd": 0.12800603134538335,
+    "checkpoint": "mamba",
+    "weights": "trained",
+    "attempt": "20261129T212048Z",
+    "longest_row_seconds": {
+     "0": 0.3336404689999881,
+     "6": 0.2487149899999963,
+     "12": 0.23954502100002628,
+     "18": 0.23379732900002637,
+     "23": 0.23488723299999492
+    },
+    "replay_seconds": {
+     "0": 46.462781984,
+     "6": 46.73401064000001,
+     "12": 46.929659560999994,
+     "18": 46.632759534,
+     "23": 46.487146322
+    },
+    "cuda_peak_bytes": 3733217280
+   }
+  },
+  {
+   "stage": "pilot",
+   "unit": "olmo_trained",
+   "attempt": "20261129T212050Z",
+   "reserved_usd": 0.31611839999999997,
+   "call_id": "fc-01M8MJX7M9XBSEZCKQKX89E2DP",
+   "launched": "2026-11-29T21:20:50Z",
+   "result": {
+    "passed": true,
+    "seconds": 765.137570136,
+    "estimated_usd": 0.2743218357365491,
+    "checkpoint": "olmo",
+    "weights": "trained",
+    "attempt": "20261129T212050Z",
+    "longest_row_seconds": {
+     "0": 0.5717023230000109,
+     "4": 0.5381528310000476,
+     "8": 0.5421423149999782,
+     "12": 0.5408183289999897,
+     "15": 0.5404409369998575
+    },
+    "replay_seconds": {
+     "0": 141.15751990999996,
+     "4": 140.43921037799998,
+     "8": 140.7832002890001,
+     "12": 140.7356490389999,
+     "15": 140.7087540330001
+    },
+    "cuda_peak_bytes": 9703840256
+   }
+  },
+  {
+   "id": "f8f4ba1a1bef4029b52c152b3f6e921c",
+   "stage": "full",
+   "unit": "pythia_trained",
+   "attempt": "20261129T215558Z-f8f4ba",
+   "reserved_usd": 0.5020704,
+   "call_id": "fc-01M8MMXK3QSY8XEB9ZKH2T0AZ0",
+   "launched": "2026-11-29T21:55:58Z",
+   "result": {
+    "passed": true,
+    "seconds": 809.420300278,
+    "estimated_usd": 0.28804593946215773,
+    "checkpoint": "pythia",
+    "weights": "trained",
+    "attempt": "20261129T215558Z-f8f4ba",
+    "longest_row_seconds": {
+     "0": 0.1416917739999981,
+     "3": 0.1266693339999847,
+     "6": 0.13063346300003786,
+     "9": 0.12908464899999217,
+     "11": 0.12723363300005985
+    },
+    "replay_seconds": {
+     "0": 136.56148333099998,
+     "3": 137.35423027900003,
+     "6": 136.559990471,
+     "9": 138.095397295,
+     "11": 137.24396458800004
+    },
+    "cuda_peak_bytes": 3366939136
+   }
+  },
+  {
+   "id": "d5ce903c7229479b8e9557e9b6d68858",
+   "stage": "full",
+   "unit": "pythia_init",
+   "attempt": "20261129T215559Z-d5ce90",
+   "reserved_usd": 0.5020704,
+   "call_id": "fc-01M8MMXKMF7HBT1HDAJJWSNA99",
+   "launched": "2026-11-29T21:55:59Z",
+   "result": {
+    "passed": true,
+    "seconds": 753.553987974,
+    "estimated_usd": 0.27073185195290206,
+    "checkpoint": "pythia",
+    "weights": "init",
+    "attempt": "20261129T215559Z-d5ce90",
+    "longest_row_seconds": {
+     "0": 0.14185185800000255,
+     "3": 0.12088660899999581,
+     "6": 0.1237048870000308,
+     "9": 0.12091582499999731,
+     "11": 0.12313708400006362
+    },
+    "replay_seconds": {
+     "0": 120.40987509499999,
+     "3": 126.93081406499999,
+     "6": 126.814074146,
+     "9": 126.77464765100007,
+     "11": 126.18375159499999
+    },
+    "cuda_peak_bytes": 3366939136
+   }
+  },
+  {
+   "id": "7335a2e4c15b428f846ef28783de1fff",
+   "stage": "full",
+   "unit": "mamba_trained",
+   "attempt": "20261129T215600Z-7335a2",
+   "reserved_usd": 1.3388544,
+   "call_id": "fc-01M8MMXMAX34N806EMPY3PA68F",
+   "launched": "2026-11-29T21:56:00Z",
+   "result": {
+    "passed": true,
+    "seconds": 1876.056273666,
+    "estimated_usd": 0.6186177603345667,
+    "checkpoint": "mamba",
+    "weights": "trained",
+    "attempt": "20261129T215600Z-7335a2",
+    "longest_row_seconds": {
+     "0": 0.495114424999997,
+     "6": 0.4309643700000265,
+     "12": 0.44450963299993873,
+     "18": 0.4473929709999993,
+     "23": 0.4400998910000453
+    },
+    "replay_seconds": {
+     "0": 338.31617867100005,
+     "6": 337.74375679400003,
+     "12": 337.954891654,
+     "18": 338.2766106040001,
+     "23": 338.46553539499996
+    },
+    "cuda_peak_bytes": 4787268608
+   }
+  },
+  {
+   "id": "df92a3a562f64910b0d008669def91a7",
+   "stage": "full",
+   "unit": "mamba_init",
+   "attempt": "20261129T215601Z-df92a3",
+   "reserved_usd": 1.3388544,
+   "call_id": "fc-01M8MMXMTWPSWJP92EG9SZ7B9C",
+   "launched": "2026-11-29T21:56:01Z",
+   "result": {
+    "passed": false,
+    "seconds": 1812.4985044320001,
+    "estimated_usd": 0.5989199364935655,
+    "checkpoint": "mamba",
+    "weights": "init",
+    "attempt": "20261129T215601Z-df92a3",
+    "longest_row_seconds": {
+     "0": 0.44238117700000146,
+     "6": 0.3970918029999666,
+     "12": 0.39818404800007556,
+     "18": 0.3980014310000115,
+     "23": 0.4224427890001152
+    },
+    "replay_seconds": {
+     "0": 334.946534218,
+     "6": 337.96644730099996,
+     "12": 339.6772731299999,
+     "18": 339.3880343449998,
+     "23": 339.09510590800005
+    },
+    "cuda_peak_bytes": 4787268608
+   }
+  },
+  {
+   "id": "1427d86a7dff4e36925cdc50048d3bbe",
+   "stage": "full",
+   "unit": "olmo_trained",
+   "attempt": "20261129T215601Z-1427d8",
+   "reserved_usd": 3.0124223999999997,
+   "call_id": "fc-01M8MMXNB2XE7XWTADZ7Z9N7ZF",
+   "launched": "2026-11-29T21:56:01Z",
+   "result": {
+    "passed": true,
+    "seconds": 5617.352333983001,
+    "estimated_usd": 1.7781202353480114,
+    "checkpoint": "olmo",
+    "weights": "trained",
+    "attempt": "20261129T215601Z-1427d8",
+    "longest_row_seconds": {
+     "0": 1.1334607020000007,
+     "4": 1.131375763000051,
+     "8": 1.1224914260001242,
+     "12": 1.123341732999961,
+     "15": 1.1256781749998481
+    },
+    "replay_seconds": {
+     "0": 1069.959165699,
+     "4": 1063.9243208980001,
+     "8": 1069.9578058499997,
+     "12": 1071.429674176,
+     "15": 1068.5457174049998
+    },
+    "cuda_peak_bytes": 12296405504
+   }
+  },
+  {
+   "id": "f20e52dc26524cd9bfd2a82e271677cb",
+   "stage": "full",
+   "unit": "olmo_init",
+   "attempt": "20261129T215602Z-f20e52",
+   "reserved_usd": 3.0124223999999997,
+   "call_id": "fc-01M8MMXNTJYMZ1YPGXYJ7P385C",
+   "launched": "2026-11-29T21:56:02Z",
+   "result": {
+    "passed": true,
+    "seconds": 5196.591933444,
+    "estimated_usd": 1.6477181720129643,
+    "checkpoint": "olmo",
+    "weights": "init",
+    "attempt": "20261129T215602Z-f20e52",
+    "longest_row_seconds": {
+     "0": 1.0309486380000052,
+     "4": 1.0520347199999378,
+     "8": 1.0500460869998278,
+     "12": 1.0569782069997018,
+     "15": 1.0559865520008316
+    },
+    "replay_seconds": {
+     "0": 984.112875551,
+     "4": 989.8679975329999,
+     "8": 990.5361048079999,
+     "12": 990.4204444930001,
+     "15": 990.9953848309997
+    },
+    "cuda_peak_bytes": 12296405504
+   }
+  }
+ ]
+}
