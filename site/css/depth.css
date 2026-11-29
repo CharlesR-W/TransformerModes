@@ -203,3 +203,6 @@ table.dp-modes { border-collapse: collapse; width: 100%; font-size: 12.5px; font
 .dp-chart .dp-rowlab { font: 11.5px var(--sans); fill: var(--ink-2); }
 .dp-reftab td, .dp-reftab th { white-space: nowrap; }
 .dp-reftab tbody tr { cursor: default; }
+.dp-fitbadge { display: inline-block; font-size: 10.5px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--surface); background: var(--accent); border-radius: 4px; padding: 0 5px; line-height: 16px; vertical-align: 1px; }
+#dp-fit-row .dp-seg { margin-top: 4px; }
+.dp-plots[data-n="2"] .dp-panel { display: flex; flex-direction: column; justify-content: flex-end; }

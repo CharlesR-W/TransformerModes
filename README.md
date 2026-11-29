@@ -68,6 +68,17 @@ Experiments entry D1.
   `/data/tm_depth_modal/audit_depth/acts_fetch/`.
 - Release build: `python site/build_site.py <Stage A dir> --depth /data/tm_depth_modal/site_depth
   --depth-release /data/tm_depth_modal`.
+- **Procrustes fits between the models** (2026-11-29; `SPEC_DEPTH_PROCRUSTES.md`, review in
+  `reviews/depth_procrustes_review*.md`): DepthEmbedding's fit between networks, here between Pythia and OLMo: one
+  orthogonal rotation of one model's first k modes onto the other's, the same at every layer, fitted on the set's
+  own tokens; a readout that changes no embedding. Code `exp1/procrustes_depth.py` (`compute` writes
+  `/data/tm_depth_modal/procrustes.json`, `pack` writes `site_procrustes/`), audit `exp1/audit_procrustes.py`
+  (report `/data/tm_depth_modal/audit_procrustes/report.json`). In the tab: "Match axes" with both models shown, and
+  the fit's chart (residual by layer, held out from the fit, same-id and free references, placed panels). The
+  release build picks up `site_procrustes/` beside `--depth` and refuses unless its audit passed and is paired
+  with that depth pack. No Modal spend; computed locally from the release (about 3 minutes). Independent audit
+  (GPT-6.2 Sol, own code) passed 2026-11-29: 51 check groups over 66 fits, none failed; published the same day.
+  Building the site needs the Stage A data, now at `/data/tmp/var-tmp-archive-2026-11-28/tm_release`.
 - Known gaps: one sample of each set (no variation across fresh samples measured); the within-id permutation
   reference leaves many tokens matched to their own occurrence (the "uninformative" flag only catches a movable
   share under 10%); standalone per-layer curves carry no near-tie flags; the final D1 text was not re-read by the

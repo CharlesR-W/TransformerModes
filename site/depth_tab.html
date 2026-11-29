@@ -94,10 +94,26 @@
             <svg class="pc-fig" viewBox="0 0 260 40" aria-hidden="true"><rect class="dp-pf-box" x="4" y="4" width="100" height="32"/><rect class="dp-pf-box" x="150" y="4" width="100" height="32"/><g class="dp-pf-dots"><circle cx="40" cy="20" r="3"/><circle cx="200" cy="14" r="3"/></g><path class="dp-pf-link" d="M44 20C100 30 150 6 196 14"/><text x="112" y="24">same token</text></svg>
             <h3>Two models side by side</h3>
             <p>{{fact:x.depth.model.pythia}} and {{fact:x.depth.model.olmo}} read exactly the same tokens, and each builds its own
-            embedding from its own activations. Their axes are <b>not matched</b>: mode 2 of one need not resemble mode 2
-            of the other, and either may be mirrored. Compare shapes and groupings, not directions. Hovering a token
-            rings the same token in the other plot. How far the two models' spaces agree, as spaces rather than axis by
-            axis, is measured in the charts at the bottom.</p>
+            embedding from its own activations. On their own, their axes are <b>not matched</b>: mode 2 of one need not
+            resemble mode 2 of the other, and either may be mirrored. Hovering a token rings the same token in the other
+            plot. How far the two models' spaces agree, as spaces rather than axis by axis, is measured in the charts at
+            the bottom.</p>
+            <!--FIT--><p><b>Match axes</b> (under Embedding, with both models shown) applies a <b>fit</b>, as DepthEmbedding
+            does between networks: one model's first <i>k</i> modes (<i>k</i> = {{fact:x.depthfit.k_view}}) are turned onto
+            the other's by one rotation, the same at every layer (a <i>k</i> × <i>k</i> orthogonal matrix, which may also
+            mirror; nothing is stretched or shifted), chosen to bring each token's two positions as close as possible over
+            all layers (orthogonal Procrustes, on the raw full-precision coordinates: no per-layer scaling, and not the 8-bit or square-root forms the plot uses). It is a readout and changes neither
+            embedding; the turned plot is marked <span class="dp-fitbadge">fit</span> and drawn on the other model's axes
+            and scale. Its <b>residual</b> is the squared distance left between the two positions of each token, as a
+            share of the reference model's: 0 = identical, about 2 = unrelated. With {{fact:x.depthfit.k_view_max}} modes at t*, on the set's own
+            tokens it is {{fact:x.depthfit.tstar.k16.in_sample.min}} to {{fact:x.depthfit.tstar.k16.in_sample.max}} over
+            the {{fact:x.depthfit.sets}} sets, and {{fact:x.depthfit.tstar.k16.held_out.min}} to
+            {{fact:x.depthfit.tstar.k16.held_out.max}} when the rotation is fitted on half the tokens and scored on the
+            other half (held out from the fit only: both embeddings were built from every token). Tokens matched at
+            random give {{fact:x.depthfit.tstar.k16.random.min}} to {{fact:x.depthfit.tstar.k16.random.max}}; swapping each
+            token within its id (ids that occur once stay put, and a repeated token can land back on itself) gives {{fact:x.depthfit.tstar.k16.same_id.min}} to
+            {{fact:x.depthfit.tstar.k16.same_id.max}}, though in some sets that swap leaves most tokens where they were.
+            The fit's own chart is at the bottom.</p><!--/FIT-->
           </section>
           <section class="pc pc-wide" id="dp-p-index">
             <div class="pc-fig dp-pf-keys" aria-hidden="true"><code>l</code><code>k</code><code>p</code><code>c07</code><code>r2</code><code>s1</code></div>
@@ -168,6 +184,15 @@
             set and strength are the ones chosen above.</p>
             <div class="dp-charts" id="dp-agree"></div>
           </div>
+          <!--FIT--><div class="dp-card" id="dp-fit-card" hidden>
+            <div class="dp-cardhead dp-cardrow"><span id="dp-fit-head">After turning one model onto the other (a fit)</span>
+              <span class="dp-seg" id="dp-fitk" role="radiogroup" aria-label="Number of modes in the rotation"></span></div>
+            <p class="dp-hint">One rotation of the first <i>k</i> modes, the same at every layer, fitted on the set's own
+            tokens (DepthEmbedding's fit between networks). The reference is the model chosen under <i>Match axes</i>
+            (Pythia-1b when it is off); the set and strength are the ones chosen above. A fit, never part of an
+            embedding.</p>
+            <div class="dp-charts" id="dp-fitcharts"></div>
+          </div><!--/FIT-->
           <details class="dp-card dp-notes">
             <summary>Display choices made for this page, and how to check them</summary>
             <div class="dp-tablewrap"><table class="dp-modes dp-choices">
@@ -179,6 +204,7 @@
                 <tr><td>Modes carried</td><td>the first {{fact:x.depth.modes_shown}} of {{fact:x.depth.modes_kept}}, to keep the page small</td><td>all {{fact:x.depth.modes_kept}}</td><td>the release data hold all {{fact:x.depth.modes_kept}}</td></tr>
                 <tr><td>Precision</td><td>each coordinate stored as a whole number from −{{fact:x.depth.quant_steps}} to {{fact:x.depth.quant_steps}} on a square-root scale, with one scale per layer and mode, so small values keep fine steps and large ones coarser steps (at most about 1/{{fact:x.depth.quant_steps}} of the layer's largest value)</td><td>full precision</td><td>the audit re-encodes the release and compares every byte</td></tr>
                 <tr><td>Text colours</td><td>{{fact:x.depth.text_colours}} at a time; the rest grey</td><td>one colour per text</td><td>click names in the key; hover names every token's text</td></tr>
+                <!--FIT--><tr><td>Matching the models' axes</td><td>a fit: one rotation for all layers, on the first {{fact:x.depthfit.k_view_max}} modes, fitted on the set's own tokens in raw full-precision coordinates (no per-layer scaling), with the second model turned onto the first</td><td>the other way round; 8 modes; off (each model's own axes); DepthEmbedding also offers a fit with each layer scaled to equal size</td><td>choose under <i>Match axes</i>; the fit's chart gives its residual held out from the fit and beside two references</td></tr><!--/FIT-->
                 <tr><td>Placed tokens shown</td><td>the set's own tokens turn grey</td><td>both in colour</td><td>choose <i>none</i> under <i>Placed tokens</i></td></tr>
               </tbody>
             </table></div>
@@ -193,6 +219,10 @@
               <div class="dp-seg" role="radiogroup" aria-label="Model" id="dp-model"></div></div>
             <label class="dp-field">Construction set<select id="dp-set"></select></label>
             <p class="dp-hint" id="dp-set-hint"></p>
+            <!--FIT--><div class="dp-field" id="dp-fit-row" hidden>Match axes <span class="dp-hint">(a fit)</span>
+              <div class="dp-seg" role="radiogroup" aria-label="Match the two models' axes" id="dp-fit"></div>
+              <div class="dp-seg" role="radiogroup" aria-label="Modes the rotation uses" id="dp-fk"></div>
+              <p class="dp-hint" id="dp-fit-hint"></p></div><!--/FIT-->
             <div class="dp-field">Coupling strength
               <div class="dp-seg" role="radiogroup" aria-label="Coupling strength" id="dp-strength"></div></div>
           </section>

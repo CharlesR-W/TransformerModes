@@ -1,6 +1,9 @@
 // "Depth embedding" tab (depth_tab.html), adapted from DepthEmbedding's embedding viewer (site/js/embedding.js) with
 // tokens in place of images. Data: dd/ = the output of exp1/pack_depth.py (see its docstring for every file).
 // Hash state: #depth?m=<pythia|olmo|both>&s=<set>&t=<strength>&x=<mode>&y=<mode>&c=<colour>&o=<overlay>&fix=<0|1>&l=<layer>
+//   &fit=<pythia|olmo|off>&fk=<8|16>: with both models shown, the model whose axes are kept (the other is rotated onto
+//   them by the Procrustes fit of exp1/procrustes_depth.py, a readout read from dd/procrustes/procrustes.json; the
+//   rotation is applied here to the 8-bit coordinates, every number shown comes from the float64 fit), and its k.
 const $ = id => document.getElementById(id);
 const DD = "dd/";
 const cache = new Map();
@@ -62,8 +65,17 @@ class Coords {
   get(l, i, k) { const v = this.q[(l * this.M + i) * this.K + k]; return v === -128 ? NaN : (v < 0 ? -v * v : v * v) * this.f[l * this.K + k]; }
   // (L * M) arrays of one mode, and the largest |value| at each layer
   column(k) {
+    this._cols = this._cols || [];
+    if (this._cols[k]) return this._cols[k];
     const { L, M } = this, out = new Float32Array(L * M), mx = new Float64Array(L);
     for (let l = 0; l < L; l++) for (let i = 0; i < M; i++) { const v = this.get(l, i, k); out[l * M + i] = v; if (Math.abs(v) > mx[l]) mx[l] = Math.abs(v); }
+    return (this._cols[k] = { v: out, mx });
+  }
+  // column c of these coordinates' first K modes times the K x K matrix with entries at(j, c): sum_j x_j at(j, c)
+  rotated(c, K, at) {
+    const { L, M } = this, out = new Float32Array(L * M), mx = new Float64Array(L);
+    for (let j = 0; j < K; j++) { const r = at(j, c); if (!r) continue; const v = this.column(j).v; for (let q = 0; q < out.length; q++) out[q] += r * v[q]; }
+    for (let l = 0; l < L; l++) for (let i = 0; i < M; i++) { const a = Math.abs(out[l * M + i]); if (a > mx[l]) mx[l] = a; }
     return { v: out, mx };
   }
 }
@@ -71,14 +83,17 @@ class Coords {
 export class DepthView {
   constructor(root) {
     this.root = root;
-    this.st = { m: "pythia", s: null, t: "tstar", x: 1, y: 2, c: "text", o: "none", fix: true, sq: false, lim: "q", l: 0 };
-    this.panels = []; this.hl = []; this.hover = null; this.playing = false; this.lastHash = null; this.tableModel = null; this.extK = null; this.agreeK = "16";
+    this.st = { m: "pythia", s: null, t: "tstar", x: 1, y: 2, c: "text", o: "none", fix: true, sq: false, lim: "q", l: 0, fit: "pythia", fk: 16 };
+    this.panels = []; this.hl = []; this.hover = null; this.playing = false; this.lastHash = null; this.tableModel = null; this.extK = null; this.agreeK = "16"; this.fitK = "16";
     this.ready = this.init().catch(e => { console.error(e); $("dp-status").textContent = `The depth data could not be loaded: ${e.message}`; this.failed = true; });
   }
 
   // ------------------------------------------------ data that every view needs
   async init() {
     const [meta, rows, texts] = await Promise.all([getJSON("meta.json"), getJSON("rows.json"), getJSON("texts.json")]);
+    // the Procrustes fits (optional: a build without them shows each model on its own axes only)
+    try { this.fits = await getJSON("procrustes/procrustes.json"); } catch (e) { this.fits = null; }
+    this.fitBy = new Map((this.fits?.records || []).map(r => [`${r.set}/${r.strength}/${r.k}`, r]));
     this.meta = meta; this.rows = rows; this.texts = texts;
     if (meta.axis_quantile > 0 && meta.axis_quantile <= 1) QUANT = meta.axis_quantile;
     this.ctxKeys = rows.contexts;
@@ -121,6 +136,25 @@ export class DepthView {
     this.seg($("dp-strength"), "dp-strength", this.strengths.map(s => ({ value: s.key, label: s.label })), st.t);
     $("dp-lim").replaceChildren(...Object.entries(LIMITS).map(([k, v]) => new Option(v(), k)));
     this.seg($("dp-agree-k"), "dp-agree-k", ["8", "16", "64"].map(k => ({ value: k, label: `k = ${k}` })), this.agreeK);
+    if (this.fits) {
+      this.seg($("dp-fit"), "dp-fit", [...this.models.map(m => ({ value: m.key, label: `onto ${m.name}` })), { value: "off", label: "off" }], st.fit);
+      this.seg($("dp-fk"), "dp-fk", this.fits.view_ks.map(k => ({ value: String(k), label: `first ${k} modes` })), String(st.fk));
+    }
+  }
+  // ------------------------------------------------ the Procrustes fit between the two models (a readout)
+  fitRec(k = this.st.fk) { return this.fitBy?.get(`${this.st.s}/${this.st.t}/${k}`) || null; }
+  fitOn() { return this.st.m === "both" && this.st.fit !== "off" && !!this.fitRec() && this.panels.filter(p => p.rec).length === 2; }
+  fitRef() { return this.st.fit === "off" ? this.models[0].key : this.st.fit; }
+  other(m) { return this.models.find(x => x.key !== m).key; }
+  // the rotation as applied to the rotated model's coordinates: R minimises |X_olmo R - X_pythia| (exp1/procrustes_depth.py),
+  // so OLMo onto Pythia uses R and Pythia onto OLMo uses its transpose
+  fitAt() { const R = this.fitRec().R; return this.fitRef() === "pythia" ? (j, c) => R[j][c] : (j, c) => R[c][j]; }
+  res(x) { return x == null || !isFinite(x) ? "–" : minus(x.toFixed(2)); }
+  fitSummary(rec, ref, short) {
+    const rr = `ref_${ref}`, ins = rec.in_sample[rr].stacked, ho = rec.held_out[rr].stacked;
+    const flags = [rec.cuts_band_any ? `the first ${rec.k} modes cut a near-tied band in ${Object.entries(rec.cuts_band).filter(([, v]) => v).map(([m]) => this.modelName[m]).join(" and ")}, so this rotation is not stable` : "",
+      rec.weak ? `weak fit: ${rec.n_weak_directions} of ${rec.k} directions have almost no counterpart (cosine under ${this.fits.weak_threshold} of the largest), so their part of the rotation is poorly determined` : ""].filter(Boolean);
+    return short ? { ins, ho, flags } : `residual ${this.res(ins)} on these tokens, ${this.res(ho)} held out from the fit${flags.length ? `; ${flags.join("; ")}` : ""}`;
   }
   syncControls() {
     const st = this.st, set = this.setBy[st.s];
@@ -131,7 +165,7 @@ export class DepthView {
     $("dp-set-hint").textContent = texts === 1 ? `All ${int(set.n)} tokens of ${this.label(set.contexts[0])}.`
       : `${int(per)} tokens from each of ${texts} ${set.contexts[0][0] === "r" ? "random sequences" : "texts"} (${set.contexts[0]}–${set.contexts.at(-1)}), ${int(set.n)} in all.`;
     // axes: the modes of the first shown model that is packed, with its flags
-    const rec = this.panels.find(p => p.rec)?.rec;
+    const rec = (this.fitOn() ? this.panels.find(p => p.model === this.fitRef())?.rec : null) || this.panels.find(p => p.rec)?.rec;
     for (const [id, a] of [["dp-ax", "x"], ["dp-ay", "y"]]) {
       const sel = $(id), n = this.meta.modes_shown;
       sel.replaceChildren(...Array.from({ length: n }, (_, j) => {
@@ -139,6 +173,17 @@ export class DepthView {
         return new Option(`${j + 1}${flags ? ` · ${flags}` : ""}`, j + 1);
       }));
       sel.value = st[a];
+    }
+    const fitRow = $("dp-fit-row");
+    if (fitRow) {
+      fitRow.hidden = !this.fits || st.m !== "both";
+      this.root.querySelectorAll("input[name=dp-fit]").forEach(r => { r.checked = r.value === st.fit; });
+      this.root.querySelectorAll("input[name=dp-fk]").forEach(r => { r.checked = +r.value === st.fk; r.disabled = st.fit === "off"; });
+      const rec = this.fitRec(), ref = this.fitRef();
+      $("dp-fit-hint").innerHTML = st.fit === "off" ? "Each plot on its own model's modes; their axes do not correspond."
+        : !rec ? "No fit for this set and strength in this build."
+        : `A fit, not part of either embedding: ${esc(this.modelName[this.other(ref)])}'s first ${st.fk} modes turned onto ${esc(this.modelName[ref])}'s by one rotation, the same at every layer. ${esc(this.fitSummary(rec, ref, false))}.`;
+      if (this.fitOn()) for (const id of ["dp-ax", "dp-ay"]) [...$(id).options].forEach(o => { o.disabled = +o.value > st.fk; });
     }
     $("dp-axes-hint").innerHTML = this.axesHint();
     $("dp-fix").checked = st.fix; $("dp-sq").checked = st.sq; $("dp-lim").value = st.lim;
@@ -165,10 +210,10 @@ export class DepthView {
   }
   axesHint() {
     const st = this.st, out = [];
-    for (const p of this.panels.filter(p => p.rec)) {
+    for (const p of this.panels.filter(p => p.rec && !p.fitRot)) {
       for (const [a, k] of [["x", st.x], ["y", st.y]]) {
         const md = p.rec.modes[k - 1], f = this.flagText(md, false);
-        if (f) out.push(`${this.models.length > 1 && this.shownModels().length > 1 ? `${this.modelName[p.model]}: ` : ""}${a} = mode ${k}: ${f}.`);
+        if (f) out.push(`${this.models.length > 1 && this.shownModels().length > 1 ? `${this.modelName[p.model]}${this.fitOn() ? " (both plots use its axes)" : ""}: ` : ""}${a} = mode ${k}: ${f}.`);
       }
     }
     return out.map(esc).join("<br>");
@@ -184,6 +229,9 @@ export class DepthView {
     const re = (f, reload = true) => async e => { f(e); this.clamp(); this.saveHash(); if (reload) await this.load(); else { this.prepare(); this.syncControls(); this.drawAll(); } };
     this.root.querySelectorAll("#dp-model").forEach(el => el.addEventListener("change", re(e => { st.m = e.target.value; })));
     $("dp-strength").addEventListener("change", re(e => { st.t = e.target.value; }));
+    $("dp-fit")?.addEventListener("change", re(e => { st.fit = e.target.value; }, false));
+    $("dp-fk")?.addEventListener("change", re(e => { st.fk = +e.target.value; }, false));
+    $("dp-fitk")?.addEventListener("change", e => { this.fitK = e.target.value; this.drawFit(); });
     $("dp-set").addEventListener("change", re(() => { st.s = $("dp-set").value; this.hl = []; }));
     $("dp-ax").addEventListener("change", re(() => { st.x = +$("dp-ax").value; this.extK = st.x; }, false));
     $("dp-ay").addEventListener("change", re(() => { st.y = +$("dp-ay").value; }, false));
@@ -240,11 +288,15 @@ export class DepthView {
     if (!["text", "pos", "freq", "cohort"].includes(st.c)) st.c = "text";
     if (!(st.lim in LIMITS)) st.lim = "q";
     if (st.c === "cohort" && !st.o.startsWith("panel:")) st.c = "text";
+    if (!["off", ...this.models.map(m => m.key)].includes(st.fit)) st.fit = this.models[0].key;
+    const vk = this.fits?.view_ks || [16];
+    if (!vk.includes(+st.fk)) st.fk = Math.max(...vk); else st.fk = +st.fk;
+    if (st.m === "both" && st.fit !== "off" && this.fits && (st.x > st.fk || st.y > st.fk)) { st.x = Math.min(st.x, st.fk); st.y = Math.min(st.y, st.fk); if (st.x === st.y) st.y = st.x === 1 ? 2 : st.x - 1; }
   }
 
   // ------------------------------------------------ hash state
   saveHash() {
-    const st = this.st, h = new URLSearchParams({ m: st.m, s: st.s, t: st.t, x: st.x, y: st.y, c: st.c, o: st.o, fix: +st.fix, sq: +st.sq, lim: st.lim, l: (+st.l).toFixed(2) });
+    const st = this.st, h = new URLSearchParams({ m: st.m, s: st.s, t: st.t, x: st.x, y: st.y, c: st.c, o: st.o, fix: +st.fix, sq: +st.sq, lim: st.lim, l: (+st.l).toFixed(2), fit: st.fit, fk: st.fk });
     this.lastHash = "#depth?" + h.toString();
     if (document.body.dataset.tab === "depth") history.replaceState(history.state, "", this.lastHash);
   }
@@ -252,8 +304,8 @@ export class DepthView {
     await this.ready; if (this.failed) return;
     if (query && [...query.keys()].length && location.hash !== this.lastHash) {
       const st = this.st;
-      for (const k of ["m", "s", "t", "c", "o", "lim"]) if (query.has(k)) st[k] = query.get(k);
-      for (const k of ["x", "y", "l"]) if (query.has(k) && isFinite(+query.get(k))) st[k] = +query.get(k);
+      for (const k of ["m", "s", "t", "c", "o", "lim", "fit"]) if (query.has(k)) st[k] = query.get(k);
+      for (const k of ["x", "y", "l", "fk"]) if (query.has(k) && isFinite(+query.get(k))) st[k] = +query.get(k);
       if (query.has("fix")) st.fix = query.get("fix") !== "0";
       if (query.has("sq")) st.sq = query.get("sq") === "1";
       this.clamp(); await this.load(); this.lastHash = location.hash; return;
@@ -321,6 +373,18 @@ export class DepthView {
       }
       p.setCols = rows.map(([ci, pos]) => this.colour(ci, pos, null));
       p.overCols = p.over ? p.overRows.map(([ci, pos], i) => this.colour(ci, pos, p.overCohort ? p.overCohort[i] : null)) : null;
+      p.fitRot = null;
+    }
+    // the fit: the non-reference model's coordinates turned onto the reference's first fk mode axes, drawn on the
+    // reference's axis limits; its depth-weight bars are those of the turned axes (from the 8-bit coordinates)
+    if (this.fitOn()) {
+      const ref = this.panels.find(p => p.model === this.fitRef()), rot = this.panels.find(p => p.rec && p !== ref), K = st.fk, at = this.fitAt();
+      const kx = st.x - 1, ky = st.y - 1;
+      rot.sx = rot.set.rotated(kx, K, at); rot.sy = rot.set.rotated(ky, K, at);
+      rot.ox = rot.over ? rot.over.rotated(kx, K, at) : null; rot.oy = rot.over ? rot.over.rotated(ky, K, at) : null;
+      rot.limX = ref.limX; rot.limY = ref.limY;
+      const dw = col => { const L = rot.set.L, M = rot.set.M, w = new Float64Array(L); let t = 0; for (let l = 0; l < L; l++) { for (let i = 0; i < M; i++) w[l] += col.v[l * M + i] ** 2; t += w[l]; } return [...w].map(v => v / (t || 1)); };
+      rot.fitRot = { ref: ref.model, K, rec: this.fitRec(), dwx: dw(rot.sx), dwy: dw(rot.sy) };
     }
   }
   palette() {
@@ -380,7 +444,7 @@ export class DepthView {
   }
   drawAll() {
     if (document.body.dataset.tab !== "depth" || !this.panels.length) return;
-    this.legend(); this.draw(); this.drawStrips(); this.drawOcc(); this.drawModes(); this.drawExtremes(); this.drawAgreement();
+    this.legend(); this.draw(); this.drawStrips(); this.drawOcc(); this.drawModes(); this.drawExtremes(); this.drawAgreement(); this.drawFit();
   }
   draw() {
     if (document.body.dataset.tab !== "depth") return;
@@ -414,8 +478,9 @@ export class DepthView {
     g.moveTo(FS, y0); g.lineTo(w - FS, y0); g.moveTo(x0, FT); g.lineTo(x0, h - FB); g.stroke();
     g.strokeRect(FS + 0.5, FT + 0.5, w - 2 * FS - 1, h - FT - FB - 1);
     g.fillStyle = P.mute; g.font = "11px Inter, system-ui, sans-serif";
-    g.textAlign = "left"; g.fillText(`↑ mode ${st.y}`, x0 + 4, FT - 6);
-    g.textAlign = "right"; g.fillText(`mode ${st.x} →`, w - FS, FT - 6);
+    const axn = p.fitRot ? (w < 480 ? "axis" : `${this.modelName[p.fitRot.ref]} axis`) : "mode";
+    g.textAlign = "left"; g.fillText(`↑ ${axn} ${st.y}`, x0 + 4, FT - 6);
+    g.textAlign = "right"; g.fillText(`${axn} ${st.x} →`, w - FS, FT - 6);
     const lerp = (col, i) => { const v0 = col.v[l0 * col.v.length / L + i], v1 = col.v[l1 * col.v.length / L + i]; return (1 - a) * v0 + a * v1; };
     const r = Math.max(1.6, Math.min(3, w / 300)), over = !!p.over;
     p.scr = new Float32Array(M * 2); p.oscr = over ? new Float32Array(p.over.M * 2) : null;
@@ -453,7 +518,9 @@ export class DepthView {
     const limTxt = `${fr.equal ? `axes ±${num(fr.Rx, 2)}` : `x ±${num(fr.Rx, 2)}, y ±${num(fr.Ry, 2)}`}${st.lim === "q" ? ` (${100 * QUANT}% of coordinates${st.fix ? ", over all layers" : ", at this layer"})` : st.fix ? "" : " (this layer)"}${st.sq ? " · square-root scale" : ""}`;
     g.font = "11px Inter, system-ui, sans-serif"; g.textAlign = "left"; g.fillStyle = P.mute;
     const narrow = w < 480;
-    g.fillText(narrow ? limTxt.replace(" of coordinates", "").replace(", over all layers", "").replace(", at this layer", " per layer") : limTxt, FS, h - FB + 14);
+    const limShown = (narrow ? limTxt.replace(" of coordinates", "").replace(", over all layers", "").replace(", at this layer", " per layer") : limTxt)
+      + (p.fitRot ? ` · frame: ${narrow ? "" : `${this.modelName[p.fitRot.ref]}'s `}reference limits` : "");
+    g.fillText(limShown, FS, h - FB + 14);
     if (nClip || nOclip) {
       g.fillStyle = P.fg;
       g.fillText(narrow ? `${int(nClip)}${over ? ` + ${int(nOclip)} placed` : ""} beyond the frame: open circles on its edge`
@@ -469,10 +536,18 @@ export class DepthView {
     }
     // caption
     const tstar = p.rec.tstar, t = p.rec.t, s = this.strengths.find(x => x.key === st.t);
-    const flags = [st.x, st.y].map(k => p.rec.modes[k - 1]).filter(md => md.band || md.withheld).map(md => `<span class="dp-flagtxt" title="${esc(this.flagText(md, false))}">mode ${md.k} ${esc(this.flagText(md, true))}</span>`);
+    const axRec = p.fitRot ? this.panels.find(q => q.model === p.fitRot.ref).rec : p.rec;
+    const flags = [st.x, st.y].map(k => axRec.modes[k - 1]).filter(md => md.band || md.withheld).map(md => `<span class="dp-flagtxt" title="${esc(this.flagText(md, false))}">${p.fitRot ? `${esc(this.modelName[p.fitRot.ref])} ` : ""}mode ${md.k} ${esc(this.flagText(md, true))}</span>`);
     const missingOver = st.o !== "none" && !p.over ? ` · <span class="dp-flagtxt">${esc(st.o)} not available for this model yet</span>` : "";
     const withheldOver = p.over && [st.x, st.y].some(k => p.over.withheld.has(k)) ? ` · <span class="dp-flagtxt">placed tokens have no coordinate on a withheld mode</span>` : "";
-    const cap = `<b>${esc(this.modelName[p.model])}</b> · ${esc(st.s)} · ${esc(s.label)}${st.t === "tstar" ? ` = ${num(tstar)}` : ` = ${num(t)} (t* = ${num(tstar)})`}${flags.length ? ` · ${flags.join(" · ")}` : ""}${missingOver}${withheldOver}`;
+    let fitCap = "";
+    if (p.fitRot) {
+      const f = this.fitSummary(p.fitRot.rec, p.fitRot.ref, true);
+      const fr = p.fitRot.rec, long = this.fitSummary(fr, p.fitRot.ref, true).flags;
+      const short = [fr.cuts_band_any ? "unstable: cuts a band" : null, fr.weak ? `weak fit (${fr.n_weak_directions} of ${p.fitRot.K} directions)` : null].filter(Boolean);
+      fitCap = `<br><span class="dp-fitbadge">fit</span> on ${esc(this.modelName[p.fitRot.ref])}'s axes (first ${p.fitRot.K} modes, one rotation, fitted on raw coordinates) · residual ${this.res(f.ins)}, held out ${this.res(f.ho)}${short.map((x, j) => ` · <span class="dp-flagtxt" title="${esc(long[j])}">${esc(x)}</span>`).join("")}`;
+    } else if (this.fitOn()) fitCap = `<br><span class="dp-hint">reference for the fit: its own modes, unchanged</span>`;
+    const cap = `<b>${esc(this.modelName[p.model])}</b> · ${esc(st.s)} · ${esc(s.label)}${st.t === "tstar" ? ` = ${num(tstar)}` : ` = ${num(t)} (t* = ${num(tstar)})`}${flags.length ? ` · ${flags.join(" · ")}` : ""}${missingOver}${withheldOver}${fitCap}`;
     if (p.capHtml !== cap) { p.cap.innerHTML = cap; p.capHtml = cap; }
   }
   // a fixed scrambled drawing order, so no text is always drawn on top
@@ -523,7 +598,8 @@ export class DepthView {
       if (!col[0]) return "";
       const { l0, a } = this.frameAt(q), L = q.set.L, M = col[0].v.length / L, l1 = Math.min(L - 1, l0 + 1);
       const v = c => (1 - a) * c.v[l0 * M + best.i] + a * c.v[l1 * M + best.i];
-      return `${this.panels.length > 1 ? `${esc(this.modelName[q.model])}: ` : ""}mode ${st.x} = ${num(v(col[0]))}, mode ${st.y} = ${num(v(col[1]))}`;
+      const an = q.fitRot ? `${esc(this.modelName[q.fitRot.ref])} axis` : "mode";
+      return `${this.panels.length > 1 ? `${esc(this.modelName[q.model])}${q.fitRot ? " (rotated, a fit)" : ""}: ` : ""}${an} ${st.x} = ${num(v(col[0]))}, ${an} ${st.y} = ${num(v(col[1]))}`;
     }).filter(Boolean);
     const tip = $("dp-tip");
     tip.innerHTML = this.tokenCard(ci, pos, extra) + `<div class="dp-tipmeta dp-tipco">${clipped ? "<b>Beyond the axis limits</b>: drawn on the frame's edge; its coordinates are<br>" : ""}${coords.join("<br>")}${Math.abs(st.l - Math.round(st.l)) > 0.02 ? " (between layers)" : ` (layer ${Math.round(st.l)})`}</div>`;
@@ -540,6 +616,9 @@ export class DepthView {
     const limits = st.lim === "q" ? ` Each axis is scaled to hold ${100 * QUANT}% of its mode's coordinates${st.fix ? " over all layers" : " at each layer"}; tokens beyond are drawn on the frame's edge as open circles and counted on the plot (choose <i>fit every token</i> under Axis limits for the plain view).`
       : st.lim === "all" ? " Each axis is scaled to its own mode's largest value." : " One scale for both axes, set by the largest value.";
     what.innerHTML = `Each dot is one token of <b>${esc(st.s)}</b> (${int(this.setBy[st.s].n)} tokens), at its coordinates in modes <b>${st.x}</b> (across) and <b>${st.y}</b> (up).${limits}${over}`;
+    const um = $("dp-unmatched");
+    um.innerHTML = this.fitOn() ? `<b>Axes matched by a fit.</b> ${esc(this.modelName[this.other(this.fitRef())])} is turned onto ${esc(this.modelName[this.fitRef()])}'s first ${st.fk} mode axes by one rotation (it may also mirror; no stretching), the same at every layer, fitted on this set's tokens: a readout, not part of either embedding. The turned plot keeps the reference plot's axis limits, so some of its tokens can lie beyond the frame even when the limits fit every token (they are drawn on the edge and counted). Hovering a token rings the same token in the other plot.`
+      : `<b>Axes not matched between the models.</b> Each plot uses its own model's modes; mode numbers and signs do not correspond.${this.fits && st.m === "both" ? " <i>Match axes</i> under Embedding turns one onto the other (a fit)." : ""} Hovering a token rings the same token in the other plot.`;
     const items = [];
     const sw = c => `<i style="background:${rgba(c, 1)}"></i>`;
     if (st.o !== "none") items.push(`<span class="dp-leg static"><i style="background:${rgba(P.grey, 0.5)}"></i>the set's own tokens</span>`);
@@ -605,13 +684,13 @@ export class DepthView {
     g.fillStyle = P.surface; g.fillRect(0, 0, w, h);
     if (!ps.length) return;
     const pad = 8, X = l => pad + (w - 2 * pad) * l / (L - 1), bw = Math.max(3, Math.min(14, (w - 2 * pad) / L - 4)), each = bw / ps.length;
-    const occ = ps.map(p => Array.from({ length: L }, (_, l) => p.rec.modes[st.x - 1].depth_weight[l] + p.rec.modes[st.y - 1].depth_weight[l]));
+    const occ = ps.map(p => Array.from({ length: L }, (_, l) => p.fitRot ? p.fitRot.dwx[l] + p.fitRot.dwy[l] : p.rec.modes[st.x - 1].depth_weight[l] + p.rec.modes[st.y - 1].depth_weight[l]));
     const mx = Math.max(1e-9, ...occ.flat());
     g.font = "10px Inter, system-ui, sans-serif"; g.fillStyle = P.mute;
     occ.forEach((o, j) => { g.globalAlpha = j ? 0.75 : 0.4; g.fillStyle = P.fg; for (let l = 0; l < L; l++) { const bh = (h - 13) * o[l] / mx; g.fillRect(X(l) - bw / 2 + j * each, h - 12 - bh, each - (ps.length > 1 ? 1 : 0), bh); } });
     g.globalAlpha = 1; g.fillStyle = P.mute;
     for (let l = 0; l < L; l++) if (l % (w < 420 ? 4 : 2) === 0 || l === L - 1) { g.textAlign = "center"; g.fillText(String(l), X(l), h - 1); }
-    $("dp-occ-cap").textContent = `Bars: share of modes ${st.x} and ${st.y} at each layer (each mode's shares add up to 1)` + (ps.length > 1 ? ` · ${ps.map((p, j) => `${this.modelName[p.model]} ${j ? "dark" : "light"}`).join(", ")}` : "");
+    $("dp-occ-cap").textContent = `Bars: share of modes ${st.x} and ${st.y} at each layer (each mode's shares add up to 1)` + (ps.length > 1 ? ` · ${ps.map((p, j) => `${this.modelName[p.model]}${p.fitRot ? " (its rotated axes)" : ""} ${j ? "dark" : "light"}`).join(", ")}` : "");
     this.occBase = g.getImageData(0, 0, cv.width, cv.height); this.drawOccCursor();
   }
   drawOccCursor() {
@@ -794,6 +873,44 @@ export class DepthView {
     }
     box.replaceChildren(...charts);
   }
+  // ------------------------------------------------ the Procrustes fit between the two models (procrustes.json)
+  drawFit() {
+    const box = $("dp-fitcharts"); if (!box) return;
+    const card = $("dp-fit-card"); card.hidden = !this.fits;
+    if (!this.fits) return;
+    const st = this.st, k = this.fitK, ref = this.fitRef(), rr = `ref_${ref}`, rot = this.other(ref), L = this.meta.layers, layers = [...Array(L).keys()];
+    this.seg($("dp-fitk"), "dp-fitk", this.fits.ks.map(x => ({ value: String(x), label: `k = ${x}` })), k);
+    const rec = this.fitRec(+k), sname = this.strengths.find(x => x.key === st.t).label;
+    $("dp-fit-head").textContent = `${this.modelName[rot]} turned onto ${this.modelName[ref]} (a Procrustes fit): ${st.s}, ${sname}`;
+    if (!rec) { box.replaceChildren(this.emptyChart("Residual after the rotation", `no fit for ${st.s} at ${sname}`)); return; }
+    const ins = rec.in_sample[rr], ho = rec.held_out[rr], fr = rec.random_matching[rr], si = rec.same_id[rr];
+    const YMAX = 2.5;
+    const series = [
+      { name: "the set's own tokens, rotation fitted on all of them", values: [...ins.layers, ins.stacked], slot: 1, width: 2 },
+      { name: "held out from the fit (fitted on one half, scored on the other)", values: [...ho.layers, ho.stacked], slot: 3, width: 1.5 },
+      { name: "reference: tokens shuffled among occurrences of the same id (ids occurring once stay put)", values: [...si.mean.layers, si.mean.stacked], band: [[...si.minimum.layers, si.minimum.stacked], [...si.maximum.layers, si.maximum.stacked]], slot: 2, dash: true },
+      { name: "reference: tokens matched at random", values: [...fr.mean.layers, fr.mean.stacked], band: [[...fr.minimum.layers, fr.minimum.stacked], [...fr.maximum.layers, fr.maximum.stacked]], slot: 0, dash: true },
+    ];
+    const over = series.some(x => x.values.some(v => v != null && v > YMAX));
+    const notes = [`Residual: squared distance left between the two models' coordinates of the same tokens after the rotation, as a share of ${this.modelName[ref]}'s (0 = identical; about 2 = unrelated; all layers together it is 2 × (1 − the mean of the ${k} cosines between the two spaces)). At a single layer the share can be large where ${this.modelName[ref]}'s first ${k} modes hold little.`,
+      `${num(100 * rec.same_id.moved_share, 2)}% of tokens actually move under the same-id shuffle (${num(100 * rec.same_id.movable_share, 2)}% could)${rec.same_id.moved_share < 0.5 ? ", so that reference keeps most tokens matched and says little here" : ""}; references: mean and range over ${this.fits.n_draws} draws, scored held out like the second line.`,
+      rec.cuts_band_any ? `The first ${k} modes cut a near-tied band (${Object.entries(rec.cuts_band).filter(([, v]) => v).map(([m]) => this.modelName[m]).join(", ")}): the rotation is not stable at this k.` : "",
+      over ? `Triangles: values above ${YMAX}, drawn at the top edge; hover for the value.` : ""].filter(Boolean).join(" ");
+    const chart = this.lineChart(`Residual after the rotation, layer by layer (lower = closer)`, layers, series, { stacked: true, ymax: YMAX, ticks: [0, 1, 2], note: notes });
+    // the summary table: the set's own tokens, the references, the placed panels (rotation from the set, unchanged)
+    const COH = { in_set: "in the set (inside the fit)", seen_sequence_new_position: "new positions of texts in the set", unseen_sequence: "texts the set never saw" };
+    const cell = v => this.res(v);
+    const rng = q => `${cell(q.mean.stacked)} <span class="dp-hint">(${cell(q.minimum.stacked)}–${cell(q.maximum.stacked)})</span>`;
+    const rows = [["the set's own tokens, in the fit", int(rec.n), cell(ins.stacked)], ["the same, held out from the fit", int(rec.n), cell(ho.stacked)],
+      ["reference: shuffled within token id", int(rec.n), rng(si)], ["reference: matched at random", int(rec.n), rng(fr)],
+      ...rec.placed.map(p => [`placed: ${p.panel} panel, ${COH[p.cohort] || p.cohort}`, int(p.count), p.unavailable ? "unavailable (a withheld mode)" : cell(p.residual[rr].stacked)])];
+    const s = rec.singular_values;
+    const f = document.createElement("figure"); f.className = "dp-chart dp-refit";
+    f.innerHTML = `<figcaption>Residual with all layers together, k = ${k}</figcaption><div class="dp-tablewrap"><table class="dp-modes dp-reftab"><thead><tr><th>tokens</th><th class="dp-num">count</th><th class="dp-num">residual</th></tr></thead><tbody>`
+      + rows.map(r => `<tr><td>${esc(r[0])}</td><td class="dp-num">${r[1]}</td><td class="dp-num">${r[2]}</td></tr>`).join("")
+      + `</tbody></table></div><p class="dp-hint">Placed tokens get the rotation fitted on the set's own tokens, unchanged; a residual above 2 means the two models put those tokens far apart even after the rotation: much farther out in one model than the other, or on opposite sides. Cosines between the two models' ${k}-mode spaces (all layers stacked): largest ${num(s[0], 3)}, smallest ${num(s[s.length - 1], 3)}${rec.weak ? `; ${rec.n_weak_directions} under ${this.fits.weak_threshold} of the largest (a weak fit: those directions' part of the rotation is poorly determined)` : ""}. The viewer rotates with k = ${this.fits.view_ks.join(" or ")}; k = 64 is computed from the full release.</p>`;
+    box.replaceChildren(chart, f);
+  }
   // one row per group: the matched value as a dot, references as range bars with the mean marked; x from 0 to 1
   dotChart(title, rows, note) {
     const f = document.createElement("figure"); f.className = "dp-chart dp-dotchart";
@@ -822,10 +939,10 @@ export class DepthView {
   lineChart(title, xs, series, opt = {}) {
     const f = document.createElement("figure"); f.className = "dp-chart";
     const W = 560, H = 210, padL = 34, padR = opt.stacked ? 64 : 12, padT = 10, padB = 26, n = xs.length;
-    const X = i => padL + (W - padL - padR) * (n === 1 ? 0.5 : i / (n - 1)), Y = v => padT + (H - padT - padB) * (1 - v);
+    const X = i => padL + (W - padL - padR) * (n === 1 ? 0.5 : i / (n - 1)), ymax = opt.ymax || 1, Y = v => padT + (H - padT - padB) * (1 - Math.min(v, ymax) / ymax);
     const col = s => s.slot ? `var(--dp-cat-${s.slot})` : "var(--mute)";
     let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)}">`;
-    for (const v of [0, 0.5, 1]) svg += `<line class="dp-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dp-tick" x="${padL - 6}" y="${Y(v) + 3}" text-anchor="end">${v}</text>`;
+    for (const v of opt.ticks || [0, 0.5, 1]) svg += `<line class="dp-grid" x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}"/><text class="dp-tick" x="${padL - 6}" y="${Y(v) + 3}" text-anchor="end">${v}</text>`;
     const every = opt.categorical ? 1 : n > 9 ? 2 : 1;
     xs.forEach((x, i) => { if (i % every === 0 || i === n - 1) svg += `<text class="dp-tick" x="${X(i)}" y="${H - padB + 14}" text-anchor="${opt.categorical && n > 1 ? (i === 0 ? "start" : i === n - 1 ? "end" : "middle") : "middle"}">${esc(x)}</text>`; });
     if (!opt.categorical) svg += `<text class="dp-tick" x="${(padL + W - padR) / 2}" y="${H - 2}" text-anchor="middle">layer</text>`;
@@ -836,7 +953,8 @@ export class DepthView {
       svg += `<path d="${path(vals)}" fill="none" stroke="${col(s)}" stroke-width="${s.width || 1.5}" ${s.dash ? 'stroke-dasharray="4 3"' : ""}/>`;
       vals.forEach((v, i) => {
         if (v == null) return;
-        if (s.flags?.[i]) svg += `<circle cx="${X(i)}" cy="${Y(v)}" r="3.4" fill="var(--surface)" stroke="${col(s)}" stroke-width="1.6"/>`;
+        if (v > ymax) svg += `<path d="M${X(i) - 3.5},${Y(v) + 4}L${X(i)},${Y(v) - 2}L${X(i) + 3.5},${Y(v) + 4}Z" fill="${col(s)}"/>`;
+        else if (s.flags?.[i]) svg += `<circle cx="${X(i)}" cy="${Y(v)}" r="3.4" fill="var(--surface)" stroke="${col(s)}" stroke-width="1.6"/>`;
         else if (n < 12 || opt.categorical) svg += `<circle cx="${X(i)}" cy="${Y(v)}" r="2.6" fill="${col(s)}"/>`;
       });
       if (opt.stacked && s.values.length > n && s.values[n] != null) {

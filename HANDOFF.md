@@ -9,6 +9,7 @@ the owner has and has not approved. Read this first, then `README.md` (status an
 |---|---|
 | **Stage A** (neighbour census, Pythia-1b and OLMo-1B, 32 Pile texts) | Run, audited (1,242 checks, none failed), published: <https://charlesr-w.github.io/TransformerModes/>. Spec as run: `SPEC.md` v3.2. |
 | **Stage B** (independent chunks, three ways of comparing them, a product with the model's next-token prediction, through depth) | Designed and reviewed three times: `SPEC_B.md` v3.3. Gate and numerical core written (`exp1/stage_b.py`, `gate_b.py`, `test_stage_b.py`; 29 tests pass). **Nothing has been run and nothing has been spent.** |
+| **Depth embedding** (tokens in the low modes of a depth-coupled operator, both models, 11 sets) | Run, audited and published (tab "Depth embedding", entry D1); see `README.md`. Procrustes fits between the two models added 2026-11-29 (`SPEC_DEPTH_PROCRUSTES.md`), with their own independent audit. |
 | Deprecated studies (Pythia-160m, Mamba, DINO) | Copied to `deprecated/` with banners; not runnable from here. Originals are still in CoherentModes, untouched. |
 | Repo | Public, `main` pushed. The site is the `gh-pages` branch (one orphan commit, force-pushed). |
 

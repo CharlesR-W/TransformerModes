@@ -14,6 +14,11 @@ parameters; the data are not the development fixture; both models are present; t
 the files on disk; and no answer placeholder is left (--allow-placeholders lifts only the last). With --dev every
 page carries a "development fixture, not results" banner and these problems are listed in it instead.
 
+The Procrustes fits between the two models (SPEC_DEPTH_PROCRUSTES.md; --procrustes, default DEPTH_DIR's sibling
+site_procrustes/ when it exists) are copied to OUT/dd/procrustes/ and their facts to assets/x/depthfit.facts.json
+({{fact:x.depthfit.<name>}}); a release refuses unless their audit (audit_procrustes/report.json beside them) passed,
+verified exactly those files, and was run against the same depth pack. Without them the tab's fit markup is removed.
+
 Entry D1 of the Experiments tab (content/experiments/d1-depth.html, facts and charts by xsite/gen_d1.py) is built with the
 tab, from the copied pack and from the placement measures in the release (--depth-release, default DEPTH_DIR's parent:
 units/<model>/<set>/tstar/facts.json, each checked against its done.json and the outputs hash meta.json records).
@@ -207,6 +212,66 @@ def depth_problems(depth: Path, audit_path: Path):
     return problems, report
 
 
+FIT_FILES = ("facts.json", "meta.json", "procrustes.json")      # exp1/procrustes_depth.py pack
+
+
+def procrustes_problems(fit: Path, audit_path: Path, depth: Path):
+    """Everything that makes the Procrustes fit pack (SPEC_DEPTH_PROCRUSTES.md) unfit to publish beside the depth pack
+    DEPTH (empty list = fit), and the audit report read. The fit must be paired with exactly this depth pack (the
+    sha256 of its meta.json), its files must be the pack's own inventory, and its independent audit must have passed,
+    verified exactly these files under "<FIT name>/<file>", and recorded the same depth pack."""
+    problems = []
+    on_disk = sorted(p.relative_to(fit).as_posix() for p in fit.rglob("*") if not p.is_dir())
+    if on_disk != sorted(FIT_FILES):
+        problems.append(f"the fit pack holds {on_disk}, not {list(FIT_FILES)}")
+        return problems, None
+    meta = build_x.read_json(fit / "meta.json")
+    listed = meta.get("files", {})
+    bad = sorted(k for k in FIT_FILES if k != "meta.json" and listed.get(k, {}).get("sha256") != sha256_file(fit / k))
+    if bad or set(listed) != set(FIT_FILES) - {"meta.json"}:
+        problems.append(f"fit file(s) differ from the fit pack's own inventory: {', '.join(bad) or 'file list'}")
+    depth_meta = sha256_file(depth / "meta.json")
+    if meta.get("depth_pack_meta_sha256") != depth_meta:
+        problems.append("the fit pack was made for another depth pack (depth meta.json hash differs)")
+    try:
+        sys.path.insert(0, str(ROOT / "exp1"))
+        import procrustes_depth  # noqa: PLC0415
+        if meta.get("code_sha256") != procrustes_depth.file_hash(Path(procrustes_depth.__file__)) or \
+                meta.get("spec_sha256") != procrustes_depth.file_hash(procrustes_depth.SPEC):
+            problems.append("the fit pack was made from other code or another SPEC_DEPTH_PROCRUSTES.md than the current ones")
+    finally:
+        if sys.path and sys.path[0] == str(ROOT / "exp1"):
+            sys.path.pop(0)
+    if not audit_path.is_file():
+        problems.append(f"the independent fit audit report {audit_path} is missing")
+        return problems, None
+    report = build_x.read_json(audit_path)
+    if report.get("passed") is not True or not report.get("checks"):
+        problems.append("the independent fit audit did not pass")
+    if report.get("depth_pack_meta_sha256") != depth_meta:
+        problems.append("the fit audit was run against another depth pack (its recorded depth meta.json hash differs)")
+    inv = report.get("inventory")
+    if not isinstance(inv, dict) or inv.get("algorithm") != "sha256" or not isinstance(inv.get("files"), dict):
+        problems.append("the fit audit report has no sha256 inventory, so it cannot vouch for the fit files")
+        return problems, report
+    prefix = fit.name + "/"
+    audited = {k[len(prefix):]: v for k, v in inv["files"].items() if k.startswith(prefix)}
+    everything = {k: sha256_file(fit / k) for k in FIT_FILES}
+    diff = sorted(set(everything) ^ set(audited)) + sorted(k for k in everything if k in audited and audited[k] != everything[k])
+    if diff:
+        problems.append(f"{len(diff)} fit file(s) not as the fit audit verified them: {', '.join(diff[:5])}")
+    if inv.get("digest") is not None and inv["digest"] != canonical_digest(inv["files"]):
+        problems.append("the fit audit inventory's digest does not match its own file list")
+    return problems, report
+
+
+def strip_fit(text: str, keep: bool) -> str:
+    """The tab's markup about the fit sits between <!--FIT--> and <!--/FIT-->: kept (markers dropped) or removed."""
+    if keep:
+        return text.replace("<!--FIT-->", "").replace("<!--/FIT-->", "")
+    return re.sub(r"<!--FIT-->.*?<!--/FIT-->", "", text, flags=re.S)
+
+
 def depth_sets_table(meta):
     """The primer's table of construction sets, from the pack's meta.json (never typed)."""
     esc = build_x.html.escape
@@ -222,13 +287,20 @@ def depth_sets_table(meta):
 
 class Builder:
     def __init__(self, data: Path, out: Path, dev: bool, allow_placeholders: bool, note: str | None = None,
-                 depth: Path | None = None, depth_audit: Path | None = None, depth_release: Path | None = None):
+                 depth: Path | None = None, depth_audit: Path | None = None, depth_release: Path | None = None,
+                 fit: Path | None = None, fit_audit: Path | None = None):
         self.data, self.dev, self.allow, self.note = data.resolve(), dev, allow_placeholders, note
         self.depth = depth.resolve() if depth else None
         self.depth_audit = (depth_audit or (self.depth.parent / "audit_depth" / "report.json")) if self.depth else None
         if self.depth:
             require((self.depth / "meta.json").is_file(), self.depth, "no meta.json: not the output of exp1/pack_depth.py")
             self.depth_release = (depth_release or self.depth.parent).resolve()
+            default_fit = self.depth.parent / "site_procrustes"
+            self.fit = (fit or (default_fit if default_fit.is_dir() else None))
+            self.fit = self.fit.resolve() if self.fit else None
+            self.fit_audit = (fit_audit or (self.fit.parent / "audit_procrustes" / "report.json")) if self.fit else None
+        else:
+            self.fit = self.fit_audit = None
             require((self.depth_release / "units").is_dir(), self.depth_release,
                     "no units/: not the release exp1/depth.py wrote (entry D1 reads its placement measures; pass --depth-release)")
         requested = out.absolute()
@@ -245,6 +317,10 @@ class Builder:
         if self.depth:
             dp, self.depth_report = depth_problems(self.depth, self.depth_audit)
             problems += [f"Depth embedding: {p}" for p in dp]
+            self.fit_report = None
+            if self.fit:
+                fp, self.fit_report = procrustes_problems(self.fit, self.fit_audit, self.depth)
+                problems += [f"Depth embedding, Procrustes fits: {p}" for p in fp]
         if problems and not self.dev:
             raise BuildError("not fit for a release build:\n  - " + "\n  - ".join(problems) + "\n(use --dev for a development build)")
         self.problems = problems
@@ -315,6 +391,20 @@ class Builder:
                 raise BuildError(f"{len(bad)} copied depth file(s) do not match the depth audit inventory: {', '.join(bad[:5])}")
         self.depth_meta = build_x.read_json(dd / "meta.json")
         shutil.copy2(dd / "facts.json", xdir / "depth.facts.json")
+        if self.fit:
+            shutil.copytree(self.fit, dd / "procrustes")
+            if not self.dev:
+                report = self.fit_report
+                require(report is not None and report.get("passed") is True, self.fit_audit, "fit audit did not pass")
+                prefix = self.fit.name + "/"
+                audited = {k[len(prefix):]: v for k, v in report["inventory"]["files"].items() if k.startswith(prefix)}
+                copied = {p.relative_to(dd / "procrustes").as_posix(): (sha256_file(p) if p.is_file() else None)
+                          for p in sorted((dd / "procrustes").rglob("*")) if not p.is_dir()}
+                if copied != audited:
+                    raise BuildError("the copied fit files do not match the fit audit inventory")
+            shutil.copy2(dd / "procrustes" / "facts.json", xdir / "depthfit.facts.json")
+            if not self.dev and sha256_file(xdir / "depthfit.facts.json") != audited["facts.json"]:
+                raise BuildError("the published fit facts differ from the audited facts.json")
 
     def check_depth_size(self):
         """The bytes the tab adds to the published site, measured on the output: dd/, the facts copy, its script and
@@ -324,6 +414,7 @@ class Builder:
         b = page.index('<section class="tab-panel"', a + 10)
         parts = {"dd/": sum(p.stat().st_size for p in (self.out / "dd").rglob("*") if p.is_file()),
                  "assets/x/depth.facts.json": (self.out / "assets" / "x" / "depth.facts.json").stat().st_size,
+                 "assets/x/depthfit.facts.json": (self.out / "assets" / "x" / "depthfit.facts.json").stat().st_size if self.fit else 0,
                  "js/depth.js": (self.out / "js" / "depth.js").stat().st_size, "css/depth.css": (self.out / "css" / "depth.css").stat().st_size,
                  "index.html (tab markup)": len(page[a:b].encode("utf-8"))}
         added = sum(parts.values())
@@ -365,7 +456,7 @@ class Builder:
         experiments, _ = build_x.experiments_html(xdir, facts)
         page = (HERE / "index.html").read_text(encoding="utf-8")
         if self.depth:
-            panel = (HERE / "depth_tab.html").read_text(encoding="utf-8").replace("{{DEPTH_SETS}}", depth_sets_table(self.depth_meta))
+            panel = strip_fit((HERE / "depth_tab.html").read_text(encoding="utf-8"), bool(self.fit)).replace("{{DEPTH_SETS}}", depth_sets_table(self.depth_meta))
             depth = (('{{DEPTH_PANEL}}', f'  <section class="tab-panel" id="tab-depth" data-tab="depth" hidden>\n{panel}  </section>\n'),
                      ('{{DEPTH_TAB_LINK}}', '      <a role="tab" href="#depth" data-tab="depth"><span class="tab-long">Depth embedding</span><span class="tab-short">Depth</span></a>\n'),
                      ('{{DEPTH_CSS}}', '<link rel="stylesheet" href="css/depth.css">\n'))
@@ -401,9 +492,13 @@ def main():
     ap.add_argument("--depth-audit", type=Path, help="depth audit report (default DEPTH/../audit_depth/report.json)")
     ap.add_argument("--depth-release", type=Path, help="the release exp1/depth.py wrote (units/<model>/<set>/), read for entry D1's "
                     "placement measures, each file checked against the hashes the pack recorded (default: DEPTH's parent)")
+    ap.add_argument("--procrustes", type=Path, help="the Procrustes fit pack (exp1/procrustes_depth.py pack; default DEPTH's "
+                    "sibling site_procrustes/ when it exists); a release needs its passing audit, paired with DEPTH")
+    ap.add_argument("--procrustes-audit", type=Path, help="fit audit report (default PROCRUSTES/../audit_procrustes/report.json)")
     a = ap.parse_args()
     try:
-        Builder(a.data, a.out, a.dev, a.allow_placeholders, a.dev_note, a.depth, a.depth_audit, a.depth_release).run()
+        Builder(a.data, a.out, a.dev, a.allow_placeholders, a.dev_note, a.depth, a.depth_audit, a.depth_release,
+                a.procrustes, a.procrustes_audit).run()
     except (BuildError, OSError, KeyError, ValueError) as e:
         ap.exit(1, f"build failed: {e}\n")
 
