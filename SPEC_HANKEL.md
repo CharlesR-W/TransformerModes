@@ -204,7 +204,9 @@ matching file inventory, per the project rules.
 Reason: most top-r overlaps in M3, M5 and M6 are flagged, because the cutoff r falls between near-equal modes. That
 is a property of the cutoff, not of the kernels. M8 compares whole kernels, every mode weighted by its eigenvalue,
 with no cutoff. It is post hoc: chosen after the results of sections 5 and 6 were known, and labelled so on the
-pages. Both statistics are dominated by the largest modes and say little about fine structure.
+pages. Larger modes get more weight individually in both (alignment weights a shared direction by the product of the
+two eigenvalues, the Procrustes cosine by its square root, so many small modes can still add up in the latter); a
+high value alone does not show agreement in every direction.
 
 On the balanced rows, origin at the average prefix (kernel `K` centred to `Kc`):
 - **Alignment** (linear CKA): `⟨Kc_a, Kc_b⟩ / (‖Kc_a‖ ‖Kc_b‖)`, Frobenius inner product and norm.
@@ -216,6 +218,7 @@ Computed for: the two probe banks (per block); the primary kernel against the bl
 every pair of checkpoints at matched relative depth, for the primary kernel and for the output view. Cross-checkpoint
 values come with the document-trajectory null of section 4 (1,000 draws, `default_rng(1)`, none the identity):
 alignment exactly; the Procrustes cosine on the leading 128 weighted modes of each kernel, normalised by the energy
-those modes hold (the share is reported for each kernel: `leading_energy_primary`, `leading_energy_output`), because a full-rank value per draw is too slow here. The full-rank
+those modes hold (the share is reported for each kernel: `leading_energy_primary`, `leading_energy_output`), because a full-rank value per draw is too slow here. The null on the leading modes is compared with the observed value on the same leading modes
+(`procrustes_leading`), never with the full-rank value. The full-rank
 Procrustes cosine is reported without a null. Kernels: pooled primary = mean of the two banks' `D_dot`; output view =
 `out`. Code: `hankel_analyze.py kernels` then `whole`.
