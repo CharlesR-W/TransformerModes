@@ -43,9 +43,12 @@ def read(path):
 
 
 def write(path, obj):
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(obj, allow_nan=False, default=lambda v: v.item(), separators=(",", ":")))
-    tmp.replace(path)
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        tmp.write_text(json.dumps(obj, allow_nan=False, default=lambda v: v.item(), separators=(",", ":")))
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def sha(path):
@@ -754,22 +757,24 @@ def chart_data(M,C):
     return ans
 
 
-def compare_charts(charts,want):
+def compare_charts(charts,want,group="charts"):
     numeric_payload={"values","y","x","z","marks","hollow","refline","extra","cells","xticklabels","categories","series","rows","panels"}
+    if group=="whole_kernel":
+        numeric_payload |= {"columns","sub","small","text","title","label","name","color","marker","ylabel","xlabel","yrange"}
     def walk(path,actual,expected):
         if isinstance(expected,dict):
             # Reject any unverified data series in an otherwise familiar chart.
-            check("charts",path+"/fields",isinstance(actual,dict) and set(expected)<=set(actual) and not ((set(actual)&numeric_payload)-set(expected)))
+            check(group,path+"/fields",isinstance(actual,dict) and set(expected)<=set(actual) and not ((set(actual)&numeric_payload)-set(expected)))
             for k,v in expected.items():
                 if k in actual:
                     walk(path+"/"+k,actual[k],v)
         elif isinstance(expected,list) and expected and isinstance(expected[0],(list,dict)):
-            check("charts",path+"/count",len(actual)==len(expected))
+            check(group,path+"/count",len(actual)==len(expected))
             for i,(a,b) in enumerate(zip(actual,expected)):
                 walk(path+"/"+str(i),a,b)
         else:
-            match("charts",path,actual,expected,rtol=0,atol=2e-12)
-    check("charts","expected figures",set(charts)==set(want))
+            match(group,path,actual,expected,rtol=0,atol=2e-12)
+    check(group,"expected figures",set(charts)==set(want))
     for k in sorted(charts.keys()&want.keys()):
         walk(k,charts[k],want[k])
 
@@ -1050,6 +1055,13 @@ def metadata_checks(meta,results,ms,pool):
 def format_fact(key,v):
     if v is None or isinstance(v,str):
         return format_number(v)
+    if key.startswith("m8."):
+        if isinstance(v,(int,np.integer)):
+            return format_number(int(v))
+        if key.startswith("m8.energy."):
+            return format_number(v,percent=True)
+        digits = 3 if key.startswith(("m8.bank.trained.","m8.bank.trained_second","m8.bank.random.","m8.out.trained.","m8.out.olmo_middle.","m8.out_x.olmo_mid_others.")) else 2
+        return format_number(v,digits)
     if key.startswith("spend."):
         return format_number(v,0 if key=="spend.cap" else None if key.endswith(".idle_calls") else 2)
     if key.endswith((".min",".max")):
@@ -1191,6 +1203,501 @@ def precision_numerics():
     write(dst,dict(fingerprint=stamp,controls=controls))
 
 
+def m8_factor(gram):
+    """Unit-Frobenius centred Gram for CKA, and trace-normalised scores for Procrustes."""
+    if gram.dtype != np.float64 or not np.array_equal(gram, gram.T):
+        raise ValueError("M8 needs a symmetric Gram promoted to float64 before centring")
+    k = center(gram)
+    trace = np.trace(k)
+    if not trace > 0:
+        raise ValueError("Zero-energy centred Gram")
+    eigen, U = np.linalg.eigh(k)
+    # The saved float32 endpoint Gram can have tiny negative eigenvalues. Only
+    # the square root needs PSD projection; use the literal trace in the divisor.
+    pos = eigen > 0
+    X = np.ascontiguousarray((U[:, pos] * np.sqrt(eigen[pos] / trace))[:, ::-1])
+    leading = X[:, :128].copy()
+    energy = np.vdot(leading, leading)
+    return dict(k=k / np.linalg.norm(k), X=X, leading=leading / np.sqrt(energy),
+                energy=float(energy), clipped_trace_fraction=float(-eigen[~pos].sum()/trace))
+
+
+def m8_observed(a, b):
+    return float(np.vdot(a["k"], b["k"])), float(np.linalg.svdvals(a["X"].T @ b["X"]).sum())
+
+
+def m8_permutations():
+    rng = np.random.default_rng(1)
+    perms = np.array([rng.permutation(24) for _ in range(1000)])
+    if np.any((perms == np.arange(24)).all(axis=1)):
+        raise ValueError("Identity in the specified seed-1 draws")
+    return perms
+
+
+def m8_cross(left, right, perms):
+    """In the lexically second unit replace (doc, cut) with (perm[doc], cut)."""
+    alignment, proc = m8_observed(left, right)
+    docs = np.arange(24)
+    # For each of the 24² pairs of documents, dot the 64x64 cut-by-cut tiles.
+    # Permuting only the document indices reuses those products for every draw.
+    def tiles(k):
+        return k.reshape(24,64,24,64).transpose(0,2,1,3).reshape(576,4096)
+    tile_dots = tiles(left["k"]) @ tiles(right["k"]).T
+    right_tiles = (24*perms[:,:,None]+perms[:,None,:]).reshape(len(perms),576)
+    anull = tile_dots[np.arange(576),right_tiles].sum(axis=1)
+
+    A, B = left["leading"], right["leading"]
+    leading = np.linalg.svdvals(A.T @ B).sum()
+    a, b = A.reshape(24,64,128), B.reshape(24,64,128)
+    products = a.transpose(0,2,1)[:,None] @ b[None]
+    pnull = np.empty(len(perms))
+    for start in range(0,len(perms),16):
+        ids = perms[start:start+16]
+        mat = np.zeros((len(ids),128,128))
+        for doc in docs:
+            mat += products[doc,ids[:,doc]]
+        pnull[start:start+len(ids)] = np.linalg.svdvals(mat).sum(axis=1)
+    # Direct row permutation checks the fast null implementation on the first
+    # draw, including both row axes, preservation of cuts, and normalisation.
+    rows = (64*perms[0,:,None]+np.arange(64)).ravel()
+    direct = np.vdot(left["k"],right["k"][np.ix_(rows,rows)])
+    direct_p = np.linalg.svdvals(A.T @ B[rows]).sum()
+    if max(abs(direct-anull[0]),abs(direct_p-pnull[0])) > 5e-13:
+        raise ArithmeticError("M8 direct row-permutation control failed")
+    def summary(values, observed):
+        return float(values.mean()), float(values.max()), int(np.count_nonzero(values >= observed))
+    am, ax, ac = summary(anull,alignment)
+    pm, px, pc = summary(pnull,leading)
+    return dict(alignment=alignment,procrustes=proc,procrustes_leading=float(leading),
+                alignment_null_mean=am,alignment_null_max=ax,alignment_null_at_or_above=ac,
+                procrustes_leading_null_mean=pm,procrustes_leading_null_max=px,
+                procrustes_leading_null_at_or_above=pc)
+
+
+def m8_block(unit, block, workdir):
+    tag = f"block{block:02}"
+    manifest = read(SCR/unit/"manifest.json")
+    attempt = full_ledger()[unit]["attempt"]
+    if manifest["attempt"] != attempt:
+        raise ValueError("Unexpected M8 manifest attempt")
+    ids = np.flatnonzero(manifest["plan"]["balanced"])
+    if [manifest["plan"]["rows"][i] for i in ids] != balanced_rows():
+        raise ValueError("Unexpected balanced row identities or order")
+    dest = workdir/unit
+    dest.mkdir(exist_ok=True,parents=True)
+    f = get(attempt,unit,tag+".npz",dest)
+    old = read(SCR/unit/(tag+".json"))
+    if sha(f) != old["source_sha256"][f.name]:
+        raise ValueError(f"Gram differs from the audited response-table archive: {unit}/{tag}")
+    with np.load(f) as z:
+        a, b = (z[key][np.ix_(ids,ids)] for key in ("A/D_dot","B/D_dot"))
+        out = z["out"]
+        if a.dtype != np.float64 or b.dtype != np.float64 or out.dtype != np.float32 or out.shape != a.shape:
+            raise ValueError("Unexpected M8 stored Gram precision or axes")
+    f.unlink()
+    pooled = (a+b)*0.5
+    fa, fb = m8_factor(a), m8_factor(b)
+    bank_a, bank_p = m8_observed(fa,fb)
+    del a,b,fa,fb
+    primary, endpoint = m8_factor(pooled), m8_factor(out.astype("d"))
+    output_a, output_p = m8_observed(primary,endpoint)
+    stats = dict(bank_alignment=bank_a,bank_procrustes=bank_p,output_alignment=output_a,
+                 output_procrustes=output_p,energy_in_leading_modes=primary["energy"])
+    return stats, {"D":primary,"out":endpoint}
+
+
+def m8_fingerprint():
+    import inspect
+    fns = (center, balanced_rows, m8_factor, m8_observed, m8_permutations, m8_cross, m8_block, m8_numerics)
+    return digest(dict(code=[inspect.getsource(f) for f in fns], previous=sha(SCR/"cache_index.json"),
+                       blocks=BLOCKS,units=UNITS,numpy=np.__version__))
+
+
+def m8_numerics():
+    path = SCR/"m8.json"
+    fingerprint = m8_fingerprint()
+    if path.exists():
+        e = read(path)
+        if e["fingerprint"] == fingerprint and e["digest"] == digest(e["depths"]):
+            return
+    workdir = SCR/"m8-work"
+    workdir.mkdir(exist_ok=True)
+    perms = m8_permutations()
+    depths = []
+    for depth in range(5):
+        progress = workdir/f"depth{depth}.json"
+        if progress.exists():
+            saved = read(progress)
+            if saved["fingerprint"] == fingerprint and saved["digest"] == digest(saved["data"]):
+                depths.append(saved["data"])
+                continue
+        factors = {}
+        data = dict(units={},cross={"D":{},"out":{}},energies={},clipped_trace_fraction={})
+        for u in UNITS:
+            b = BLOCKS[u.split("_")[0]][depth]
+            print("M8 balanced Grams",u,b,flush=True)
+            stats, factors[u] = m8_block(u,b,workdir)
+            data["units"][u] = {str(b):stats}
+            data["energies"][u] = {v:k["energy"] for v,k in factors[u].items()}
+            data["clipped_trace_fraction"][u] = {v:k["clipped_trace_fraction"] for v,k in factors[u].items()}
+        for u,v in itertools.combinations(sorted(UNITS),2):
+            i,j = (BLOCKS[w.split("_")[0]][depth] for w in (u,v))
+            for view, cells in data["cross"].items():
+                cells[u+"~"+v] = {f"{i}x{j}":m8_cross(factors[u][view],factors[v][view],perms)}
+        del factors
+        depths.append(data)
+        write(progress,dict(fingerprint=fingerprint,data=data,digest=digest(data)))
+        print("M8 verified unpermuted and 1,000 permuted comparisons, depth",depth,flush=True)
+    write(path,dict(fingerprint=fingerprint,depths=depths,digest=digest(depths)))
+    shutil.rmtree(workdir)
+
+
+def m8_sample_fingerprint():
+    import inspect
+    return digest([inspect.getsource(m8_sample), inspect.getsource(m8_factor),
+                   inspect.getsource(m8_observed), sha(SCR/"cache_index.json")])
+
+
+def m8_sample():
+    """Additional end-to-end M8 spot check from one binary16 response table and fp32 endpoints."""
+    dest = SCR/"m8-binary16-sample.json"
+    fingerprint = m8_sample_fingerprint()
+    if dest.exists():
+        old = read(dest)
+        if old["fingerprint"] == fingerprint and old["digest"] == digest([old["values"],old["diagnostics"]]):
+            return
+    unit, block = "pythia_trained", 0
+    folder = SCR/"raw"/"m8-sample"
+    folder.mkdir(exist_ok=True,parents=True)
+    manifest = read(SCR/unit/"manifest.json")
+    reference = read(SCR/unit/"block00.json")["source_sha256"]
+    def array(filename, key):
+        f = get(manifest["attempt"],unit,filename,folder)
+        if sha(f) != reference[filename]:
+            raise ValueError("M8 response-table sample differs from the recorded source")
+        with np.load(f) as z:
+            x = z[key]
+        f.unlink()
+        return x
+    ids = np.flatnonzero(manifest["plan"]["balanced"])
+    D = array("block00_D.npz","D")
+    bank = {}
+    for name, probes in manifest["plan"]["banks"].items():
+        gram = np.zeros((len(ids),len(ids)),dtype="d")
+        for j in probes:
+            x = D[ids,j].astype("d")
+            gram += x @ x.T
+        bank[name] = gram / len(probes)
+    del D
+    out = array("block00_audit.npz","y_end")[ids].astype("d")
+    a, b = m8_factor(bank["A"]), m8_factor(bank["B"])
+    primary = m8_factor((bank["A"]+bank["B"])/2)
+    endpoint_gram = out @ out.T
+    endpoint = m8_factor(endpoint_gram)
+    gram_file = get(manifest["attempt"],unit,"block00.npz",folder)
+    if sha(gram_file) != reference[gram_file.name]:
+        raise ValueError("Changed Gram archive for the end-to-end M8 sample")
+    with np.load(gram_file) as z:
+        volume_a,volume_b = (z[k][np.ix_(ids,ids)] for k in ("A/D_dot","B/D_dot"))
+        volume_out = z["out"].astype("d")
+    gram_file.unlink()
+    diagnostics = dict(relative_gram_errors={"A":relative(bank["A"],volume_a),"B":relative(bank["B"],volume_b),
+                                             "out":relative(endpoint_gram,volume_out)})
+    # Hold one side constant to isolate precision effects on the full cosine.
+    vol_p,vol_o = m8_factor((volume_a+volume_b)/2),m8_factor(volume_out)
+    diagnostics["binary16_primary_volume_output"] = m8_observed(primary,vol_o)[1]
+    diagnostics["volume_primary_endpoint_vectors"] = m8_observed(vol_p,endpoint)[1]
+    ba, bp = m8_observed(a,b)
+    oa, op = m8_observed(primary,endpoint)
+    values = dict(bank_alignment=ba,bank_procrustes=bp,output_alignment=oa,
+                  output_procrustes=op,leading_energy_primary=primary["energy"],
+                  leading_energy_output=endpoint["energy"])
+    write(dest,dict(fingerprint=fingerprint,unit=unit,block=block,values=values,diagnostics=diagnostics,digest=digest([values,diagnostics])))
+    folder.rmdir()
+
+
+def m8_evidence():
+    cached = read(SCR/"m8.json")
+    depths = cached["depths"]
+    check("inputs","M8 provenance and evidence digest",
+          cached["fingerprint"] == m8_fingerprint() and cached["digest"] == digest(depths))
+    expected = dict(units={u:{} for u in UNITS},cross={"D":{},"out":{}},
+                    procrustes_null_modes=128,
+                    null=dict(kind="whole documents permuted at matching cuts",seed=1,draws=1000))
+    clipped = {}
+    for depth,row in enumerate(depths):
+        for u in UNITS:
+            block = str(BLOCKS[u.split("_")[0]][depth])
+            record = dict(row["units"][u][block])
+            record["leading_energy_primary"] = record.pop("energy_in_leading_modes")
+            record["leading_energy_output"] = row["energies"][u]["out"]
+            expected["units"][u][block] = record
+            clipped[u,block] = row["clipped_trace_fraction"][u]
+        for view,side in row["cross"].items():
+            for pair,cells in side.items():
+                expected["cross"][view].setdefault(pair,{}).update(cells)
+    return expected,clipped
+
+
+def check_m8(source, expected, clipped, section):
+    # Full precision for the stored Grams; the only rank truncation in the
+    # specification is for the Procrustes null and its corresponding observation.
+    # A negative tail from fp32 storage makes tr(K) differ from tr(K_+). Bound
+    # its effect from the actual clipped mass, independently for each kernel.
+    pairs = list(itertools.combinations(sorted(UNITS),2))
+    def cells(u,v):
+        return {f"{a}x{b}" for a,b in zip(BLOCKS[u.split("_")[0]],BLOCKS[v.split("_")[0]])}
+    check("whole_kernel","M8 25 unit-blocks and 100 matched pair-depth-view cells",
+          set(expected["units"])==set(UNITS) and all(set(expected["units"][u])==set(map(str,BLOCKS[u.split("_")[0]])) for u in UNITS)
+          and set(expected["cross"])=={"D","out"} and all(set(side)=={u+"~"+v for u,v in pairs}
+          and all(set(side[u+"~"+v])==cells(u,v) for u,v in pairs) for side in expected["cross"].values()))
+    check("whole_kernel","M8 top-level fields",set(source)==set(expected))
+    match("whole_kernel","M8/null",source.get("null"),expected["null"],rtol=0,atol=0)
+    match("whole_kernel","M8/null rank",source.get("procrustes_null_modes"),128)
+    for group in ("units","cross"):
+        def walk(path, seen, want):
+            if isinstance(want,dict):
+                if not isinstance(seen,dict):
+                    check("whole_kernel","M8/"+"/".join(path),False,reason="expected object")
+                    return
+                check("whole_kernel","M8/"+"/".join(path)+"/fields",set(want)==set(seen),
+                      missing=sorted(set(want)-set(seen)),extra=sorted(set(seen)-set(want)))
+                for k in seen.keys() & want.keys():
+                    walk([*path,k],seen[k],want[k])
+                return
+            field = path[-1]
+            name = "M8/"+"/".join(path)
+            if isinstance(want,int):
+                check("whole_kernel",name,type(seen) is int and seen==want,actual=seen,expected=want)
+                return
+            if type(seen) not in (int,float) or not np.isfinite(seen):
+                check("whole_kernel",name,False,reason="expected a finite number")
+                return
+            tolerance = 2e-10
+            if path[0]=="units":
+                _,u,b,_ = path
+                if field=="output_procrustes":
+                    tolerance += sum(clipped[u,b].values())/2
+                elif field=="leading_energy_output":
+                    tolerance += clipped[u,b]["out"]
+            elif field == "procrustes":
+                _,view,pair,blocks,_ = path
+                tolerance += sum(clipped[u,b][view] for u,b in zip(pair.split("~"),blocks.split("x")))/2
+            match("whole_kernel",name,seen,want,rtol=0,atol=tolerance)
+            # The literal-trace check above is retained. Also test the specific
+            # alternative convention (normalisation after projecting to PSD).
+            divisor = None
+            if path[0]=="units" and field=="output_procrustes":
+                divisor = np.sqrt((1+clipped[u,b]["D"])*(1+clipped[u,b]["out"]))
+            elif path[0]=="units" and field.startswith("leading_energy_"):
+                divisor = 1+clipped[u,b]["out" if field.endswith("output") else "D"]
+            elif path[0]=="cross" and field=="procrustes":
+                divisor = np.sqrt(np.prod([1+clipped[u,b][view]
+                                           for u,b in zip(pair.split("~"),blocks.split("x"))]))
+            if divisor is not None:
+                match("whole_kernel",name+"/positive-spectrum trace control",seen,want/divisor,rtol=0,atol=2e-10)
+        walk([group],source.get(group),expected[group])
+
+    draws = m8_permutations()
+    check("whole_kernel","M8 null consists of 1000 nonidentity whole-document permutations",
+          draws.shape==(1000,24) and np.all(np.sort(draws,axis=1)==np.arange(24)) and
+          not np.any(np.all(draws==np.arange(24),axis=1)))
+    # A 3:1 scaling counterexample to the initially published equality condition.
+    X = np.array([[1.,0.],[0.,2.],[-1.,-2.]])
+    a, b = m8_factor(X @ X.T), m8_factor(9*(X @ X.T))
+    _, value = m8_observed(a,b)
+    check("whole_kernel","M8 spec equality condition includes uniform positive rescaling",
+          abs(value-1)<1e-12 and "positive overall scale" in section,scaled_cosine=value)
+    check("whole_kernel","M8 both retained-energy shares specified",
+          all(k in section for k in ("leading_energy_primary","leading_energy_output")))
+    sample = read(SCR/"m8-binary16-sample.json")
+    check("inputs","M8 binary16 sample provenance",sample["fingerprint"]==m8_sample_fingerprint() and
+          sample["digest"]==digest([sample["values"],sample["diagnostics"]]) and (sample["unit"],sample["block"])==("pythia_trained",0))
+    for view,val in sample["diagnostics"]["relative_gram_errors"].items():
+        limit = 2e-7 if view=="out" else .002
+        check("inputs","M8 Pythia trained block 0 direct balanced Gram/"+view,val<=limit,relative_frobenius=val,limit=limit)
+    return {k:dict(from_response_table=v,from_volume_gram=expected["units"]["pythia_trained"]["0"][k],
+                   absolute=abs(v-expected["units"]["pythia_trained"]["0"][k]))
+            for k,v in sample["values"].items()}
+
+
+def m8_facts(whole):
+    f = {"m8.draws":whole["null"]["draws"],"m8.modes":whole["procrustes_null_modes"]}
+    def span(key, numbers):
+        values = list(numbers)
+        f[key+".min"],f[key+".max"],f[key+".n"] = min(values,default=None),max(values,default=None),len(values)
+    records = [(u,b,c) for u,blocks in whole["units"].items() for b,c in blocks.items()]
+    for view, name in (("D","primary"),("out","output")):
+        span("m8.energy."+view,(c["leading_energy_"+name] for _,_,c in records))
+    trained = [(u,b,c) for u,b,c in records if u.endswith("_trained")]
+    for key,field in (("bank","bank_alignment"),("bank.procrustes","bank_procrustes"),
+                      ("out","output_alignment"),("out.procrustes","output_procrustes")):
+        span("m8."+key+".trained",(c[field] for _,_,c in trained))
+    span("m8.bank.random",(c["bank_alignment"] for u,_,c in records if u.endswith("_init")))
+    ordered = sorted((c["bank_alignment"],NAMES[u.split("_")[0]],b) for u,b,c in trained)
+    f["m8.bank.trained_lowest_where"] = f"{ordered[0][1]} block {ordered[0][2]}"
+    f["m8.bank.trained_second"] = ordered[1][0]
+    for model in ("olmo","pythia"):
+        span("m8.out.random."+model,(c["output_alignment"] for c in whole["units"][model+"_init"].values()))
+    middle = BLOCKS["olmo"][1:-1]
+    f["m8.olmo_middle.blocks"] = f"{middle[0]}, {middle[1]} and {middle[2]}"
+    span("m8.out.olmo_middle",(whole["units"]["olmo_trained"][str(b)]["output_alignment"] for b in middle))
+    olmo_middle = {"pythia":[], "others":[]}
+    for view, pairs in whole["cross"].items():
+        for n_init,label in enumerate(("TT","TR","RR")):
+            rows = []
+            for pair,grid in pairs.items():
+                if pair.count("_init") != n_init:
+                    continue
+                for cell,r in grid.items():
+                    blocks = tuple(map(int,cell.split("x")))
+                    gap = r["alignment"]-r["alignment_null_max"]
+                    rows.append((blocks==(0,0),gap,r))
+                    units = pair.split("~")
+                    if view=="out" and "olmo_trained" in units and blocks[units.index("olmo_trained")] in middle:
+                        key = "pythia" if "pythia_trained" in units else "others"
+                        olmo_middle[key].append((pair,r))
+            key = "m8."+view+"."+label
+            f[key+".procrustes_above"] = sum(r["procrustes_leading"]>r["procrustes_leading_null_max"] for _,_,r in rows)
+            for tag, field in (("obs","alignment"),("null_mean","alignment_null_mean"),("null_max","alignment_null_max"),("procrustes","procrustes")):
+                span(key+"."+tag,(r[field] for _,_,r in rows))
+            for subset,group in (("",rows),(".first",[v for v in rows if v[0]]),(".after",[v for v in rows if not v[0]])):
+                gaps = [g for _,g,_ in group]
+                pos = [g for g in gaps if g>0]
+                base = key+subset
+                f[base+".cells"],f[base+".above"] = len(gaps),len(pos)
+                span(base+".excess",pos)
+                if subset:
+                    span(base+".gap",gaps)
+    other = olmo_middle["others"]
+    base = "m8.out_x.olmo_mid_others"
+    span(base,(c["alignment"] for _,c in other))
+    f[base+".cells"],f[base+".models"] = len(other),len({p for p,_ in other})
+    selected = [c for _,c in olmo_middle["pythia"]]
+    base = "m8.out_x.olmo_pythia"
+    for tag,field in (("obs","alignment"),("null_mean","alignment_null_mean"),("null_max","alignment_null_max")):
+        span(base+"."+tag,(r[field] for r in selected))
+    f[base+".equal_2dp"] = sum(f'{c["alignment"]:.2f}'==f'{c["alignment_null_max"]:.2f}' for c in selected)
+    f[base+".not_above"] = sum(c["alignment"]<=c["alignment_null_max"] for c in selected)
+    f[base+".depths"] = "¼, ½ and ¾"
+    counts = [r["alignment_null_at_or_above"] for r in selected]
+    f[base+".reach"] = f"{counts[0]}, {counts[1]} and {counts[2]}"
+    compared = []
+    for weight in ("init","trained"):
+        pair = whole["cross"]["D"][f"olmo_{weight}~pythia_{weight}"]
+        compared.append([pair[f"{a}x{b}"] for a,b in zip(BLOCKS["olmo"],BLOCKS["pythia"])])
+    twins = list(zip(*compared))
+    base = "m8.D.same.pythia_olmo"
+    f[base+".depths"] = len(twins)
+    f[base+".random_higher"] = sum(r["alignment"]>t["alignment"] for r,t in twins)
+    f[base+".trained_further"] = sum(t["alignment"]-t["alignment_null_max"]>r["alignment"]-r["alignment_null_max"] for r,t in twins)
+    describe = {u:("random-weights " if u.endswith("_init") else "trained ")+NAMES[u.split("_")[0]] for u in UNITS}
+    f["m8.D.RR.models"] = " and ".join(describe[u] for u in UNITS if u.endswith("_init"))
+    other_units = {u for p,_ in other for u in p.split("~") if u!="olmo_trained"}
+    names = [describe[u] for u in UNITS if u in other_units]
+    f["m8.out_x.olmo_mid_others.names"] = ", ".join(names[:-1])+" and "+names[-1]
+    return f
+
+
+def m8_charts(whole, facts):
+    labels = ["0","¼","½","¾","last"]
+    unit_name = {u:NAMES[u.split("_")[0]]+(", random weights" if u.endswith("_init") else "") for u in UNITS}
+    def table(headers, rows):
+        return dict(columns=[dict(label=h[0],**({"sub":h[1]} if len(h)>1 else {})) for h in headers],
+                    rows=[dict(cells=[dict(text=s) for s in row]) for row in rows])
+    def points(panels, unit=False):
+        return dict(categories=labels,panels=panels,ylabel="alignment of the whole kernels",yrange=[0,1],
+                    xlabel="relative depth of the block" if unit else "relative depth of both blocks")
+    unit_panels = []
+    for field,title,sub in (("bank_alignment","The two probe banks","bank A's kernel against bank B's"),
+                            ("output_alignment","Answer table against the block's output","on the same prefixes")):
+        series = []
+        for u in UNITS:
+            model,weights = u.split("_")
+            values = [whole["units"][u][str(b)][field] for b in BLOCKS[model]]
+            series.append(dict(name=unit_name[u],values=values,color=model,marker="circle" if weights=="trained" else "diamond"))
+        unit_panels.append(dict(title=title,sub=sub,series=series))
+    charts = {"m8_units":points(unit_panels,True)}
+    headers = [("checkpoint",),("block","(depth)"),("two banks","alignment"),("two banks","Procrustes cosine"),
+               ("against the output","alignment"),("against the output","Procrustes cosine"),
+               ("leading 128 modes","share of the answer table's variation"),("leading 128 modes","share of the output's variation")]
+    rows = []
+    for u in UNITS:
+        for b,label in zip(BLOCKS[u.split("_")[0]],labels):
+            c = whole["units"][u][str(b)]
+            rows.append([unit_name[u],f"{b} ({label})"]+
+                        [format_number(c[k],3) for k in ("bank_alignment","bank_procrustes","output_alignment","output_procrustes")]+
+                        [format_number(c[k],percent=True) for k in ("leading_energy_primary","leading_energy_output")])
+    charts["m8_units_table"] = table(headers,rows)
+    summaries,cell_tables = [],[]
+    for view, view_name in (("D","answer table"),("out","block's output")):
+        by_group,rows_by_group = {},{}
+        for n_init,tag,description in ((0,"TT","trained and trained"),(1,"TR","trained and random weights"),(2,"RR","random weights and random weights")):
+            panels,cell_rows = [],[]
+            for u,v in itertools.combinations(UNITS,2):
+                if sum(x.endswith("_init") for x in (u,v))!=n_init:
+                    continue
+                left,right = sorted((u,v))
+                first, second = (BLOCKS[x.split("_")[0]] for x in (left,right))
+                grid = whole["cross"][view][left+"~"+right]
+                records = [grid[f"{a}x{b}"] for a,b in zip(first,second)]
+                for b,c,depth,rec in zip(BLOCKS[u.split("_")[0]],BLOCKS[v.split("_")[0]],labels,records):
+                    fields = ("alignment","alignment_null_mean","alignment_null_max","alignment_null_at_or_above",
+                              "procrustes_leading","procrustes_leading_null_mean","procrustes_leading_null_max","procrustes_leading_null_at_or_above","procrustes")
+                    cell_rows.append([view_name,unit_name[u]+" and "+unit_name[v],f"{b} and {c} ({depth})"]+
+                                     [str(rec[k]) if k.endswith("_at_or_above") else format_number(rec[k],3) for k in fields])
+                label_blocks = [", ".join(map(str,BLOCKS[x.split("_")[0]])) for x in (u,v)]
+                series = []
+                for key,name in (("alignment","the two models, same prefixes"),("alignment_null_mean","documents re-paired: average"),("alignment_null_max","documents re-paired: largest")):
+                    s = dict(name=name,values=[c[key] for c in records],color={"alignment":"accent","alignment_null_mean":"mute","alignment_null_max":"mute2"}[key])
+                    if key!="alignment":
+                        s["marker"] = "diamond"
+                    series.append(s)
+                panels.append(dict(title=unit_name[u]+" and "+unit_name[v],sub="blocks "+" and ".join(label_blocks),series=series))
+            by_group[tag],rows_by_group[tag] = panels,cell_rows
+            key = "m8."+view+"."+tag
+            counts = lambda field: f'{facts[key+"."+field]} of {facts[key+".cells"]}'
+            ranges = []
+            for field in ("obs","null_mean","null_max","excess"):
+                digits = 3 if field=="excess" else 2
+                lo,hi = (facts[f"{key}.{field}.{bound}"] for bound in ("min","max"))
+                ranges.append(f"{lo:.{digits}f} to {hi:.{digits}f}")
+            summaries.append([view_name,description,counts("above"),*ranges,counts("procrustes_above")])
+        cell_tables.extend(rows_by_group["TT"]+rows_by_group["RR"]+rows_by_group["TR"])
+        same = by_group["TT"]+by_group["RR"]
+        if view=="D":
+            charts["m8_cross_D"] = points(same)
+            charts["m8_cross_D_TR"] = points(by_group["TR"])
+        else:
+            charts["m8_cross_out"] = points(same+by_group["TR"])
+    headers = [("kernel",),("pair of models",),("above the largest re-pairing","alignment, matched depths"),
+               ("alignment","the two models"),("re-pairings","average"),("re-pairings","largest"),
+               ("excess","over the largest, where above"),("above the largest re-pairing","Procrustes cosine on the leading 128 modes, against its own re-pairings")]
+    charts["m8_summary"] = table(headers,summaries)
+    headers = [("kernel",),("pair of models",),("blocks","(depth)"),("alignment",),("re-pairings","average"),
+               ("re-pairings","largest"),("re-pairings at or above","of 1,000"),("Procrustes cosine","leading 128 modes"),
+               ("its re-pairings","average"),("its re-pairings","largest"),("its re-pairings at or above","of 1,000"),("Procrustes cosine","all modes (no re-pairing)")]
+    charts["m8_cells_table"] = table(headers,cell_tables)
+    return charts
+
+
+def m8_article_checks(article, facts):
+    check("facts","M8 post hoc status, average origin and rescaling in H1",
+          "post hoc" in article.lower() and "positive overall scale" in article and "average prefix" in article)
+    check("facts","M8 whole and truncated Procrustes and the two retained-energy ranges in H1",
+          all(t in article for t in ("all modes", "leading {{fact:x.hk.m8.modes}} modes", "m8.energy.out.min","m8.energy.D.min"))
+          and ("has no re-pairings" in article or "no re-pairing computed" in article))
+    same = all(facts[f"m8.D.{g}.above"]==facts[f"m8.D.{g}.procrustes_above"] for g in ("TT","TR","RR"))
+    check("facts","M8 agreement of counts has the stated scope",
+          "gives the same counts." not in article or same)
+    check("facts","M8 excess direction in plotted comparison", "light diamond above it" not in article)
+    raw_max = facts["m8.out.olmo_middle.max"]
+    check("facts","M8 rounded-down middle OLMo maximum is not stated as a strict upper bound",
+          not ("at most {{fact:x.hk.m8.out.olmo_middle.max}}" in article and float(format_fact("m8.out.olmo_middle.max",raw_max))<raw_max))
+    check("facts","M8 each pictured cell and both views referenced in H1",
+          all("h1-layer-states.json#"+k+'"' in article for k in ("m8_cross_D","m8_cross_D_TR","m8_cross_out","m8_units","m8_units_table","m8_summary","m8_cells_table")))
+
+
 def check_precision_counts(results,rawcross):
     control=read(SCR/"precision_counts.json")
     import inspect
@@ -1241,9 +1748,14 @@ def report():
     pool={int(x["id"]):x for x in read(PROBE)["contexts"] if x["kind"]=="pool"}
     manifest_checks(ms,pool)
     excluded=metadata_checks(meta,results,ms,pool)
-    srcpaths={"results.json":AN/"results.json","embeddings.npz":AN/"embeddings.npz","probe.json":PROBE,
+    m8, clipped = m8_evidence()
+    whole_bytes = (AN/"whole_kernel.json").read_bytes()
+    whole = json.loads(whole_bytes)
+    m8_sample_errors = check_m8(whole,m8,clipped,as_run.split("## 10.",1)[-1])
+    srcpaths={"whole_kernel.json":AN/"whole_kernel.json","results.json":AN/"results.json","embeddings.npz":AN/"embeddings.npz","probe.json":PROBE,
               **{u+".npz":AN/(u+".npz") for u in UNITS}}
     sources={k:sha(v) for k,v in srcpaths.items()}
+    check("inputs","M8 source hash binds the parsed bytes",sources["whole_kernel.json"]==hashlib.sha256(whole_bytes).hexdigest())
     tracked=[ROOT/"exp1"/name for name in ("pack_hankel.py","hankel_analyze.py","hankel.py")]+[ROOT/"SPEC_HANKEL.md"]
     dirt=subprocess.check_output(["git","status","--porcelain","--",*(str(p.relative_to(ROOT)) for p in tracked)],cwd=ROOT,text=True)
     check("inputs","committed pack and measure code",not dirt.strip() and meta["code_dirty"]==[])
@@ -1263,10 +1775,27 @@ def report():
     own.update(extra_facts(measurements,owncross,ms))
     exact=major_facts(published,results["cross"],ms)
     exact.update(extra_facts(published,results["cross"],ms))
+    own_m8 = m8_facts(m8)
+    own.update(own_m8)
+    m8_article_checks(article,own_m8)
+    try:
+        exact_m8 = m8_facts(whole)
+        packed_m8_charts = m8_charts(whole,exact_m8)
+    except (KeyError,TypeError,ValueError) as err:
+        check("whole_kernel","source permits reconstruction of all presentation data",False,error=str(err))
+        exact_m8,packed_m8_charts = {},{}
+    exact.update(exact_m8)
     check("facts","full fact key list",set(facts)==set(own),missing=sorted(set(own)-set(facts)),extra=sorted(set(facts)-set(own)))
     for k in sorted(facts.keys()&own.keys()):
         fact=facts[k]
-        match("facts",k+"/independent",fact["value"],own[k])
+        if k.startswith("m8."):
+            # Monotone extrema retain the per-cell literal-vs-PSD trace discrepancy.
+            tol = max(x for c in clipped.values() for x in c.values()) if ("procrustes" in k or ".energy." in k) else 0
+            match("facts",k+"/independent",fact["value"],own[k],rtol=0,atol=2e-10+tol)
+            if k not in exact:
+                continue
+        else:
+            match("facts",k+"/independent",fact["value"],own[k])
         match("facts",k+"/published precision",fact["value"],exact[k],rtol=1e-12,atol=1e-13)
         expected=format_fact(k,exact[k])
         check("facts",k+"/display",fact["text"]==expected and bool(fact["source"]),**({} if fact["text"]==expected else {"expected":expected,"actual":fact["text"]}))
@@ -1275,11 +1804,14 @@ def report():
     # distinguishes a packing error from unavoidable binary16 display rounding.
     chart_expect=chart_data(published,results["cross"])
     extra_charts(chart_expect,published,results["cross"])
+    chart_expect.update(packed_m8_charts)
     compare_charts(charts,chart_expect)
+    independent_m8_charts = m8_charts(m8,own_m8)
+    compare_charts({k:v for k,v in charts.items() if k.startswith("m8_")},independent_m8_charts,"whole_kernel")
     owncharts=chart_data(measurements,owncross)
     extra_charts(owncharts,measurements,owncross)
     numeric_chart_points(charts,owncharts,"figures")
-    sentence_checks(own,charts)
+    sentence_checks(own,{**charts,**independent_m8_charts})
     for page in PAGES:
         if not page.endswith(".html"):
             continue
@@ -1290,17 +1822,54 @@ def report():
         check("charts",page+"/figure references",figs<=set(charts),missing=sorted(figs-set(charts)))
     check("inputs","pack and page files stable throughout report",inv=={f"{PACK.name}/{p.relative_to(PACK)}":sha(p) for p in PACK.rglob("*") if p.is_file()} and
           page_hashes=={k:sha(site/k) for k in PAGES} and sources=={k:sha(v) for k,v in srcpaths.items()})
-    counts={g:{"checks":sum(c["group"]==g for c in CHECKS),"failed":sum(c["group"]==g and not c["passed"] for c in CHECKS)} for g in ("inputs","measures","embeddings","rows_tokens","charts","facts")}
+    gram_checks = [c for c in CHECKS if c["group"]=="inputs" and "/Gram/" in c["name"] and "relative_frobenius" in c]
+    gram_maxima = {}
+    for key,subset in (("all",gram_checks),
+                       ("full_banks",[c for c in gram_checks if c["name"].endswith(("/Gram/A/D_dot","/Gram/B/D_dot"))]),
+                       ("endpoint",[c for c in gram_checks if c["name"].endswith("/Gram/out")])):
+        worst = max(subset,key=lambda c:c["relative_frobenius"])
+        gram_maxima[key] = dict(cell=worst["name"],relative_frobenius=worst["relative_frobenius"])
+    errors_by_field = {}
+    for c in CHECKS:
+        if c["group"]=="whole_kernel" and c["name"].startswith(("M8/units/","M8/cross/")) and "absolute" in c:
+            field = c["name"].rsplit("/",1)[-1]
+            if field not in errors_by_field or c["absolute"]>errors_by_field[field]["absolute"]:
+                errors_by_field[field] = {"cell":c["name"],"absolute":c["absolute"]}
+    # Section 10 now quotes two rounded absolute effects of the PSD convention.
+    for names,field,printed in ((("bank_procrustes","procrustes","output_procrustes"),"output_procrustes",2.3e-7),
+                                (("leading_energy_primary","leading_energy_output"),"leading_energy_output",7.7e-7)):
+        candidates = [errors_by_field[k] for k in names if k in errors_by_field]
+        peak = max(candidates,key=lambda c:c["absolute"],default={})
+        check("whole_kernel","section 10 reported rounding effect/"+field,
+              peak.get("cell")=="M8/units/pythia_trained/11/"+field and
+              float(format(peak["absolute"],".2g"))==printed and peak["absolute"]<8e-7,
+              measured=peak,rounded=printed)
+    counts={g:{"checks":sum(c["group"]==g for c in CHECKS),"failed":sum(c["group"]==g and not c["passed"] for c in CHECKS)} for g in ("inputs","measures","embeddings","rows_tokens","charts","facts","whole_kernel")}
     output=dict(passed=all(c["passed"] for c in CHECKS),checks=CHECKS,counts=counts,
                 auditor="GPT-6.2 Astra independent numpy implementation",frozen_protocol_sha256=FROZEN_SPEC_SHA256,script_sha256=sha(Path(__file__)),cache_index_sha256=sha(SCR/"cache_index.json"),
                 sources=sources,presentation_sha256=digest(page_hashes),presentation_files=page_hashes,pack_meta_sha256=inv[PACK.name+"/meta.json"],
                 excluded_units=excluded,ledger_sha256=ledger_hash,inventory=dict(algorithm="sha256",files=inv,digest=digest(inv,True)),
+                m8=dict(cache_sha256=sha(SCR/"m8.json"),binary16_sample_sha256=sha(SCR/"m8-binary16-sample.json"),
+                        binary16_sample=dict(unit="pythia_trained",block=0,comparison=m8_sample_errors,**read(SCR/"m8-binary16-sample.json")["diagnostics"]),
+                        maximum_absolute_discrepancies=errors_by_field,response_table_gram_validation=gram_maxima,
+                        positive_trace_control="The rounded output endpoint Grams can have tiny negative eigenvalues. Each full score is checked with its literal trace, allowing only the independently observed clipped mass plus 2e-10 arithmetic tolerance, and again with the positive-spectrum trace at 2e-10. CKA uses the unprojected centred kernel; rank-128 Procrustes uses only the retained positive eigenvalues. All integer exceedance counts are exact.",
+
+                        permutations_sha256=hashlib.sha256(m8_permutations().astype("<i4").tobytes()).hexdigest(),
+                        method="Fetched one Volume block at a time and matched its SHA256 to the original response-table audit. Independently centred each Gram on the manifest balanced rows in float64; equal-weight bank mean; CKA by Frobenius products and Procrustes by singular values of the cross-product of trace-normalised score matrices. All ten unit pairs, five matched depths, both views. Seed 1; permuted the lexically second unit with a common stream at every cell. Two-sided row and column reindexing retains cuts. Verified a direct row permutation per cell. Full-rank CKA and 128-mode Procrustes nulls; count criterion >=, 1000 draws. No new model execution.",
+                        findings=["The original equality wording omitted a uniform positive scale; the scale factor cancels from the cosine.",
+                                  "The original JSON reported only the primary retained energy although both views were truncated; both explicit fields are checked against independent spectra.",
+                                  "CKA and Procrustes weight individual large modes more heavily, but a sufficiently numerous tail can contribute substantially, particularly to the full Procrustes cosine.",
+                                  "An earlier H1 draft assigned the same exceedance counts to both metrics. The primary mixed trained/random pairs exceed the maximum in 15/30 for CKA and 20/30 for 128-mode Procrustes.",
+                                  "Earlier captions reversed the sign of positive excess and called 0.014 a strict upper bound on 0.01420667. H1 now describes subtraction in the observed-minus-null direction and reports the OLMo range.",
+                                  "M6 and M8 use the same document-permutation design and count with different seeds. The per-cell table now includes the leading Procrustes null mean as well as its maximum and count.",
+                                  "Roundoff in printed ranges matters at the boundary: the largest primary retained fraction is about 0.998153 and the largest random-bank alignment is about 0.999960."],
+                        max_clipped_trace_fraction=max(x for vals in clipped.values() for x in vals.values())),
                 audit_scope="Reproduction and accurate disclosure of the study as run, including SPEC_HANKEL section 9; frozen-protocol coverage is recorded independently below.",
                 frozen_protocol_checks=FROZEN_COVERAGE,frozen_protocol_coverage_passed=all(c["passed"] for c in FROZEN_COVERAGE),
                 binary16_vs_original_count_checks=BINARY16_COUNTS,binary16_vs_original_counts_passed=all(c["passed"] for c in BINARY16_COUNTS),
                 precision_control_sha256=sha(SCR/"precision_counts.json"),threshold_count_diagnostics=null_diagnostics,protocol_departures=[dict(gate="G3",status="partial coverage",required="Approximately every twelfth eligible row (frozen section 4)",actual="Every twelfth eligible balanced row. 126/1512 balanced, 0/448 locality-only. At the same stride over the entire eligible design the count would be 164/1960.",affected="M4 is the only measure using the extra rows.",as_run_documentation="SPEC_HANKEL.md section 9")],
                 method="25 full blocks, every response and both banks. Relative Frobenius tolerance 0.002 on binary16-derived Grams (frozen G4 scale, about twice the worst ordinary scalar-product roundoff from two 2^-11 perturbations). Endpoint tolerance 2e-7 for recorded fp32 Grams. M6 uses exactly 1000 seed-0 document permutations and 100 subsequent arbitrary row permutations. Coordinates aligned one sign per column. Numeric comparison uses 0.002 relative plus 1e-5 absolute, with exact integer/flag checks. All 3000 M6 exceedance counts are independently recomputed exactly from the original-precision stored Grams; every float16 count is also recorded, and every draw margin is checked against the projector perturbation bound. Display values checked against independently aggregated full-precision source numbers.",
-                limitations=["No new model execution. Intact/replay, shift, permuted replay and pre-storage G4 decisions use run records; G2 saved oracle tensors compared independently allowing only bounded binary16 rounding in D.","Random-weight seed zero is in the source, not the manifests. Probe seed reproduced exactly. Manifest provenance does not independently identify a weight tensor, model runtime, tokenizer execution or donor activation.","Independent derivation of article facts and current generator predicates; a hash binds additional prose and presentation. Ledger estimates are not an external billing statement."])
+                limitations=["M8 reproduces every published null summary and integer threshold count. The source JSON does not contain the individual draw scores. Every archived original-precision Gram is tied by SHA256 to the earlier all-block response-table audit; the additional fresh M8 response-table reconstruction covers one block.","No new model execution. Intact/replay, shift, permuted replay and pre-storage G4 decisions use run records; G2 saved oracle tensors compared independently allowing only bounded binary16 rounding in D.","Random-weight seed zero is in the source, not the manifests. Probe seed reproduced exactly. Manifest provenance does not independently identify a weight tensor, model runtime, tokenizer execution or donor activation.","Independent derivation of article facts and current generator predicates; a hash binds additional prose and presentation. Ledger estimates are not an external billing statement."])
     dest=PACK.parent/"audit_hankel"/"report.json"
     dest.parent.mkdir(exist_ok=True)
     write(dest,output)
@@ -1325,6 +1894,8 @@ if __name__=="__main__":
             numerics()
             finish_cache()
         precision_numerics()
+        m8_numerics()
+        m8_sample()
     else:
         PACK=cfg.pack
         AN=cfg.analysis or Path(read(PACK/"meta.json")["source_dir"])
