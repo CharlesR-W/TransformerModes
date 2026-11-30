@@ -226,5 +226,5 @@ Procrustes cosine is reported without a null. Kernels: pooled primary = mean of 
 Numerical convention (recorded at the auditor's request): the output-view Gram matrices are stored in float32, so a
 centred kernel can have tiny negative eigenvalues. They are set to zero before `X = U √Λ` is formed, and the trace
 in the Procrustes cosine and in the leading-mode energy share is the sum of the remaining non-negative eigenvalues,
-not the literal `tr Kc`. The largest effect seen is about 4e-8 (Mamba trained against Pythia trained, block 0, output
-view, full-rank Procrustes cosine). Alignment uses `Kc` as stored, with no projection.
+not the literal `tr Kc`. The effect is of the order of 1e-8; for example about 4e-8 for Mamba trained against Pythia trained, block 0,
+output view, full-rank Procrustes cosine (an example, not a maximum: the audit report gives the largest). Alignment uses `Kc` as stored, with no projection.
