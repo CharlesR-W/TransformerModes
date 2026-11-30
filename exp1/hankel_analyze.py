@@ -114,14 +114,18 @@ def unit_measures(u, b):
     u.open(b)
     out, keep = {}, {}
     n = len(u.bal)
-    ceiling = min(n, sum(len(v) for v in u.plan['banks'].values()) * WIDTH[u.manifest['checkpoint']])
+    width = WIDTH[u.manifest['checkpoint']]
+    # rank ceilings: P*d features for the probe tables, d for the single-vector ones (probe-averaged response, output,
+    # write); moving the origin to the average row removes one more
+    features = {k: sum(len(v) for v in u.plan['banks'].values()) * width for k in KERNELS}
+    features.update(D_mean=width, out=width, write=width)
     GD = u.kernel('D_dot')
     for name in KERNELS + VIEWS:
         K = GD if name == 'D_dot' else u.kernel(name)
         for origin in ('given', 'average'):
             want = name in CROSS or name in VIEWS
-            rec, lam, U = spectrum(centre(K) if origin == 'average' else K, ceiling if name in KERNELS else n,
-                                   vectors=want)
+            ceiling = min(n - 1, features[name]) if origin == 'average' else min(n, features[name])
+            rec, lam, U = spectrum(centre(K) if origin == 'average' else K, ceiling, vectors=want)
             out[f'{name}|{origin}'] = rec
             if want:
                 keep[f'{name}|{origin}'] = (lam[:TOP + 1], U)

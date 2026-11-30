@@ -183,3 +183,18 @@ Spend recorded in README Status.
 
 Publication: site tab and Experiments entry only after an independent audit by a different model family with a
 matching file inventory, per the project rules.
+
+## 9. As run (2026-11-29): departures from the text above
+
+- **G3 covered balanced rows only.** Section 4 says the shift identity is checked "on every ~1/12th row". The code
+  took every 12th *balanced* row with `t ≤ 511`: 126 of 1,512 per block in the full run. No locality-only row
+  (the extra cuts of the two dense documents) had a G3 check, and the saved files cannot supply one afterwards.
+  Locality rows were covered only by G2 at the shortest cut of the first dense document. Found by the independent
+  audit; the limits were not changed. M4 (locality) is the only measure that uses those rows.
+- **Random-weights Mamba failed G2** in its three deepest blocks (raw output up to 3.9e-4 against 1e-4; write up to
+  2.3e-3 against 2e-3) and is excluded from every result. Cause not established.
+- **Pilot cap** raised from $1 to $2 after a first attempt that failed on import (section header).
+- **Rank ceilings** in the first analysis output were wrong for the single-vector kernels (output, write,
+  probe-averaged response: `d` features, not `P·d`) and ignored the one dimension removed by the average origin.
+  Corrected in `hankel_analyze.py` and the analysis re-run; no measured value changed.
+- **M7** was added after the pilot and before the full run (section 5).
