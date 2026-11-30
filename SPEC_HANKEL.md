@@ -191,7 +191,7 @@ matching file inventory, per the project rules.
   (the extra cuts of the two dense documents) had a G3 check, and the saved files cannot supply one afterwards.
   Locality rows were covered only by G2 at the shortest cut of the first dense document. Found by the independent
   audit; the limits were not changed. M4 (locality) is the only measure that uses those rows.
-- **Random-weights Mamba failed G2** in its three deepest blocks (raw output up to 3.9e-4 against 1e-4; write up to
+- **Random-weights Mamba failed G2** in its three deepest blocks (raw output up to 3.85e-4 against 1e-4; write up to
   2.3e-3 against 2e-3) and is excluded from every result. Cause not established.
 - **Pilot cap** raised from $1 to $2 after a first attempt that failed on import (section header).
 - **Rank ceilings** in the first analysis output were wrong for the single-vector kernels (output, write,
