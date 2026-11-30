@@ -20,8 +20,9 @@ independent audit's report passes and its file inventory matches the data.
 - **Layer states (past–future response embedding of one block)** (`SPEC_HANKEL.md` v0.3 with its section 9 "As
   run"; code `exp1/hankel*.py`, `pack_hankel.py`, `audit_hankel.py`): pilot and full run done on 2026-11-29 for
   Pythia-160m, Mamba-130m and OLMo-1B (trained, and random weights for Pythia and OLMo; random-weights Mamba failed a
-  run gate and is excluded). Independent audit by GPT-6.2 Astra passed (39,610 checks on the final pack; it also
-  records that the shift check covered balanced rows only). Published as the "Layer states" tab and Experiments
+  run gate and is excluded). Independent audit by GPT-6.2 Astra passed (49,192 checks on the final pack, including the
+  post-hoc whole-kernel comparisons of spec section 10; it also records that the shift check covered balanced rows
+  only). Published as the "Layer states" tab and Experiments
   entry H1. Modal app `tm-hankel`, Volume `tm-exp1` under `hankel/`; ledger `exp1/runs/hankel_ledger.json`: $6.63
   held of a $15 cap (estimates from container time, not a bill; includes $0.95 reserved for a first pilot attempt
   that failed on import). The audit report is at `/data/tmp/TransformerModes-hankel-site/audit_hankel/report.json`
