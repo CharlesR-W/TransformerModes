@@ -98,6 +98,8 @@ does not need training.</p>
   <tr><td>Share between documents (or cuts)</td><td>variation of the group averages (one per document, or one per cut position) ÷ all variation</td><td>with zero at the average prefix; unstructured prefixes give (groups − 1)/(prefixes − 1).</td><td>exp1/hankel_analyze.py: unit_measures (M7)</td></tr>
   <tr><td>Overlap of two spaces</td><td>$\lVert U_r^\top U'^{}_r \rVert_F^2 / r$</td><td>the first $r$ modes of two kernels on the same prefixes; 1 = the same space, about $r$/prefixes for unrelated ones. <b>Flagged</b> (hollow marks, crosses) when, in either kernel, modes $r$ and $r+1$ are within {{fact:x.hk.tie_pct}}% of each other (in singular value), or $\lambda_r$ is numerically zero. The space a group of near-equal modes spans together is stable, but which directions in it count as the first $r$ is
 sensitive to small changes, so the number is not read.</td><td>exp1/hankel_analyze.py: overlap, degenerate</td></tr>
+  <tr><td>Alignment of two kernels <span class="x-tag">post hoc</span></td><td>$\frac{\langle K^c_a, K^c_b \rangle}{\lVert K^c_a \rVert \, \lVert K^c_b \rVert}$</td><td>$K^c$: a kernel on the same prefixes with zero at the average prefix; $\langle \cdot,\cdot \rangle$ and $\lVert \cdot \rVert$ treat the whole table as one long vector (also called linear CKA). No modes are chosen and there is no cutoff. A direction the two kernels share counts with the product of their two eigenvalues as weight, so larger modes count more, one by one. 1 = the same table up to one overall scale.</td><td>exp1/hankel_analyze.py: alignment (M8)</td></tr>
+  <tr><td>Procrustes cosine <span class="x-tag">post hoc</span></td><td>$\frac{\text{sum of singular values of } X_a^\top X_b}{\sqrt{\operatorname{tr} K^c_a \, \operatorname{tr} K^c_b}}$</td><td>$X = U\sqrt{\Lambda}$, the coordinates of every mode of $K^c$. It measures how well one set of coordinates can be rotated onto the other. A shared direction counts with the square root of the product of eigenvalues, so larger modes count more one by one, but many small modes can still add up. 1 exactly when one is a rotation or reflection of the other up to one positive overall scale (a set of coordinates and twice itself give 1). Over all modes, or (for the re-pairings in question 6) over each kernel's leading {{fact:x.hk.m8.modes}} modes, normalised by the share of variation they hold.</td><td>exp1/hankel_analyze.py: procrustes_cosine (M8)</td></tr>
   <tr><td>Random weights</td><td>the same configuration, initialised with seed 0</td><td>everything is recomputed with it: the inputs reaching the block, the probes and the block itself. So "trained against random" compares with this seed, not the effect of training one block.</td><td>exp1/hankel.py: load</td></tr>
   </tbody>
 </table>
@@ -220,7 +222,10 @@ to {{fact:x.hk.m3b.random.olmo.after_first.max}} after its first block), less th
 {{fact:x.hk.m3b.trained_above_random}} of {{fact:x.hk.random.blocks}}. With all {{fact:x.hk.probes_per_bank}} probes of each bank, banks drawn from different documents give first-{{fact:x.hk.rank}}-mode spaces overlapping {{fact:x.hk.m3.unflagged.min}} to {{fact:x.hk.m3.unflagged.max}} in the
 {{fact:x.hk.m3.unflagged.n}} trained blocks where this can be read ({{fact:x.hk.m3.flagged}} of {{fact:x.hk.m3.total}} cut through
 near-equal modes and are not read), and essentially 1 (at least {{fact:x.hk.m3r.unflagged.min}} to three decimals) in the {{fact:x.hk.m3r.unflagged.n}} readable random-weights
-blocks, all of {{fact:x.hk.m3r.where}}. This is agreement of these two banks, not stability over every choice of probes.</p>
+blocks, all of {{fact:x.hk.m3r.where}}. <span class="x-tag">post hoc</span> Compared whole, with no cutoff (the alignment of question 6, added after these
+results were seen), the two banks' kernels align at {{fact:x.hk.m8.bank.trained.min}} to {{fact:x.hk.m8.bank.trained.max}} in the
+trained blocks (lowest in {{fact:x.hk.m8.bank.trained_lowest_where}}; next lowest {{fact:x.hk.m8.bank.trained_second}}) and
+{{fact:x.hk.m8.bank.random.min}} to {{fact:x.hk.m8.bank.random.max}} with random weights. This is agreement of these two banks, not stability over every choice of probes.</p>
 <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m3b" data-height="230">
   <div class="live-body"></div>
   <figcaption><b>Plotted:</b> the share that would be lost by averaging the answers over probes first: of the change
@@ -240,7 +245,7 @@ the probe more in every model.</p>
   </figure>
   <p class="x-read"><b>Read it as:</b> with all probes, readable overlaps are high; with the first 8 probes of each bank the readable ones
 are lower ({{fact:x.hk.m3.first8.unflagged.min}} to {{fact:x.hk.m3.first8.unflagged.max}}). Most comparisons are flagged, so agreement is
-established only for some blocks; at rank 16 with all probes, {{fact:x.hk.m3.r16_unflagged}} of {{fact:x.hk.m3.total}} trained comparisons
+established only for some blocks in this first-{{fact:x.hk.rank}}-mode comparison (the whole-kernel alignment above covers every block); at rank 16 with all probes, {{fact:x.hk.m3.r16_unflagged}} of {{fact:x.hk.m3.total}} trained comparisons
 can be read.</p>
 </details>
 
@@ -253,7 +258,12 @@ all pairwise distances between prefixes, answer table against output, is {{fact:
 {{fact:x.hk.m5.random.olmo.distcorr.max}} in {{fact:x.hk.model.olmo}} and {{fact:x.hk.m5.random.pythia.distcorr.min}} to
 {{fact:x.hk.m5.random.pythia.distcorr.max}} in {{fact:x.hk.model.pythia}}. The overlap of the first {{fact:x.hk.rank}} modes is
 flagged in {{fact:x.hk.m5.flagged}} of {{fact:x.hk.blocks_trained}} trained blocks (and {{fact:x.hk.m5r.flagged}} of
-{{fact:x.hk.m5r.cells}} random), so the few readable overlaps are not summarised.</p>
+{{fact:x.hk.m5r.cells}} random), so the few readable overlaps are not summarised. <span class="x-tag">post hoc</span> Compared whole instead (alignment, added
+after these results were seen; question 6), the answer table and the output align {{fact:x.hk.m8.out.trained.min}} to
+{{fact:x.hk.m8.out.trained.max}} in the trained blocks, and {{fact:x.hk.m8.out.olmo_middle.min}} to {{fact:x.hk.m8.out.olmo_middle.max}} in trained
+{{fact:x.hk.model.olmo}}'s blocks {{fact:x.hk.m8.olmo_middle.blocks}}; with random weights {{fact:x.hk.m8.out.random.olmo.min}} to
+{{fact:x.hk.m8.out.random.olmo.max}} in {{fact:x.hk.model.olmo}} and {{fact:x.hk.m8.out.random.pythia.min}} to
+{{fact:x.hk.m8.out.random.pythia.max}} in {{fact:x.hk.model.pythia}}, the same order as the distance correlations.</p>
 <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m5" data-height="230">
   <div class="live-body"></div>
   <figcaption><b>Plotted:</b> left: overlap of the first {{fact:x.hk.rank}} modes of the answer table with those of the block's
@@ -262,40 +272,151 @@ flagged in {{fact:x.hk.m5.flagged}} of {{fact:x.hk.blocks_trained}} trained bloc
 </figure>
 <p class="x-read"><b>Read it as:</b> what a trained block would answer next and what it outputs now arrange prefixes
 differently.</p>
+<details class="x-more">
+  <summary>Whole-kernel alignment of the two probe banks and against the output <span class="x-count">(1 figure, 1 table)</span></summary>
+  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_units" data-height="230">
+    <div class="live-body"></div>
+    <figcaption><b>Plotted:</b> alignment of whole kernels (zero at the average prefix, no cutoff; added after the results were
+    seen): left, bank A's answer-table kernel against bank B's; right, the answer-table kernel against the block's output
+    kernel; circles trained, diamonds random weights.</figcaption>
+  </figure>
+  <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m8_units_table">
+    <div class="live-body"></div>
+    <figcaption>Per block: alignment and Procrustes cosine of the two banks and of the answer table against the block's
+    output, and the share of each view's variation held by its leading {{fact:x.hk.m8.modes}} modes (the part the Procrustes
+    re-pairings of question 6 use).</figcaption>
+  </figure>
+</details>
 
 <h3 id="x-h1-layer-states-q6">6 · Do the models arrange the same prefixes alike?</h3>
-<p class="x-answer"><strong>Where the comparison can be read, two trained models arrange the same prefixes more alike than when one
-model's documents are re-paired at random. But most comparisons cannot be read, and the two random-weights models also
-exceed that reference in the few comparisons that can be read, so this agreement cannot be credited to training.</strong>
-The reference keeps each document's whole path of prefixes and assigns the documents to one another at random,
-{{fact:x.hk.null_draws}} times (a draw may leave some documents in place); it is a reference, not an estimate of what position
-alone contributes. At matched relative depth, over ranks
-{{fact:x.hk.m6s.ranks}} with zero at the average prefix: trained pairs, {{fact:x.hk.m6s.TT.average.unflagged}} of
-{{fact:x.hk.m6s.TT.average.cells}} comparisons readable, all {{fact:x.hk.m6s.TT.average.above_max}} above the largest re-pairing
-(overlap {{fact:x.hk.m6s.TT.average.overlap.min}} to {{fact:x.hk.m6s.TT.average.overlap.max}}, against at most
-{{fact:x.hk.m6s.TT.average.null_max.min}} to {{fact:x.hk.m6s.TT.average.null_max.max}}); a trained and a random-weights model,
-{{fact:x.hk.m6s.TR.average.unflagged}} of {{fact:x.hk.m6s.TR.average.cells}} readable, {{fact:x.hk.m6s.TR.average.above_max}} above it;
-the two random-weights models, none of {{fact:x.hk.m6s.RR.average.cells}} readable. With zero at the separator-only state the random-weights pair has {{fact:x.hk.m6s.RR.given.unflagged}} readable comparisons at
-matched depth, each above its own largest re-pairing: {{fact:x.hk.m6s.RR.given.readable_list}}. Over every pair of blocks (not only matched depth), both origins and the three ranks, the share of readable
-comparisons above the largest re-pairing is {{fact:x.hk.m6g.TT.above_max}} of {{fact:x.hk.m6g.TT.unflagged}} for trained pairs (of
-{{fact:x.hk.m6g.TT.cells}} comparisons in all), {{fact:x.hk.m6g.TR.above_max}} of {{fact:x.hk.m6g.TR.unflagged}} for a trained with a
-random-weights model (of {{fact:x.hk.m6g.TR.cells}}), and {{fact:x.hk.m6g.RR.above_max}} of {{fact:x.hk.m6g.RR.unflagged}} for the
-random-weights pair (of {{fact:x.hk.m6g.RR.cells}}).</p>
-<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_D_dot_average_trained" data-height="250">
+<p class="x-answer"><strong>In the answer table, yes, more than when one model's documents are re-paired at random: every
+pair of trained models, at every depth compared. But the two random-weights models do so too, so agreement above this
+reference does not need training and cannot be credited to it. A trained model and a random-weights one exceed the
+re-pairings in the first block in every pair, and after it less often and by less. The block's output behaves
+erratically under the same comparison.</strong> <span class="x-tag">post hoc</span> These are whole-kernel comparisons with no rank cutoff, chosen after the
+results further down were seen (<code>SPEC_HANKEL.md</code> section 10).</p>
+<p><b>Why a comparison without a cutoff.</b> Comparing the first $r$ modes of two models (the overlap used further down)
+fails when modes $r$ and $r+1$ are nearly equal: which of them counts as one of the "first $r$" is then decided by small
+accidents of the sample, so the overlap is flagged and not read. That happens in most of the comparisons between
+models. The alignment (defined in <a href="#x-h1-layer-states-what">What was computed</a>) instead compares the two
+models' whole tables of prefix-by-prefix comparisons, with zero at the average prefix. No modes are picked, so near-equal
+modes cause no trouble. A direction both tables share counts with the product of their eigenvalues as weight, so larger
+modes count more one by one, and a high value alone does not show agreement in every direction.</p>
+<p><b>The reference.</b> Of the same kind as in the earlier comparison (a fresh set of {{fact:x.hk.m8.draws}} random draws), one model's documents are re-paired at random: each
+document's whole path of prefixes goes to another document at the same cuts (a draw may leave some documents in place).
+Each re-pairing keeps the cut positions and each
+document's path intact, and the re-pairings can already align highly (their averages are given below for each kind of pair). The question is whether pairing each prefix with the same
+prefix in the other model gives more agreement than these re-pairings do; it is a reference, not a split of the alignment
+into parts. Counts below are of pair–depth comparisons, which share documents, depths and draws, so they are not
+independent tests.</p>
+<p>For the answer table at matched relative depth: the trained pairs lie above the largest re-pairing in
+{{fact:x.hk.m8.D.TT.above}} of {{fact:x.hk.m8.D.TT.cells}} pair–depth comparisons, with alignment {{fact:x.hk.m8.D.TT.obs.min}} to
+{{fact:x.hk.m8.D.TT.obs.max}} against re-pairing averages of {{fact:x.hk.m8.D.TT.null_mean.min}} to
+{{fact:x.hk.m8.D.TT.null_mean.max}} and largest values of {{fact:x.hk.m8.D.TT.null_max.min}} to
+{{fact:x.hk.m8.D.TT.null_max.max}}. The excess over the largest is {{fact:x.hk.m8.D.TT.first.excess.min}} to
+{{fact:x.hk.m8.D.TT.first.excess.max}} in the first block and {{fact:x.hk.m8.D.TT.after.excess.min}} to
+{{fact:x.hk.m8.D.TT.after.excess.max}} after it. The random-weights pair ({{fact:x.hk.m8.D.RR.models}}) lies above it at
+{{fact:x.hk.m8.D.RR.above}} of {{fact:x.hk.m8.D.RR.cells}} depths, at {{fact:x.hk.m8.D.RR.obs.min}} to
+{{fact:x.hk.m8.D.RR.obs.max}} against averages of {{fact:x.hk.m8.D.RR.null_mean.min}} to {{fact:x.hk.m8.D.RR.null_mean.max}}
+and largest values of {{fact:x.hk.m8.D.RR.null_max.min}} to {{fact:x.hk.m8.D.RR.null_max.max}} (excess
+{{fact:x.hk.m8.D.RR.excess.min}} to {{fact:x.hk.m8.D.RR.excess.max}}). Like for like, {{fact:x.hk.model.pythia}} with {{fact:x.hk.model.olmo}}: the random-weights pair aligns higher than the trained
+pair at {{fact:x.hk.m8.D.same.pythia_olmo.random_higher}} of {{fact:x.hk.m8.D.same.pythia_olmo.depths}} depths, yet the trained pair is
+further above its own largest re-pairing at {{fact:x.hk.m8.D.same.pythia_olmo.trained_further}} of {{fact:x.hk.m8.D.same.pythia_olmo.depths}}.
+The trained pair's re-pairings sit lower, so it has more room above them; a pair whose re-pairings already sit
+high has less, and the same raw difference does not mean the same in both. For these checkpoints and one random seed this
+does not settle whether training changes the size of the agreement. A trained model
+with a random-weights one ({{fact:x.hk.m8.D.TR.cells}} comparisons, each model's own twin included) lies above the largest
+re-pairing in the first block in {{fact:x.hk.m8.D.TR.first.above}} of {{fact:x.hk.m8.D.TR.first.cells}} pairs (excess
+{{fact:x.hk.m8.D.TR.first.excess.min}} to {{fact:x.hk.m8.D.TR.first.excess.max}}); after it in {{fact:x.hk.m8.D.TR.after.above}}
+of {{fact:x.hk.m8.D.TR.after.cells}}, and observed minus largest re-pairing is only {{fact:x.hk.m8.D.TR.after.gap.min}} to
+{{fact:x.hk.m8.D.TR.after.gap.max}} there.</p>
+<p>The Procrustes cosine (how well one model's coordinates rotate onto the other's) agrees for the trained pairs and the
+random pair, but not for a trained with a random-weights model. Its re-pairings were computed only on each kernel's leading
+{{fact:x.hk.m8.modes}} modes (they hold {{fact:x.hk.m8.energy.D.min}} to {{fact:x.hk.m8.energy.D.max}} of the answer table's
+variation), so they are compared with the cosine on those same modes. That lies above its largest re-pairing in
+{{fact:x.hk.m8.D.TT.procrustes_above}} of {{fact:x.hk.m8.D.TT.cells}} trained-pair comparisons and {{fact:x.hk.m8.D.RR.procrustes_above}}
+of {{fact:x.hk.m8.D.RR.cells}} for the random pair, as the alignment does; for trained with random it does so in
+{{fact:x.hk.m8.D.TR.procrustes_above}} of {{fact:x.hk.m8.D.TR.cells}}, against {{fact:x.hk.m8.D.TR.above}} of {{fact:x.hk.m8.D.TR.cells}}
+for the alignment. Over all modes, with no cutoff and no re-pairing computed, it is {{fact:x.hk.m8.D.TT.procrustes.min}} to
+{{fact:x.hk.m8.D.TT.procrustes.max}} for trained pairs and {{fact:x.hk.m8.D.RR.procrustes.min}} to
+{{fact:x.hk.m8.D.RR.procrustes.max}} for the random pair.</p>
+<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_cross_D" data-height="250">
   <div class="live-body"></div>
-  <figcaption><b>Plotted:</b> for each pair of trained models, at matched relative depth: overlap of the first
-  {{fact:x.hk.rank}} modes on the same prefixes (orange; hollow = flagged, not read) beside the same overlap after re-pairing
-  whole documents at matching cuts (average and largest, diamonds) and after shuffling prefixes freely (average).</figcaption>
+  <figcaption><b>Plotted:</b> the answer table. For each pair of trained models and for the random-weights pair (right), at
+  matched relative depth: alignment of the two models' whole kernels on the same prefixes (orange), beside the average and
+  the largest over {{fact:x.hk.m8.draws}} re-pairings of whole documents (diamonds). Zero at the average prefix; no cutoff.</figcaption>
 </figure>
-<p class="x-read"><b>Read it as:</b> only filled orange marks are read; each is compared with the largest re-pairing (light diamond) at
-the same depth. The re-pairings stay far above freely shuffled prefixes (grey dots), because each keeps whole paths.</p>
-<figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m6_summary">
+<p class="x-read"><b>Read it as:</b> the excess over the re-pairings is orange minus the light diamond at the same depth.
+The random-weights pair (right) has one too, on top of re-pairings that already align highly.</p>
+<p><b>The block's output behaves erratically under this measure</b> (the output kernel in place of the answer table). This is an
+observation; its cause is not established. Trained {{fact:x.hk.model.olmo}}'s blocks {{fact:x.hk.m8.olmo_middle.blocks}} align only
+{{fact:x.hk.m8.out_x.olmo_mid_others.min}} to {{fact:x.hk.m8.out_x.olmo_mid_others.max}} with {{fact:x.hk.m8.out_x.olmo_mid_others.names}}
+at the same depths. These are the blocks where its own answer table and output align near zero (question 5). With trained
+{{fact:x.hk.model.pythia}} at those depths ({{fact:x.hk.m8.out_x.olmo_pythia.depths}}) the alignment is
+{{fact:x.hk.m8.out_x.olmo_pythia.obs.min}} to {{fact:x.hk.m8.out_x.olmo_pythia.obs.max}}, and the largest of the
+{{fact:x.hk.m8.draws}} re-pairings matches it to two decimals at all three, although the re-pairings average only
+{{fact:x.hk.m8.out_x.olmo_pythia.null_mean.min}} to {{fact:x.hk.m8.out_x.olmo_pythia.null_mean.max}}: {{fact:x.hk.m8.out_x.olmo_pythia.reach}}
+re-pairings respectively reach the observed value. A high alignment need not describe most prefixes; where this one comes from
+was not examined.
+Over the output view, trained pairs lie above the largest re-pairing in {{fact:x.hk.m8.out.TT.above}} of
+{{fact:x.hk.m8.out.TT.cells}} pair–depth comparisons and the random pair at {{fact:x.hk.m8.out.RR.above}} of {{fact:x.hk.m8.out.RR.cells}}. The
+Procrustes cosine on the leading {{fact:x.hk.m8.modes}} modes (holding {{fact:x.hk.m8.energy.out.min}} to
+{{fact:x.hk.m8.energy.out.max}} of the output's variation) is above its largest re-pairing at {{fact:x.hk.m8.out.TT.procrustes_above}}
+of {{fact:x.hk.m8.out.TT.cells}}.</p>
+<figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m8_summary">
   <div class="live-body"></div>
-  <figcaption>Every comparison at matched relative depth, by kind of pair, origin and rank: how many can be read (not
-  flagged), and how many of those lie above the largest of the {{fact:x.hk.null_draws}} document re-pairings.</figcaption>
+  <figcaption>Every whole-kernel comparison at matched relative depth, by kernel (answer table or block's output) and kind of
+  pair: how many lie above the largest of the {{fact:x.hk.m8.draws}} re-pairings (alignment, and Procrustes cosine on the
+  leading {{fact:x.hk.m8.modes}} modes), the ranges of the alignment and of the re-pairings' average and largest values, and the
+  excess where above.</figcaption>
 </figure>
 <details class="x-more">
-  <summary>Each model against its random-weights twin, the random-weights pair, and every pair of blocks <span class="x-count">(4 figures)</span></summary>
+  <summary>Trained against random weights, the block's output, and every value <span class="x-count">(2 figures, 1 table)</span></summary>
+  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_cross_D_TR" data-height="240">
+    <div class="live-body"></div>
+    <figcaption><b>Plotted:</b> the answer table, as the figure above, for each trained model against each random-weights
+    model (its own twin included).</figcaption>
+  </figure>
+  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_cross_out" data-height="240">
+    <div class="live-body"></div>
+    <figcaption><b>Plotted:</b> the block's output (in place of the answer table), as the figure above, for every pair:
+    trained pairs, the random-weights pair, then trained with random.</figcaption>
+  </figure>
+  <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m8_cells_table">
+    <div class="live-body"></div>
+    <figcaption>Every pair and matched depth, for both kernels: the alignment with its re-pairings; the Procrustes cosine on
+    the leading {{fact:x.hk.m8.modes}} modes with its own re-pairings; and the Procrustes cosine over all modes, which has no
+    re-pairings.</figcaption>
+  </figure>
+</details>
+<details class="x-more">
+  <summary>The earlier comparison, of the first <i>r</i> modes (mostly flagged) <span class="x-count">(1 table, 5 figures)</span></summary>
+  <p>This is the comparison the study first specified: the overlap of the first {{fact:x.hk.m6s.ranks}} modes, against the same
+  re-pairings. It uses the same kernels as the alignment above, cut at a rank, so it is a second view of the same data, not
+  separate evidence. At matched relative depth with zero at the average prefix: trained pairs, {{fact:x.hk.m6s.TT.average.unflagged}} of
+  {{fact:x.hk.m6s.TT.average.cells}} comparisons readable, all {{fact:x.hk.m6s.TT.average.above_max}} above the largest re-pairing
+  (overlap {{fact:x.hk.m6s.TT.average.overlap.min}} to {{fact:x.hk.m6s.TT.average.overlap.max}}, against at most
+  {{fact:x.hk.m6s.TT.average.null_max.min}} to {{fact:x.hk.m6s.TT.average.null_max.max}}); a trained and a random-weights model,
+  {{fact:x.hk.m6s.TR.average.unflagged}} of {{fact:x.hk.m6s.TR.average.cells}} readable, {{fact:x.hk.m6s.TR.average.above_max}} above it;
+  the two random-weights models, none of {{fact:x.hk.m6s.RR.average.cells}} readable. With zero at the separator-only state the random-weights pair has {{fact:x.hk.m6s.RR.given.unflagged}} readable comparisons at
+  matched depth, each above its own largest re-pairing: {{fact:x.hk.m6s.RR.given.readable_list}}. Over every pair of blocks (not only matched depth), both origins and the three ranks, the share of readable
+  comparisons above the largest re-pairing is {{fact:x.hk.m6g.TT.above_max}} of {{fact:x.hk.m6g.TT.unflagged}} for trained pairs (of
+  {{fact:x.hk.m6g.TT.cells}} comparisons in all), {{fact:x.hk.m6g.TR.above_max}} of {{fact:x.hk.m6g.TR.unflagged}} for a trained with a
+  random-weights model (of {{fact:x.hk.m6g.TR.cells}}), and {{fact:x.hk.m6g.RR.above_max}} of {{fact:x.hk.m6g.RR.unflagged}} for the
+  random-weights pair (of {{fact:x.hk.m6g.RR.cells}}).</p>
+  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_D_dot_average_trained" data-height="250">
+    <div class="live-body"></div>
+    <figcaption><b>Plotted:</b> for each pair of trained models, at matched relative depth: overlap of the first
+    {{fact:x.hk.rank}} modes on the same prefixes (orange; hollow = flagged, not read) beside the same overlap after re-pairing
+    whole documents at matching cuts (average and largest, diamonds) and after shuffling prefixes freely (average).</figcaption>
+  </figure>
+  <p class="x-read"><b>Read it as:</b> only filled orange marks are read; each is compared with the largest re-pairing (light diamond) at
+  the same depth. The re-pairings stay far above freely shuffled prefixes (grey dots), because each keeps whole paths.</p>
+  <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m6_summary">
+    <div class="live-body"></div>
+    <figcaption>Every comparison at matched relative depth, by kind of pair, origin and rank: how many can be read (not
+    flagged), and how many of those lie above the largest of the {{fact:x.hk.null_draws}} document re-pairings.</figcaption>
+  </figure>
   <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_twin" data-height="240">
     <div class="live-body"></div>
     <figcaption><b>Plotted:</b> as the figure above, for each trained model against the same model with random weights.</figcaption>
@@ -315,10 +436,10 @@ the same depth. The re-pairings stay far above freely shuffled prefixes (grey do
     at the average prefix); × marks a flagged cell (not read); hover gives the largest re-paired value.</figcaption>
   </figure>
   <p class="x-read"><b>Read it as:</b> the heatmap is for reference. Separately (not shown in it): the average answer at each cut position,
-averaged over documents, traces a path that is alike in every pair of models and weights. Comparing the first four modes
-of those {{fact:x.hk.cuts_per_document}} averages, zero at the separator-only state, at matched depth: {{fact:x.hk.m6.cut_average.n}} of
-{{fact:x.hk.m6.cut_average.cells}} comparisons are readable, every one of the {{fact:x.hk.m6.cut_average.pairs}} pairs has some, and the overlaps
-are {{fact:x.hk.m6.cut_average.min}} to {{fact:x.hk.m6.cut_average.max}}.</p>
+  averaged over documents, traces a path that is alike in every pair of models and weights. Comparing the first four modes
+  of those {{fact:x.hk.cuts_per_document}} averages, zero at the separator-only state, at matched depth: {{fact:x.hk.m6.cut_average.n}} of
+  {{fact:x.hk.m6.cut_average.cells}} comparisons are readable, every one of the {{fact:x.hk.m6.cut_average.pairs}} pairs has some, and the overlaps
+  are {{fact:x.hk.m6.cut_average.min}} to {{fact:x.hk.m6.cut_average.max}}.</p>
 </details>
 
 <h3 id="x-h1-layer-states-run">The run, its checks and the excluded model</h3>
@@ -354,9 +475,12 @@ attempt that failed on import and did no work.</p>
   random-weights {{fact:x.hk.model.mamba}} (excluded above).</li>
   <li><b>Why random weights put a larger share between documents</b> is not established here. One measured fact sits beside it:
 in the two case-study documents their answers mostly stay more alike along the text.</li>
-  <li><b>Many comparisons are flagged.</b> Where the cut at rank $r$ falls inside a group of nearly equal modes, the group's joint
+  <li><b>Many first-$r$-mode comparisons are flagged.</b> Where the cut at rank $r$ falls inside a group of nearly equal modes, the group's joint
   space is stable but the first-$r$ space is not (it is sensitive to how the group happens to be split), so those overlaps
-  are not read; the cross-model conclusion rests on the readable minority.</li>
+  are not read; the earlier, cutoff-based cross-model reading rests on the readable minority.</li>
+  <li><b>The whole-kernel comparisons were added after the results were seen</b> (post hoc), because of those flags. Larger
+  modes count more in them one by one, so a high value does not show agreement in every direction. Under them the block's
+  output behaves erratically between models (question 6), for reasons not established.</li>
   <li><b>The checks are samples,</b> and the nearby-prefix curves rest on fewer of them: their extra cuts had no next-step
   sample and one whole-model sample (question 3 above).</li>
   <li><b>Small sample.</b> {{fact:x.hk.documents}} documents and {{fact:x.hk.probes}} probes; the number of modes for 90% is bounded

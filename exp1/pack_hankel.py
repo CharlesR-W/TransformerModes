@@ -245,6 +245,10 @@ class Analysis:
         need(set(self.row_docs) <= set(pool), "probe.json lacks a row document")
         self.pool = pool
         self.probe_path = Path(probe_path)
+        wk = self.src / "whole_kernel.json"       # M8 (SPEC_HANKEL section 10, post hoc); a pack without it is incomplete
+        self.whole = json.loads(wk.read_text()) if wk.is_file() else None
+        if self.whole is not None:
+            check_whole(self.whole)
 
     def unit(self, u):
         return self.results["units"][u]
@@ -255,6 +259,92 @@ class Analysis:
     def find(self, checkpoint, weights):
         u = f"{checkpoint}_{weights}"
         return u if u in self.results["units"] else None
+
+
+# ------------------------------------------------------------------------------------------------ M8: whole kernels
+# SPEC_HANKEL section 10 (added after the full run was seen): exp1/hankel_analyze.py `whole` writes whole_kernel.json.
+WHOLE_VIEWS = ("D", "out")
+WHOLE_UNIT_KEYS = ("bank_alignment", "bank_procrustes", "output_alignment", "output_procrustes", "leading_energy_primary",
+                   "leading_energy_output")   # leading_energy_*: share of each view's kernel in the modes the Procrustes null keeps
+WHOLE_CELL_KEYS = ("alignment", "alignment_null_mean", "alignment_null_max", "alignment_null_at_or_above", "procrustes",
+                   "procrustes_leading", "procrustes_leading_null_mean", "procrustes_leading_null_max",
+                   "procrustes_leading_null_at_or_above")
+
+
+M8_NULL = dict(draws=1000, seed=1)   # SPEC_HANKEL section 10: 1,000 draws, default_rng(1)
+M8_MODES = 128                        # SPEC_HANKEL section 10: the Procrustes null uses the leading 128 weighted modes
+
+
+def check_whole(W):
+    """Refuse a whole_kernel.json whose values cannot be what hankel_analyze.py `whole` writes under SPEC_HANKEL section
+    10: the specified null (draws, seed) and truncation; every value finite; alignments, cosines and energy shares in
+    [0, 1] (1e-9 slack: both kernels are positive semidefinite); null counts integers in [0, draws]; null mean at most
+    null max; and a count of zero exactly when the unrounded observation is above the largest draw (both statistics)."""
+    nul = W.get("null", {})
+    need(nul.get("draws") == M8_NULL["draws"] and nul.get("seed") == M8_NULL["seed"],
+         f"whole_kernel.json: null {nul.get('draws')} draws, seed {nul.get('seed')}; SPEC_HANKEL section 10 says {M8_NULL}")
+    need(W.get("procrustes_null_modes") == M8_MODES, f"whole_kernel.json: procrustes_null_modes is not {M8_MODES}")
+    draws = nul["draws"]
+    eps = 1e-9
+    for u, blocks in W.get("units", {}).items():
+        for b, x in blocks.items():
+            need(all(isinstance(x.get(k), (int, float)) and math.isfinite(x[k]) for k in WHOLE_UNIT_KEYS), f"whole_kernel.json: {u}/{b} lacks a value")
+            need(all(-eps <= x[k] <= 1 + eps for k in WHOLE_UNIT_KEYS),
+                 f"whole_kernel.json: {u}/{b} has a value out of range")
+    for view, table in W.get("cross", {}).items():
+        for pair, row in table.items():
+            for bb, c in row.items():
+                where = f"whole_kernel.json: {view}/{pair}/{bb}"
+                need(all(k in c and isinstance(c[k], (int, float)) and math.isfinite(c[k]) for k in WHOLE_CELL_KEYS), f"{where} lacks a value")
+                for k in ("alignment_null_at_or_above", "procrustes_leading_null_at_or_above"):
+                    need(isinstance(c[k], int) and 0 <= c[k] <= draws, f"{where}: {k} is not a count of the {draws} draws")
+                for k in ("alignment", "alignment_null_mean", "alignment_null_max", "procrustes", "procrustes_leading",
+                          "procrustes_leading_null_mean", "procrustes_leading_null_max"):
+                    need(-eps <= c[k] <= 1 + eps, f"{where}: {k} out of range")
+                need(c["alignment_null_mean"] <= c["alignment_null_max"] + eps
+                     and c["procrustes_leading_null_mean"] <= c["procrustes_leading_null_max"] + eps, f"{where}: null mean above null max")
+                need((c["alignment_null_at_or_above"] == 0) == (c["alignment"] > c["alignment_null_max"])
+                     and (c["procrustes_leading_null_at_or_above"] == 0) == (c["procrustes_leading"] > c["procrustes_leading_null_max"]),
+                     f"{where}: a null count disagrees with its null max")
+
+
+def whole_cells(A, ua, ub, view):
+    """M8 cells of two units at matched relative depth (block i of one against block i of the other); [] when absent."""
+    if A.whole is None:
+        return []
+    pair = "~".join(sorted([ua, ub]))
+    row = A.whole["cross"].get(view, {}).get(pair)
+    if row is None:
+        return []
+    first = pair.split("~")[0]
+    keys = [f"{ba}x{bb}" if first == ua else f"{bb}x{ba}" for ba, bb in zip(A.blocks(ua), A.blocks(ub))]
+    return [row[k] for k in keys] if all(k in row for k in keys) else []
+
+
+def whole_missing(A):
+    """What a complete M8 file lacks for this analysis: every analysed unit and block, and every pair of analysed units
+    in both views at every matched relative depth."""
+    if A.whole is None:
+        return ["whole_kernel.json"]
+    W, out = A.whole, []
+    # exact key sets: no unit, block, view, pair or block pair missing, and none that is not this analysis's
+    if set(W.get("units", {})) != set(A.units):
+        out.append(f"units (whole_kernel.json has {sorted(W.get('units', {}))}, the analysis {sorted(A.units)})")
+    out += [f"units/{u} blocks" for u in A.units if u in W.get("units", {}) and set(W["units"][u]) != set(A.blocks(u))]
+    if set(W.get("cross", {})) != set(WHOLE_VIEWS):
+        out.append(f"cross views {sorted(W.get('cross', {}))}, not {list(WHOLE_VIEWS)}")
+    pairs = {"~".join(sorted([a, b])): (a, b) for i, a in enumerate(A.units) for b in A.units[i + 1:]}
+    for view in WHOLE_VIEWS:
+        table = W.get("cross", {}).get(view, {})
+        out += [f"cross/{view}/{p} (not a pair of analysed units)" for p in sorted(set(table) - set(pairs))]
+        for p, (a, b) in pairs.items():
+            first, second = p.split("~")
+            want = {f"{x}x{y}" for x, y in zip(A.blocks(first), A.blocks(second))}
+            if set(table.get(p, {})) != want:
+                out.append(f"cross/{view}/{p}")
+    if A.whole.get("null", {}).get("kind") != A.results["null"]["kind"]:
+        out.append("null.kind (not the document-trajectory null of results.json)")
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ excluded units
@@ -426,7 +516,8 @@ def pack(src: Path, probe: Path, out: Path, excluded=(), ledger: Path | None = N
     describe(A, facts)
     write_json(out / "facts.json", facts, compact=False)
     sources = {"results.json": file_hash(A.src / "results.json"), "embeddings.npz": file_hash(A.src / "embeddings.npz"),
-               **{f"{u}.npz": file_hash(A.src / f"{u}.npz") for u in A.units}, "probe.json": file_hash(A.probe_path)}
+               **{f"{u}.npz": file_hash(A.src / f"{u}.npz") for u in A.units}, "probe.json": file_hash(A.probe_path),
+               **({"whole_kernel.json": file_hash(A.src / "whole_kernel.json")} if A.whole is not None else {})}
     files = {p.relative_to(out).as_posix(): dict(bytes=p.stat().st_size, sha256=file_hash(p))
              for p in sorted(out.rglob("*")) if p.is_file()}
     meta = dict(schema=SCHEMA, stage=A.stage, source_dir=str(A.src), sources=sources, code_sha256=code_hash(),
@@ -456,8 +547,9 @@ def completeness(A):
     absent = [f"{k}/{p}" for k in ("D_dot|given", "D_dot|average", "out|given", "out|average", "cut_average")
               for p in pairs if p not in R["cross"].get(k, {})]
     gates = [f"{u}/{b}" for u in A.units for b in A.blocks(u) if A.unit(u)["blocks"][b]["gates"].get("passed") is not True]
-    return dict(expected_units=want, missing_units=missing, missing_cross=absent, failed_gates=gates,
-                complete=not (missing or absent or gates))   # excluded units (excluded_units) do not count as missing
+    whole = whole_missing(A)
+    return dict(expected_units=want, missing_units=missing, missing_cross=absent, failed_gates=gates, missing_whole=whole,
+                complete=not (missing or absent or gates or whole))   # excluded units (excluded_units) do not count as missing
 
 
 # ------------------------------------------------------------------------------------------------ figures
@@ -735,6 +827,93 @@ def build_charts(A, facts):
         {"label": "common direction", "sub": "origin: zero write"}, {"label": "common direction", "sub": "origin: raw output"}], rows=srows)
     charts["m6_summary"] = dict(columns=[{"label": "pair of models"}, {"label": "origin"}, {"label": "rank 4", "sub": "readable"},
                                          {"label": "rank 8", "sub": "readable"}, {"label": "rank 16", "sub": "readable"}], rows=rows)
+    if A.whole is not None and not whole_missing(A):     # an incomplete M8 file is listed in missing_whole, not charted
+        charts.update(m8_charts(A))
+    return charts
+
+
+CLASS_WORD = {"TT": "trained and trained", "TR": "trained and random weights", "RR": "random weights and random weights"}
+VIEW_WORD = {"D": "answer table", "out": "block's output"}
+
+
+def m8_charts(A):
+    """M8 figures and tables, every value read from whole_kernel.json."""
+    W, charts = A.whole, {}
+    wu = lambda u, b: W["units"][u][b]
+
+    def panel(ua, ub, view):
+        cells = whole_cells(A, ua, ub, view)
+        return dict(title=f"{series_name(A, ua)} and {series_name(A, ub)}", sub=f"blocks {', '.join(A.blocks(ua))} and {', '.join(A.blocks(ub))}",
+                    series=[dict(name="the two models, same prefixes", color="accent", values=[c["alignment"] for c in cells]),
+                            dict(name="documents re-paired: average", color="mute", marker="diamond", values=[c["alignment_null_mean"] for c in cells]),
+                            dict(name="documents re-paired: largest", color="mute2", marker="diamond", values=[c["alignment_null_max"] for c in cells])])
+    common = dict(categories=depth_cats(), interval=False, mobile_stack=True, ylabel="alignment of the whole kernels", yrange=[0, 1],
+                  fmt="2f", xname="depth ", xlabel="relative depth of both blocks")
+    charts["m8_cross_D"] = dict(panels=[panel(a, b, "D") for a, b in pairs_of(A, "TT") + pairs_of(A, "RR")], cols=4, **common)
+    charts["m8_cross_D_TR"] = dict(panels=[panel(a, b, "D") for a, b in pairs_of(A, "TR")], cols=3, **common)
+    charts["m8_cross_out"] = dict(panels=[panel(a, b, "out") for cls in ("TT", "RR", "TR") for a, b in pairs_of(A, cls)], cols=4, **common)
+    charts["m8_units"] = dict(panels=[
+        dict(title="The two probe banks", sub="bank A's kernel against bank B's",
+             series=points_series(A, lambda u, b: wu(u, b)["bank_alignment"])),
+        dict(title="Answer table against the block's output", sub="on the same prefixes",
+             series=points_series(A, lambda u, b: wu(u, b)["output_alignment"]))],
+        categories=depth_cats(), interval=False, cols=2, mobile_stack=True, ylabel="alignment of the whole kernels", yrange=[0, 1], fmt="2f",
+        xname="depth ", xlabel="relative depth of the block")
+    rows = []
+    for u in A.units:
+        for i, b in enumerate(A.blocks(u)):
+            x = wu(u, b)
+            rows.append(dict(cells=[{"text": series_name(A, u)}, {"text": f"{b} ({DEPTHS[i]})"}, {"text": fmt(x["bank_alignment"], 3)},
+                                    {"text": fmt(x["bank_procrustes"], 3)}, {"text": fmt(x["output_alignment"], 3)},
+                                    {"text": fmt(x["output_procrustes"], 3)}, {"text": fmt(x["leading_energy_primary"], None, True)},
+                                    {"text": fmt(x["leading_energy_output"], None, True)}]))
+    charts["m8_units_table"] = dict(columns=[
+        {"label": "checkpoint"}, {"label": "block", "sub": "(depth)"}, {"label": "two banks", "sub": "alignment"},
+        {"label": "two banks", "sub": "Procrustes cosine"}, {"label": "against the output", "sub": "alignment"},
+        {"label": "against the output", "sub": "Procrustes cosine"},
+        {"label": f"leading {W['procrustes_null_modes']} modes", "sub": "share of the answer table's variation"},
+        {"label": f"leading {W['procrustes_null_modes']} modes", "sub": "share of the output's variation"}], rows=rows)
+    rows = []
+    rng = lambda xs, d=2: f"{fmt(min(xs), d)} to {fmt(max(xs), d)}" if xs else "n/a"
+    for view in WHOLE_VIEWS:
+        for cls in ("TT", "TR", "RR"):
+            cs = [c for a, b in pairs_of(A, cls) for c in whole_cells(A, a, b, view)]
+            if not cs:
+                continue
+            up = [c for c in cs if c["alignment"] > c["alignment_null_max"]]
+            pu = sum(c["procrustes_leading"] > c["procrustes_leading_null_max"] for c in cs)
+            rows.append(dict(cells=[{"text": VIEW_WORD[view]}, {"text": CLASS_WORD[cls]}, {"text": f"{len(up)} of {len(cs)}"},
+                                    {"text": rng([c["alignment"] for c in cs])}, {"text": rng([c["alignment_null_mean"] for c in cs])},
+                                    {"text": rng([c["alignment_null_max"] for c in cs])},
+                                    {"text": rng([c["alignment"] - c["alignment_null_max"] for c in up], 3)},
+                                    {"text": f"{pu} of {len(cs)}"}]))
+    charts["m8_summary"] = dict(columns=[
+        {"label": "kernel"}, {"label": "pair of models"}, {"label": "above the largest re-pairing", "sub": "alignment, matched depths"},
+        {"label": "alignment", "sub": "the two models"}, {"label": "re-pairings", "sub": "average"}, {"label": "re-pairings", "sub": "largest"},
+        {"label": "excess", "sub": "over the largest, where above"},
+        {"label": "above the largest re-pairing", "sub": f"Procrustes cosine on the leading {W['procrustes_null_modes']} modes, against its own re-pairings"}],
+        rows=rows)
+    # every pair and depth: alignment with its re-pairings; Procrustes on the leading modes with its own re-pairings;
+    # Procrustes over all modes (no re-pairing computed)
+    rows = []
+    for view in WHOLE_VIEWS:
+        for cls in ("TT", "RR", "TR"):
+            for a, b in pairs_of(A, cls):
+                for i, c in enumerate(whole_cells(A, a, b, view)):
+                    rows.append(dict(cells=[{"text": VIEW_WORD[view]}, {"text": f"{series_name(A, a)} and {series_name(A, b)}"},
+                                            {"text": f"{A.blocks(a)[i]} and {A.blocks(b)[i]} ({DEPTHS[i]})"},
+                                            {"text": fmt(c["alignment"], 3)}, {"text": fmt(c["alignment_null_mean"], 3)},
+                                            {"text": fmt(c["alignment_null_max"], 3)}, {"text": fmt(c["alignment_null_at_or_above"])},
+                                            {"text": fmt(c["procrustes_leading"], 3)}, {"text": fmt(c["procrustes_leading_null_mean"], 3)},
+                                            {"text": fmt(c["procrustes_leading_null_max"], 3)},
+                                            {"text": fmt(c["procrustes_leading_null_at_or_above"])}, {"text": fmt(c["procrustes"], 3)}]))
+    d = W["null"]["draws"]
+    charts["m8_cells_table"] = dict(columns=[
+        {"label": "kernel"}, {"label": "pair of models"}, {"label": "blocks", "sub": "(depth)"},
+        {"label": "alignment"}, {"label": "re-pairings", "sub": "average"}, {"label": "re-pairings", "sub": "largest"},
+        {"label": "re-pairings at or above", "sub": f"of {d:,}"},
+        {"label": "Procrustes cosine", "sub": f"leading {W['procrustes_null_modes']} modes"}, {"label": "its re-pairings", "sub": "average"}, {"label": "its re-pairings", "sub": "largest"},
+        {"label": "its re-pairings at or above", "sub": f"of {d:,}"}, {"label": "Procrustes cosine", "sub": "all modes (no re-pairing)"}], rows=rows)
     return charts
 
 
@@ -1044,6 +1223,102 @@ def describe_more(A, f: Facts):
             f.add(f"spend.{st}.estimated", v["estimated"], 2, source=f"exp1/runs/hankel_ledger.json {st} results.estimated_usd")
             f.add(f"spend.{st}.unused", v["reserved_unused"], 2, source=f"exp1/runs/hankel_ledger.json {st} calls that did no work, reserved_usd")
             f.add(f"spend.{st}.idle_calls", v["calls_without_work"], source=f"exp1/runs/hankel_ledger.json {st} calls that did no work")
+    if A.whole is not None and not whole_missing(A):
+        describe_m8(A, f)
+
+
+def describe_m8(A, f: Facts):
+    """Facts of M8 (SPEC_HANKEL section 10, post hoc), every one read from whole_kernel.json."""
+    W, src = A.whole, "whole_kernel.json"
+    wu = lambda u, b: W["units"][u][b]
+    tr = [u for u in A.units if A.unit(u)["weights"] == "trained"]
+    rw = [u for u in A.units if A.unit(u)["weights"] == "init"]
+    every = [(u, b) for u in A.units for b in A.blocks(u)]
+    f.add("m8.draws", W["null"]["draws"], source=f"{src} null.draws")
+    f.add("m8.modes", W["procrustes_null_modes"], source=f"{src} procrustes_null_modes")
+    for k, short in (("leading_energy_primary", "D"), ("leading_energy_output", "out")):
+        f.span(f"m8.energy.{short}", [wu(u, b)[k] for u, b in every], None, True, source=f"{src} units.*.{k} (every unit)")
+    # the two probe banks, and the answer table against the block's output (per block)
+    f.span("m8.bank.trained", [wu(u, b)["bank_alignment"] for u in tr for b in A.blocks(u)], 3, source=f"{src} units.*.bank_alignment (trained)")
+    f.span("m8.bank.procrustes.trained", [wu(u, b)["bank_procrustes"] for u in tr for b in A.blocks(u)], 2, source=f"{src} units.*.bank_procrustes (trained)")
+    f.span("m8.bank.random", [wu(u, b)["bank_alignment"] for u in rw for b in A.blocks(u)], 3, source=f"{src} units.*.bank_alignment (random weights)")
+    lo = min(((u, b) for u in tr for b in A.blocks(u)), key=lambda x: wu(*x)["bank_alignment"])
+    f.add("m8.bank.trained_lowest_where", f"{series_name(A, lo[0])} block {lo[1]}", source=f"{src} units.*.bank_alignment, smallest (trained)")
+    nxt = sorted(wu(u, b)["bank_alignment"] for u in tr for b in A.blocks(u))[1]
+    f.add("m8.bank.trained_second", nxt, 3, source=f"{src} units.*.bank_alignment, second smallest (trained)")
+    f.span("m8.out.trained", [wu(u, b)["output_alignment"] for u in tr for b in A.blocks(u)], 3, source=f"{src} units.*.output_alignment (trained)")
+    f.span("m8.out.procrustes.trained", [wu(u, b)["output_procrustes"] for u in tr for b in A.blocks(u)], 2, source=f"{src} units.*.output_procrustes (trained)")
+    for u in rw:
+        c = A.unit(u)["checkpoint"]
+        f.span(f"m8.out.random.{c}", [wu(u, b)["output_alignment"] for b in A.blocks(u)], 2, source=f"{src} units.{u}.*.output_alignment")
+    olmo, pyt = A.find("olmo", "trained"), A.find("pythia", "trained")
+    mid = A.blocks(olmo)[1:-1] if olmo else []
+    if olmo:
+        f.add("m8.olmo_middle.blocks", " and ".join([", ".join(mid[:-1]), mid[-1]]) if len(mid) > 1 else ", ".join(mid), source="olmo_trained blocks between its first and last")
+        f.span("m8.out.olmo_middle", [wu(olmo, b)["output_alignment"] for b in mid], 3, source=f"{src} units.olmo_trained.<middle blocks>.output_alignment")
+    # cross-checkpoint, matched relative depth, by kind of pair (alignment against its largest re-pairing)
+    for view in WHOLE_VIEWS:
+        for cls in ("TT", "TR", "RR"):
+            cs = [(i, c) for a, b in pairs_of(A, cls) for i, c in enumerate(whole_cells(A, a, b, view))]
+            up = [c for _, c in cs if c["alignment"] > c["alignment_null_max"]]
+            tag, where = f"m8.{view}.{cls}", f"{src} cross.{view}, matched depth ({cls})"
+            f.add(f"{tag}.cells", len(cs), source=where)
+            f.add(f"{tag}.above", len(up), source=f"{where}: alignment > alignment_null_max")
+            f.span(f"{tag}.obs", [c["alignment"] for _, c in cs], 2, source=f"{where}: alignment")
+            f.span(f"{tag}.null_mean", [c["alignment_null_mean"] for _, c in cs], 2, source=f"{where}: alignment_null_mean")
+            f.span(f"{tag}.null_max", [c["alignment_null_max"] for _, c in cs], 2, source=f"{where}: alignment_null_max")
+            f.span(f"{tag}.excess", [c["alignment"] - c["alignment_null_max"] for c in up], 2, source=f"{where}: alignment − alignment_null_max, where above")
+            f.add(f"{tag}.procrustes_above", sum(c["procrustes_leading"] > c["procrustes_leading_null_max"] for _, c in cs),
+                  source=f"{where}: procrustes_leading > procrustes_leading_null_max")
+            f.span(f"{tag}.procrustes", [c["procrustes"] for _, c in cs], 2, source=f"{where}: procrustes (full rank, no null)")
+            for part, sel in (("first", lambda i: i == 0), ("after", lambda i: i > 0)):
+                ps = [c for i, c in cs if sel(i)]
+                pu = [c for c in ps if c["alignment"] > c["alignment_null_max"]]
+                f.add(f"{tag}.{part}.cells", len(ps), source=f"{where}, {part} block")
+                f.add(f"{tag}.{part}.above", len(pu), source=f"{where}, {part} block: alignment > alignment_null_max")
+                f.span(f"{tag}.{part}.excess", [c["alignment"] - c["alignment_null_max"] for c in pu], 2,
+                       source=f"{where}, {part} block: alignment − alignment_null_max, where above")
+                f.span(f"{tag}.{part}.gap", [c["alignment"] - c["alignment_null_max"] for c in ps], 2,
+                       source=f"{where}, {part} block: alignment − alignment_null_max, every cell")
+    # like for like: the same two checkpoints trained and with random weights (answer table, matched depth)
+    ex = lambda c: c["alignment"] - c["alignment_null_max"]
+    for ca, cb in [(a, b) for i, a in enumerate(A.checkpoints) for b in A.checkpoints[i + 1:]]:
+        t = [A.find(ca, "trained"), A.find(cb, "trained")]
+        r = [A.find(ca, "init"), A.find(cb, "init")]
+        if all(t) and all(r):
+            T, Rr = whole_cells(A, *t, "D"), whole_cells(A, *r, "D")
+            tag = f"m8.D.same.{ca}_{cb}"
+            f.add(f"{tag}.depths", len(T), source=f"{src} cross.D, {ca} and {cb}, matched depth")
+            f.add(f"{tag}.random_higher", sum(y["alignment"] > x["alignment"] for x, y in zip(T, Rr)),
+                  source=f"{src} cross.D: alignment, random-weights pair > trained pair, same depth")
+            f.add(f"{tag}.trained_further", sum(ex(x) > ex(y) for x, y in zip(T, Rr)),
+                  source=f"{src} cross.D: alignment − null max, trained pair > random-weights pair, same depth")
+    lab = lambda u: ("trained " if A.unit(u)["weights"] == "trained" else "random-weights ") + model_name(A.const["CHECKPOINTS"][A.unit(u)["checkpoint"]]["id"])
+    f.add("m8.D.RR.models", " and ".join(lab(u) for u in (pairs_of(A, "RR") or [()])[0]) or "none", source="units (random weights)")
+    # the output view around trained OLMo's middle blocks: with every other model, and with trained Pythia
+    if not (olmo and pyt and len(mid) > 1):     # a partial analysis: these facts are absent (the pack is incomplete anyway)
+        return
+    others = [u for u in A.units if u not in (olmo, pyt)]
+    if not others:                            # a partial analysis: no third unit to compare with
+        return
+    f.add("m8.out_x.olmo_mid_others.names", " and ".join([", ".join(lab(u) for u in others[:-1]), lab(others[-1])]),
+          source="units other than olmo_trained and pythia_trained")
+    oc = [whole_cells(A, olmo, u, "out")[i] for u in others for i in range(1, len(A.blocks(olmo)) - 1)]
+    f.add("m8.out_x.olmo_mid_others.cells", len(oc), source=f"{src} cross.out, olmo_trained middle blocks against every unit but pythia_trained")
+    f.add("m8.out_x.olmo_mid_others.models", len(others), source="units other than olmo_trained and pythia_trained")
+    f.span("m8.out_x.olmo_mid_others", [c["alignment"] for c in oc], 3, source=f"{src} cross.out alignment, olmo_trained middle blocks, other units")
+    pc = whole_cells(A, olmo, pyt, "out")[1:-1]
+    f.span("m8.out_x.olmo_pythia.obs", [c["alignment"] for c in pc], 2, source=f"{src} cross.out.olmo_trained~pythia_trained, middle depths: alignment")
+    f.span("m8.out_x.olmo_pythia.null_mean", [c["alignment_null_mean"] for c in pc], 2, source=f"{src} cross.out.olmo_trained~pythia_trained, middle depths: null mean")
+    f.span("m8.out_x.olmo_pythia.null_max", [c["alignment_null_max"] for c in pc], 2, source=f"{src} cross.out.olmo_trained~pythia_trained, middle depths: null max")
+    f.add("m8.out_x.olmo_pythia.equal_2dp", sum(fmt(c["alignment"], 2) == fmt(c["alignment_null_max"], 2) for c in pc),
+          source=f"{src} cross.out.olmo_trained~pythia_trained, middle depths: alignment and null max equal to two decimals")
+    f.add("m8.out_x.olmo_pythia.not_above", sum(c["alignment"] <= c["alignment_null_max"] for c in pc),
+          source=f"{src} cross.out.olmo_trained~pythia_trained, middle depths: alignment at or below null max")
+    f.add("m8.out_x.olmo_pythia.reach", " and ".join([", ".join(str(c["alignment_null_at_or_above"]) for c in pc[:-1]),
+                                                       str(pc[-1]["alignment_null_at_or_above"])]),
+          source=f"{src} cross.out.olmo_trained~pythia_trained, middle depths: alignment_null_at_or_above")
+    f.add("m8.out_x.olmo_pythia.depths", ", ".join(DEPTHS[1:-1][:-1]) + " and " + DEPTHS[1:-1][-1], source="pack_hankel.DEPTHS, middle depths")
 
 
 def main():

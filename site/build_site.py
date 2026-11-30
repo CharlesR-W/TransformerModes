@@ -38,10 +38,10 @@ The "Layer states" tab and Experiments entry H1 (SPEC_HANKEL.md) are built only 
 exp1/pack_hankel.py. PACK is copied to OUT/hk/, its facts.json becomes assets/x/hk.facts.json ({{fact:x.hk.<name>}}),
 and xsite/gen_h1.py writes the entry's chart payloads and checks its sentences against the data. A release build
 refuses unless the pack is the full run (not the pilot), complete (every unit, block, origin and cross-checkpoint grid,
-every run gate passed), matches its own inventory, was made from the current exp1/pack_hankel.py, hankel_analyze.py,
+every run gate passed, and the whole-kernel comparisons of SPEC_HANKEL section 10 for exactly these units), matches its own inventory, was made from the current exp1/pack_hankel.py, hankel_analyze.py,
 hankel.py and SPEC_HANKEL.md, and its independent audit report (--hankel-audit, default PACK/../audit_hankel/report.json)
 passed with every required check group (HK_AUDIT_GROUPS), records the same source hashes (results.json, embeddings.npz,
-each unit's .npz, probe.json) and the sha256 of the pack's meta.json, and holds a sha256 inventory keyed
+each unit's .npz, probe.json, whole_kernel.json) and the sha256 of the pack's meta.json, and holds a sha256 inventory keyed
 "<PACK name>/<path>" equal to the pack's files (the full list of what the report must carry is beside HK_AUDIT_GROUPS).
 A unit whose run gates failed is accepted as absent only with an exclusion record made from its manifest (pack_hankel.py
 --excluded) that the audit vouches for; the pack's code must be committed. A --dev build includes an unaudited pack, lists these problems in the
@@ -289,10 +289,20 @@ HK_SCHEMA = "hankel-site-v1"
 #   rows_tokens each row's document, cut and the hover's token strings against probe.json
 #   charts      every plotted value in charts.json against the recomputed measures
 #   facts       every number in facts.json, and each sentence check in xsite/gen_h1.py, against the recomputed measures
-HK_AUDIT_GROUPS = ("inputs", "measures", "embeddings", "rows_tokens", "charts", "facts")
+#   whole_kernel  M8 (SPEC_HANKEL section 10, post hoc), recomputed from the saved Gram matrices with the auditor's own
+#               code: per unit and block the two banks' alignment and Procrustes cosine, the answer table against the
+#               output view, and both leading-mode energy shares (leading_energy_primary, leading_energy_output); per view
+#               (D, out), pair of units and matched-depth block pair the alignment, the full-rank Procrustes cosine and the
+#               leading-128-mode Procrustes cosine, each null's mean, maximum and at-or-above count under the specified
+#               permutations (1,000 draws, default_rng(1)); that whole_kernel.json holds exactly the analysed units,
+#               blocks, views, pairs and block pairs; and every m8_* chart value and table cell, with the labels naming
+#               each view, pair and block, against the recomputed values. The leading-mode null is compared only with
+#               the leading-mode observation (procrustes_leading), never with the full-rank value.
+HK_AUDIT_GROUPS = ("inputs", "measures", "embeddings", "rows_tokens", "charts", "facts", "whole_kernel")
 # Besides the groups, the report must carry (all checked in hankel_problems below; this is the one place they are listed):
 #   passed: true; checks: [{group, name, passed}, ...] with every group above present and passing
-#   sources            equal to meta.json "sources" (results.json, embeddings.npz, <unit>.npz, probe.json sha256)
+#   sources            equal to meta.json "sources" (results.json, embeddings.npz, <unit>.npz, probe.json and
+#                      whole_kernel.json sha256); a release also refuses a pack whose sources lack whole_kernel.json
 #   pack_meta_sha256   sha256 of the pack's meta.json
 #   presentation_sha256  hk_presentation_sha256() of the page files (HK_PRESENTATION)
 #   inventory          {algorithm: "sha256", files: {"<PACK name>/<path>": sha256, ...}, digest?} equal to the pack's files
@@ -301,7 +311,8 @@ HK_AUDIT_GROUPS = ("inputs", "measures", "embeddings", "rows_tokens", "charts", 
 #                      its attempt to be that stage's failed call in the launcher's ledger, and re-derived from the frozen
 #                      limits in exp1/hankel.py (TOL) that the recorded gate values fail; {} when nothing is excluded
 #   ledger_sha256      equal to meta.json "spend.sha256" (the ledger the spend facts were read from) when the pack has spend
-# The "facts" group is expected to cover every fact in facts.json, including those read from the ledger (spend.*), from
+# The "facts" group is expected to cover every fact in facts.json, including the M8 facts (m8.*, read from
+# whole_kernel.json), those read from the ledger (spend.*), from
 # the excluded unit's manifest (excluded.*) and from the analysed units' manifests (checks.*: the cuts the intervention
 # check sampled and the next-step check's sample size; their sha256 are in meta.json "run_checks.manifests").
 # A unit of the stage that is absent from the analysis is accepted only with such an exclusion record (exp1/pack_hankel.py
@@ -327,11 +338,15 @@ def hankel_problems(pack: Path, audit_path: Path):
         return [f"the pack's schema is {meta.get('schema')!r}, not {HK_SCHEMA!r}"], None
     if meta.get("stage") != "full":
         problems.append(f"this is the {meta.get('stage')} ({len(set(meta['rows']['documents']))} documents), not the full run")
-    if not meta.get("complete"):
-        for key, label in (("missing_units", "units missing"), ("missing_cross", "cross-checkpoint grids missing"),
-                           ("failed_gates", "blocks whose run gates did not pass")):
-            if meta.get(key):
-                problems.append(f"{label}: {', '.join(meta[key][:6])}{' …' if len(meta[key]) > 6 else ''}")
+    lists = (("missing_units", "units missing"), ("missing_cross", "cross-checkpoint grids missing"),
+             ("failed_gates", "blocks whose run gates did not pass"), ("missing_whole", "whole-kernel comparisons (M8) missing"))
+    for key, label in lists:
+        if meta.get(key):
+            problems.append(f"{label}: {', '.join(meta[key][:6])}{' …' if len(meta[key]) > 6 else ''}")
+    if meta.get("complete") is not True or any(not isinstance(meta.get(k), list) for k, _ in lists) or any(meta[k] for k, _ in lists):
+        problems.append("the pack does not record itself as complete (complete is true and every missing-list present and empty)")
+    if not (meta.get("sources") or {}).get("whole_kernel.json"):
+        problems.append("the pack was made without whole_kernel.json (M8, exp1/hankel_analyze.py whole)")
     present = {u["key"] for u in meta.get("units", [])}
     for e in meta.get("excluded_units", []):
         fails = e.get("failed") or []

@@ -114,6 +114,51 @@ def run_hankel(hk: Path, out: Path):
           and v("m6.cut_average.pairs_unreadable") == 0 and n("m6.cut_average.pair_min") >= 0.5,
           "that the average paths through the cuts are alike in every pair")
     claim(v("documents") > 5 and v("null_exhaustive") == "no", "that the document null is 1,000 random re-pairings, not a listing")
+    # M8 (SPEC_HANKEL section 10, post hoc): whole kernels, no cutoff
+    claim("m8.draws" in F and v("m8.draws") == v("null_draws") and v("m8.modes") == 128,
+          "that the whole-kernel comparisons use 1,000 re-pairings of the same kind as the earlier comparison and a 128-mode Procrustes null")
+    # question 4: the two banks
+    claim(n("m8.bank.trained.min") > 0.5 and v("m8.bank.trained_lowest_where") == f"{v('model.olmo')} block 0"
+          and n("m8.bank.trained_second") > n("m8.bank.trained.min"), "that the banks' lowest whole-kernel alignment (trained) is OLMo's block 0")
+    claim(n("m8.bank.random.min") >= 0.995, "that with random weights the two banks' whole kernels align almost exactly")
+    # question 5: the answer table against the output
+    claim(v("m8.olmo_middle.blocks") == "4, 8 and 12" and n("m8.out.olmo_middle.max") < 0.05,
+          "that trained OLMo's answer table and output align near zero in its blocks 4, 8 and 12")
+    claim(n("m8.out.random.olmo.min") > n("m8.out.random.pythia.max"),
+          "that with random weights OLMo's answer table aligns with its output more than Pythia's (the order of the distance correlations)")
+    claim(n("m5.random.olmo.distcorr.min") > n("m5.random.pythia.distcorr.max"), "the same order for the distance correlations")
+    # question 6: answer table, matched depth
+    claim(v("m8.D.TT.cells") == 15 and v("m8.D.TT.above") == v("m8.D.TT.cells"),
+          "that every trained pair at every matched depth lies above its largest re-pairing (whole kernels)")
+    claim(v("m8.D.RR.cells") == 5 and v("m8.D.RR.above") == v("m8.D.RR.cells"),
+          "that the random-weights pair also lies above its largest re-pairing at every depth, so the agreement cannot be credited to training")
+    claim(v("m8.D.RR.models") == f"random-weights {v('model.pythia')} and random-weights {v('model.olmo')}", "which models form the random pair")
+    claim(n("m8.D.RR.null_mean.min") > 0.4 and n("m8.D.TT.null_mean.max") > 0.4 and n("m8.D.TT.null_mean.min") < n("m8.D.RR.null_mean.max"),
+          "that the re-pairings can already align highly, and that the random pair's re-pairings align highly")
+    claim(v("m8.D.TR.first.above") == v("m8.D.TR.first.cells") == 6 and v("m8.D.TR.after.above") < v("m8.D.TR.after.cells") / 2
+          and n("m8.D.TR.after.excess.max") < n("m8.D.TT.excess.min") and abs(n("m8.D.TR.after.gap.min")) < n("m8.D.TT.excess.min")
+          and n("m8.D.TR.after.excess.max") < n("m8.D.TR.first.excess.min"),
+          "that a trained and a random-weights model clearly exceed the re-pairings only in the first block (after it: fewer than half, "
+          "and within less than the smallest trained-pair excess either way)")
+    claim(v("m8.D.same.pythia_olmo.depths") == 5 and v("m8.D.same.pythia_olmo.random_higher") == 5
+          and v("m8.D.same.pythia_olmo.trained_further") == 5,
+          "that for Pythia with OLMo the random pair aligns higher at every depth but the trained pair is further above its re-pairings at every depth")
+    claim(v("m8.D.TT.procrustes_above") == v("m8.D.TT.cells") and v("m8.D.RR.procrustes_above") == v("m8.D.RR.cells")
+          and v("m8.D.TR.procrustes_above") < v("m8.D.TR.cells"),
+          "that the leading-mode Procrustes cosine agrees with the alignment for trained pairs and the random pair")
+    claim(v("m8.D.TR.procrustes_above") != v("m8.D.TR.above"),
+          "that for trained with random the leading-mode Procrustes cosine and the alignment give different counts")
+    # question 6: the output view, an observation
+    claim(v("m8.out_x.olmo_mid_others.cells") == 9 and n("m8.out_x.olmo_mid_others.max") < 0.05,
+          "that trained OLMo's middle blocks align near zero with the other three units in the output view")
+    claim(v("m8.out_x.olmo_mid_others.names") == f"random-weights {v('model.pythia')}, trained {v('model.mamba')} and random-weights {v('model.olmo')}",
+          "which units trained OLMo's middle blocks align near zero with")
+    claim(v("m8.out_x.olmo_pythia.equal_2dp") == 3 and n("m8.out_x.olmo_pythia.null_mean.max") < 0.1 and n("m8.out_x.olmo_pythia.obs.min") > 0.4,
+          "that trained OLMo with trained Pythia (output view, middle depths) equals its largest re-pairing to two decimals, far above the re-pairing average")
+    claim(v("m8.out_x.olmo_pythia.reach").count(" and ") == 1 and all(int(x) < 10 for x in v("m8.out_x.olmo_pythia.reach").replace(" and ", ", ").split(", ")),
+          "that only a few re-pairings reach the observed value at those depths")
+    claim(v("m8.out.TT.above") < v("m8.out.TT.cells") and v("m8.out.TT.procrustes_above") == v("m8.out.TT.cells") and v("m8.out.RR.above") == v("m8.out.RR.cells"),
+          "the output view's counts (alignment not above at some trained-pair depths; Procrustes on the leading modes above at all)")
     # spend
     claim(v("spend.total") <= v("spend.cap") and v("spend.pilot.idle_calls") >= 1, "the spend sentence (within the cap; an idle first pilot attempt)")
     o.write()

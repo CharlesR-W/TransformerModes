@@ -72,7 +72,8 @@ def test_pack_round_trip(packed):
     R = json.loads((PILOT / "results.json").read_text())
     emb = np.load(PILOT / "embeddings.npz")
     n = len(meta["rows"]["documents"])
-    assert meta["stage"] == "pilot" and meta["complete"] and n == 256
+    assert meta["stage"] == "pilot" and n == 256
+    assert not meta["complete"] and meta["missing_whole"] == ["whole_kernel.json"]   # the pilot has no M8 file
     assert meta["rows"]["documents"] == R["units"]["pythia_trained"]["documents"]
     for u in meta["units"]:
         q = np.fromfile(out / u["file"], dtype="<i2").reshape(len(u["blocks"]), 2, n, ph.MODES)
@@ -135,7 +136,9 @@ def test_release_gate(packed, tmp_path):
     assert any("pilot" in p for p in problems) and any("report" in p and "missing" in p for p in problems)
     # a complete "full" pack with a passing, matching report has no problems (meta edited to stand in for one)
     meta = json.loads((pack / "meta.json").read_text())
-    meta["stage"] = "full"
+    assert not meta["complete"] and meta["missing_whole"] == ["whole_kernel.json"]   # the pilot has no M8 file
+    meta["stage"] = "full"                       # stand-in for a full pack: complete, with an M8 source hash
+    meta.update(complete=True, missing_whole=[], sources={**meta["sources"], "whole_kernel.json": "4" * 64})
     (pack / "meta.json").write_text(json.dumps(meta))
 
     def report(**over):
@@ -223,6 +226,20 @@ def _gate_cases(bs, pack, audit, meta, report, weights):
     (pack / "meta.json").write_text(json.dumps(meta))
     report(excluded_units=vouch, ledger_sha256="3" * 64)
     assert any("uncommitted" in p for p in bs.hankel_problems(pack, audit)[0])
+    meta["code_dirty"] = []
+    # M8: a pack (and a matching report) without the whole-kernel source; contradictory completeness records
+    for edit, words in ((lambda m: m.update(sources={k: v for k, v in m["sources"].items() if k != "whole_kernel.json"}), "without whole_kernel.json"),
+                        (lambda m: m.update(missing_whole=["cross/out/mamba_trained~olmo_trained"]), "whole-kernel comparisons (M8) missing"),
+                        (lambda m: m.pop("missing_whole"), "does not record itself as complete"),
+                        (lambda m: m.update(complete="yes"), "does not record itself as complete")):
+        m = json.loads(json.dumps(meta))
+        edit(m)
+        (pack / "meta.json").write_text(json.dumps(m))
+        report(excluded_units=vouch, ledger_sha256="3" * 64, sources=m["sources"])
+        assert any(words in p for p in bs.hankel_problems(pack, audit)[0]), words
+    (pack / "meta.json").write_text(json.dumps(meta))
+    report(excluded_units=vouch, ledger_sha256="3" * 64)
+    assert bs.hankel_problems(pack, audit)[0] == []
 
 
 @needs_full
@@ -318,3 +335,102 @@ def test_random_weights_units_are_packed_and_charted(tmp_path, monkeypatch):
     import gen_h1
     with pytest.raises(gen_h1.ClaimError):            # the entry's sentences are written for the full run, not this stand-in
         gen_h1.run_hankel(tmp_path / "pack", tmp_path / "x")
+
+
+@needs_full
+def test_m8_whole_kernel_is_packed_and_required(tmp_path):
+    """M8 (SPEC_HANKEL section 10): facts and charts read whole_kernel.json; a pack without it, or with a pair or a key
+    missing or extra, is not complete; impossible values are refused."""
+    src = tmp_path / "an"
+    src.mkdir()
+    for p in FULL.iterdir():
+        (src / p.name).symlink_to(p)
+    W = json.loads((FULL / "whole_kernel.json").read_text())
+    for u in W["units"].values():           # the file before the re-run had one energy key (primary view only)
+        for x in u.values():
+            if "energy_in_leading_modes" in x:
+                x["leading_energy_primary"] = x.pop("energy_in_leading_modes")
+                x.setdefault("leading_energy_output", 0.5)
+
+    def write(w):
+        (src / "whole_kernel.json").unlink()
+        (src / "whole_kernel.json").write_text(json.dumps(w))
+    write(W)
+    meta = ph.pack(src, PROBE, tmp_path / "p", [FAILED], LEDGER, FAILED.parent)
+    assert meta["complete"] and meta["missing_whole"] == [] and meta["sources"]["whole_kernel.json"] == sha(src / "whole_kernel.json")
+    F = json.loads((tmp_path / "p" / "facts.json").read_text())
+    C = json.loads((tmp_path / "p" / "charts.json").read_text())
+    tt = [c for p, row in W["cross"]["D"].items() if p.count("trained") == 2 for c in row.values()]
+    assert F["m8.D.TT.cells"]["value"] == len(tt) == 15
+    assert F["m8.D.TT.above"]["value"] == sum(c["alignment"] > c["alignment_null_max"] for c in tt)
+    assert F["m8.D.TT.obs.min"]["value"] == min(c["alignment"] for c in tt)
+    assert F["m8.bank.trained.min"]["value"] == min(x["bank_alignment"] for u, b in W["units"].items() if u.endswith("trained") for x in b.values())
+    pan = C["m8_cross_D"]["panels"][0]
+    cell = W["cross"]["D"]["mamba_trained~pythia_trained"]["0x0"]
+    assert pan["title"] == "Pythia-160m and Mamba-130m" and pan["series"][0]["values"][0] == cell["alignment"]
+    assert pan["series"][2]["values"][0] == cell["alignment_null_max"] and len(C["m8_cells_table"]["rows"]) == 100
+    import gen_h1
+    gen_h1.run_hankel(tmp_path / "p", tmp_path / "x")
+    # incomplete: a pair absent, an extra block pair, a unit absent, or no file at all
+    for edit, words in ((lambda w: w["cross"]["out"].pop("olmo_init~olmo_trained"), "cross/out/olmo_init~olmo_trained"),
+                        (lambda w: w["cross"]["D"]["mamba_trained~olmo_trained"].update({"0x4": w["cross"]["D"]["mamba_trained~olmo_trained"]["0x0"]}),
+                         "cross/D/mamba_trained~olmo_trained"),
+                        (lambda w: w["units"].pop("pythia_init"), "units")):
+        w = json.loads(json.dumps(W))
+        edit(w)
+        write(w)
+        m = ph.pack(src, PROBE, tmp_path / "q", [FAILED], LEDGER, FAILED.parent)
+        assert not m["complete"] and any(x.startswith(words) for x in m["missing_whole"]), (words, m["missing_whole"])
+    (src / "whole_kernel.json").unlink()
+    m = ph.pack(src, PROBE, tmp_path / "q", [FAILED], LEDGER, FAILED.parent)
+    assert not m["complete"] and m["missing_whole"] == ["whole_kernel.json"] and "whole_kernel.json" not in m["sources"]
+    # refused: values no whole-kernel run can give
+    cellpath = lambda w: w["cross"]["D"]["mamba_trained~olmo_trained"]["0x0"]
+    for edit, words in ((lambda w: w["null"].update(draws=999), "draws"),
+                        (lambda w: cellpath(w).update(alignment=1.5), "out of range"),
+                        (lambda w: cellpath(w).update(alignment_null_at_or_above=3), "null count disagrees"),
+                        (lambda w: cellpath(w).update(procrustes_leading_null_at_or_above=5), "null count disagrees"),
+                        (lambda w: w["units"]["olmo_trained"]["0"].pop("leading_energy_output"), "lacks a value")):
+        w = json.loads(json.dumps(W))
+        edit(w)
+        (src / "whole_kernel.json").write_text(json.dumps(w))
+        with pytest.raises(ph.PackError, match=words):
+            ph.pack(src, PROBE, tmp_path / "r", [FAILED], LEDGER, FAILED.parent)
+        (src / "whole_kernel.json").unlink()
+
+
+@needs_full
+def test_m8_partial_analysis_gives_the_usual_diagnostics(tmp_path):
+    """A whole_kernel.json that exactly covers a partial analysis (trained OLMo or Pythia absent) must not stop the packer
+    from writing an incomplete pack with missing_units."""
+    W0 = json.loads((FULL / "whole_kernel.json").read_text())
+    R0 = json.loads((FULL / "results.json").read_text())
+    others = [u for u in R0["units"] if u not in ("olmo_trained", "pythia_trained")]
+    for drop in (["olmo_trained"], ["pythia_trained"], others):      # the last keeps only trained OLMo and Pythia
+        gone = "+".join(drop)
+        src = tmp_path / gone
+        src.mkdir()
+        for p in FULL.iterdir():
+            if p.name not in ("results.json", "whole_kernel.json"):
+                (src / p.name).symlink_to(p)
+        R = json.loads(json.dumps(R0))
+        for d in drop:
+            del R["units"][d]
+            for table in R["cross"].values():
+                for pair in [p for p in table if d in p.split("~")]:
+                    del table[pair]
+        W = json.loads(json.dumps(W0))
+        for d in drop:
+            del W["units"][d]
+            for table in W["cross"].values():
+                for pair in [p for p in table if d in p.split("~")]:
+                    del table[pair]
+        for u in W["units"].values():
+            for x in u.values():
+                if "energy_in_leading_modes" in x:
+                    x["leading_energy_primary"] = x.pop("energy_in_leading_modes")
+                    x.setdefault("leading_energy_output", 0.5)
+        (src / "results.json").write_text(json.dumps(R))
+        (src / "whole_kernel.json").write_text(json.dumps(W))
+        meta = ph.pack(src, PROBE, tmp_path / f"p_{gone}", [FAILED], LEDGER, FAILED.parent)
+        assert not meta["complete"] and set(meta["missing_units"]) >= set(drop) and meta["missing_whole"] == []
