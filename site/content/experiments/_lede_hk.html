@@ -1,13 +1,16 @@
 <div class="xp-lede xp-lede-hk">
 <h2>A third study: what one block would answer next</h2>
 {{HK_WATERMARK}}
-<p>For each start of a text, one block of a model is asked how it would answer each of {{fact:x.hk.probes}} possible next
-inputs, and starts of text are compared by those answers. {{fact:x.hk.model.pythia}}, {{fact:x.hk.model.mamba}} and
-{{fact:x.hk.model.olmo}}, five blocks each, {{fact:x.hk.rows}} starts of {{fact:x.hk.documents}} documents ({{fact:x.hk.stage_word}}).
-Exploratory: it describes these checkpoints and texts.</p>
-<p class="xp-finding"><strong>The answers separate starts of different documents far more than unstructured data would; their length separates them no more than about what unstructured data would.</strong>
-Between documents lies {{fact:x.hk.m7.document.D_dot.min}} to {{fact:x.hk.m7.document.D_dot.max}} of the variation
-(no structure: {{fact:x.hk.m7.document.unstructured}}); between lengths {{fact:x.hk.m7.cut.D_dot.min}} to
-{{fact:x.hk.m7.cut.D_dot.max}} (no structure: {{fact:x.hk.m7.cut.unstructured}}).
+<p>For each start of a text, one block of a model is asked how it would answer each of {{fact:x.hk.probes}} imposed next inputs (activations taken from other texts), and starts of
+text are compared by those answers. {{fact:x.hk.model.pythia}}, {{fact:x.hk.model.mamba}} and
+{{fact:x.hk.model.olmo}}, five blocks each, {{fact:x.hk.rows}} starts of {{fact:x.hk.documents}} documents ({{fact:x.hk.stage_word}}),
+beside one random initialisation of {{fact:x.hk.random.models}}. Exploratory: it describes these checkpoints and texts.</p>
+<p class="xp-finding"><strong>A far larger share of the answers' variation lies between documents than unstructured data would give, and
+about the unstructured share between lengths; with random weights the share between documents is larger still, while
+trained blocks spread the variation over more directions ({{fact:x.hk.m1r.trained_more}} of the {{fact:x.hk.random.blocks}} blocks
+compared).</strong> Between documents lies {{fact:x.hk.m7.document.D_dot.min}} to
+{{fact:x.hk.m7.document.D_dot.max}} of the variation in trained blocks and {{fact:x.hk.m7r.document.D_dot.min}} to
+{{fact:x.hk.m7r.document.D_dot.max}} with random weights (no structure: {{fact:x.hk.m7.document.unstructured}}); between lengths {{fact:x.hk.m7.cut.D_dot.min}} to {{fact:x.hk.m7.cut.D_dot.max}} in trained blocks (no structure: {{fact:x.hk.m7.cut.unstructured}}).
+{{fact:x.hk.excluded.units}} is excluded: its run failed a check.
 <a href="#experiments/x-h1-layer-states">H1: Which earlier text does one block tell apart? →</a> · <a href="#layers">Layer states tab</a></p>
 </div>

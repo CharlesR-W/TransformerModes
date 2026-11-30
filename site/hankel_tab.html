@@ -4,7 +4,8 @@
         <h1>Earlier text, placed by how one block answers what comes next</h1>
         <p>Each dot is one <b>prefix</b>: the start of a document, cut after some number of tokens. One block of a
         model reads the prefix, and is then asked how it would answer each of {{fact:x.hk.probes}} possible next
-        inputs. Prefixes the block answers alike sit close together. The three plots show the same
+        inputs. In the two modes plotted, prefixes the block
+        answers alike tend to sit close together (directions not plotted can still separate them). The three plots show the same
         {{fact:x.hk.rows}} prefixes in three models; the slider moves all three to the same relative depth.</p>
       </header>
       <details class="primer hk-primer" id="hk-primer">
@@ -40,8 +41,7 @@
             <h3>A dot is a prefix</h3>
             <p>{{fact:x.hk.documents}} Pile documents (numbered {{fact:x.hk.row_docs}}), each cut at
             {{fact:x.hk.cuts_per_document}} places: after {{fact:x.hk.cut_first}}, {{fact:x.hk.cut_first}} + {{fact:x.hk.cut_step}}, … up to
-            {{fact:x.hk.cut_last}} tokens. Hover a dot (tap on a phone) to read its document, its cut and the last
-            {{fact:x.hk.tail}} tokens of the prefix; the same prefix is ringed in the other two plots.</p>
+            {{fact:x.hk.cut_last}} tokens. Hover a dot (tap on a phone) to read its document, its cut and up to the last {{fact:x.hk.tail}} tokens of the prefix; the same prefix is ringed in the other two plots.</p>
           </section>
           <section class="pc" id="hk-p-probes">
             <h3>Probes</h3>
@@ -58,19 +58,27 @@
             {{fact:x.hk.model.mamba}}: {{fact:x.hk.model.mamba.chosen}} of 0–{{fact:x.hk.model.mamba.last}};
             {{fact:x.hk.model.olmo}}: {{fact:x.hk.model.olmo.chosen}} of 0–{{fact:x.hk.model.olmo.last}}. ← and → step the slider.</p>
           </section>
+          <section class="pc" id="hk-p-weights">
+            <h3>Weights: trained or random</h3>
+            <p><b>Random weights</b>: the same model configuration initialised with seed 0, run on the same text. Everything
+            changes with it: the inputs that reach the block, the probes and the block. It is shown for
+            {{fact:x.hk.random.models}}. {{fact:x.hk.excluded.units}} is excluded: its run failed a check fixed before
+            the run (blocks {{fact:x.hk.excluded.mamba_init.blocks_failed}}), so its plot stays empty and says so.</p>
+          </section>
           <section class="pc" id="hk-p-origin">
             <h3>Origin: where zero is</h3>
             <p><b>Separator-only state</b>: zero is the block's answers after the separator token alone, so mode 1
             mostly measures how far a prefix has moved the block from that state. <b>Average prefix</b>: zero is the
-            average of the prefixes shown, so the modes describe how prefixes differ from one another. The distances
-            between dots are the same under both; only the axes change.</p>
+            average of the prefixes shown, so the modes describe how prefixes differ from one another. Distances between prefixes in the
+            full answer table are the same under both; the modes, and so the plotted axes, change.</p>
           </section>
           <section class="pc" id="hk-p-modes">
             <h3>Axes are modes</h3>
             <p>Modes are numbered <i>k</i> = 1, 2, … from the largest; {{fact:x.hk.modes}} are carried here. Each plot's
             caption gives the share of the whole table's variation each plotted mode holds. A mode within
-            {{fact:x.hk.tie_pct}}% of a neighbour (in singular value) is marked <b>near-tied</b>: such modes can mix,
-            so the single axis is not meaningful on its own. A mode's sign is arbitrary.</p>
+            {{fact:x.hk.tie_pct}}% of a neighbour (in singular value) is marked <b>near-tied</b>. Near-tied modes (often
+            a run of three or more) can mix within the space the whole group spans, so a single axis, or a plane of two
+            of them, is not meaningful on its own. A mode's sign is arbitrary.</p>
           </section>
           <section class="pc" id="hk-p-models">
             <h3>Three models side by side</h3>
@@ -118,10 +126,10 @@
             <div class="hk-tablewrap"><table class="hk-choices">
               <thead><tr><th>Choice</th><th>Here</th><th>Alternative</th></tr></thead>
               <tbody>
-                <tr><td>Axis limits</td><td>each axis holds the middle 99% of its mode's coordinates; the few prefixes beyond are drawn on the frame's edge as open circles and counted</td><td>every prefix inside the frame</td></tr>
+                <tr><td>Axis limits</td><td>each axis spans the middle 99% of its mode's coordinates plus a 6% margin; the few prefixes beyond are drawn on the frame's edge as open circles and counted</td><td>every prefix inside the frame</td></tr>
                 <tr><td>Scale</td><td>each plot on its own scale (the models' answers differ in size)</td><td>one scale for all three</td></tr>
                 <tr><td>Precision</td><td>coordinates stored as 16-bit whole numbers, one scale per mode</td><td>full precision (the analysis files)</td></tr>
-                <tr><td>Kernel</td><td>the study's primary one: change from the separator-only state, plain dot product, averaged over probes</td><td>the sensitivities in the Experiments entry (block's write, cosine, probe-equalised)</td></tr>
+                <tr><td>Kernel</td><td>the study's primary one: change from the separator-only state, plain dot product, averaged over probes</td><td>the named alternatives (zero write or raw output as the origin, probe-equalised, cosine): not plotted here; their counts of modes and common-direction shares are tabulated in the Experiments entry, section 1</td></tr>
               </tbody>
             </table></div>
           </details>

@@ -42,7 +42,9 @@ every run gate passed), matches its own inventory, was made from the current exp
 hankel.py and SPEC_HANKEL.md, and its independent audit report (--hankel-audit, default PACK/../audit_hankel/report.json)
 passed with every required check group (HK_AUDIT_GROUPS), records the same source hashes (results.json, embeddings.npz,
 each unit's .npz, probe.json) and the sha256 of the pack's meta.json, and holds a sha256 inventory keyed
-"<PACK name>/<path>" equal to the pack's files. A --dev build includes an unaudited pack, lists these problems in the
+"<PACK name>/<path>" equal to the pack's files (the full list of what the report must carry is beside HK_AUDIT_GROUPS).
+A unit whose run gates failed is accepted as absent only with an exclusion record made from its manifest (pack_hankel.py
+--excluded) that the audit vouches for; the pack's code must be committed. A --dev build includes an unaudited pack, lists these problems in the
 banner, and marks the tab and the entry "unaudited" (and "pilot data" for the pilot).
 """
 from __future__ import annotations
@@ -288,6 +290,22 @@ HK_SCHEMA = "hankel-site-v1"
 #   charts      every plotted value in charts.json against the recomputed measures
 #   facts       every number in facts.json, and each sentence check in xsite/gen_h1.py, against the recomputed measures
 HK_AUDIT_GROUPS = ("inputs", "measures", "embeddings", "rows_tokens", "charts", "facts")
+# Besides the groups, the report must carry (all checked in hankel_problems below; this is the one place they are listed):
+#   passed: true; checks: [{group, name, passed}, ...] with every group above present and passing
+#   sources            equal to meta.json "sources" (results.json, embeddings.npz, <unit>.npz, probe.json sha256)
+#   pack_meta_sha256   sha256 of the pack's meta.json
+#   presentation_sha256  hk_presentation_sha256() of the page files (HK_PRESENTATION)
+#   inventory          {algorithm: "sha256", files: {"<PACK name>/<path>": sha256, ...}, digest?} equal to the pack's files
+#   excluded_units     {unit: {attempt, manifest_sha256, passed: true}} with exactly the units in meta.json
+#                      "excluded_units": the auditor read each excluded unit's own manifest (independently fetched), found
+#                      its attempt to be that stage's failed call in the launcher's ledger, and re-derived from the frozen
+#                      limits in exp1/hankel.py (TOL) that the recorded gate values fail; {} when nothing is excluded
+#   ledger_sha256      equal to meta.json "spend.sha256" (the ledger the spend facts were read from) when the pack has spend
+# The "facts" group is expected to cover every fact in facts.json, including those read from the ledger (spend.*), from
+# the excluded unit's manifest (excluded.*) and from the analysed units' manifests (checks.*: the cuts the intervention
+# check sampled and the next-step check's sample size; their sha256 are in meta.json "run_checks.manifests").
+# A unit of the stage that is absent from the analysis is accepted only with such an exclusion record (exp1/pack_hankel.py
+# --excluded, written from the unit's manifest); absent without one, the release refuses ("units missing").
 
 
 # What turns the audited data into what readers see; the audit must record the hash of exactly these files, so a
@@ -314,11 +332,34 @@ def hankel_problems(pack: Path, audit_path: Path):
                            ("failed_gates", "blocks whose run gates did not pass")):
             if meta.get(key):
                 problems.append(f"{label}: {', '.join(meta[key][:6])}{' …' if len(meta[key]) > 6 else ''}")
+    present = {u["key"] for u in meta.get("units", [])}
+    for e in meta.get("excluded_units", []):
+        fails = e.get("failed") or []
+        real = [x for x in fails if (x.get("gate") == "all_saved_finite" and x.get("value") is None)
+                or (isinstance(x.get("value"), (int, float)) and isinstance(x.get("limit"), (int, float)) and not x["value"] <= x["limit"])]
+        if e.get("unit") in present or e.get("unit") not in meta.get("expected_units", []) or not fails or len(real) != len(fails) \
+                or not e.get("manifest_sha256") or not e.get("attempt"):
+            problems.append(f"the exclusion record of {e.get('unit')} is not a failed run of a unit of this stage (malformed)")
     try:
         sys.path.insert(0, str(ROOT / "exp1"))
         import pack_hankel  # noqa: PLC0415
         if meta.get("code_sha256") != pack_hankel.code_hash() or meta.get("spec_sha256") != pack_hankel.file_hash(pack_hankel.SPEC):
             problems.append("the pack was made from other code (pack_hankel.py, hankel_analyze.py, hankel.py) or another SPEC_HANKEL.md than the current ones")
+        const = pack_hankel.hankel_constants()
+        stage = const["STAGES"].get(meta.get("stage"))
+        if stage:   # every unit of the stage is analysed or excluded with a record, never both, nothing else
+            want = {f"{c}_{w}" for c in const["CHECKPOINTS"] for w in stage["weights"]}
+            got = [u["key"] for u in meta.get("units", [])]
+            gone = [e.get("unit") for e in meta.get("excluded_units", []) if isinstance(e, dict)]
+            if set(got) | set(gone) != want or set(got) & set(gone) or len(got) + len(gone) != len(want):
+                lost = sorted(want - set(got) - set(gone))
+                problems.append("the pack's units and exclusion records do not cover exactly the stage's units"
+                                + (f" (no record of: {', '.join(lost)})" if lost else ""))
+        dirty = meta.get("code_dirty"), pack_hankel.dirty()
+        if dirty[0] is None or dirty[1] is None or dirty[0] or dirty[1]:
+            problems.append("the pack's code or spec had uncommitted changes when packed or has them now ("
+                            + (", ".join(sorted(set((dirty[0] or []) + (dirty[1] or [])))) or "git status unavailable")
+                            + "), so the code hash does not name a committed revision")
     finally:
         if sys.path and sys.path[0] == str(ROOT / "exp1"):
             sys.path.pop(0)
@@ -344,6 +385,13 @@ def hankel_problems(pack: Path, audit_path: Path):
             problems.append(f"the audit has no checks in group(s) {', '.join(absent)}")
         if failed:
             problems.append(f"audit checks failed in group(s) {', '.join(failed)}")
+    want = {e["unit"]: {"attempt": e["attempt"], "manifest_sha256": e["manifest_sha256"], "passed": True}
+            for e in meta.get("excluded_units", []) if isinstance(e, dict) and "unit" in e}
+    if report.get("excluded_units") != want:
+        problems.append("the audit does not vouch for exactly the pack's excluded units (excluded_units: "
+                        + (", ".join(want) or "none expected") + ")")
+    if meta.get("spend") and report.get("ledger_sha256") != meta["spend"].get("sha256"):
+        problems.append("the audit did not check the spend against the same ledger (ledger_sha256 differs)")
     if report.get("sources") != meta.get("sources"):
         problems.append("the audit checked other source files than the pack was made from (sources differ)")
     if report.get("presentation_sha256") != hk_presentation_sha256():

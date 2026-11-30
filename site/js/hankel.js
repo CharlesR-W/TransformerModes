@@ -89,7 +89,11 @@ export class LayersView {
     const m = this.meta, st = this.st;
     this.seg($("hk-weights"), "hk-weights", ["trained", "init"].map(w => ({ value: w, label: WEIGHT_LABEL[w], disabled: !m.weights.includes(w),
       title: m.weights.includes(w) ? "" : "not in this data (the pilot ran trained checkpoints only)" })), st.w);
-    $("hk-weights-hint").textContent = m.weights.includes("init") ? "Random weights: the same configuration initialised with seed 0 (this seed only)." : "Random weights: not in this data (the pilot ran trained checkpoints only).";
+    const named = cs => cs.map(c => this.modelName(c)).join(" and ");
+    const have = m.checkpoints.filter(c => this.unitBy[`${c}_init`]), gone = (m.excluded_units || []).filter(e => e.weights === "init");
+    $("hk-weights-hint").textContent = !m.weights.includes("init") ? "Random weights: not in this data (the pilot ran trained checkpoints only)."
+      : `Random weights: each model's configuration initialised with seed 0 (this seed only), for ${named(have)}.`
+        + gone.map(e => ` ${this.modelName(e.checkpoint)} with random weights is excluded: its run failed a frozen check in blocks ${e.blocks_failed.join(", ")}.`).join("");
     this.seg($("hk-origin"), "hk-origin", ["given", "average"].map(o => ({ value: o, label: ORIGIN_LABEL[o] })), st.o);
     this.seg($("hk-colour"), "hk-colour", [{ value: "doc", label: "document" }, { value: "cut", label: "cut position" }], st.c);
     for (const id of ["hk-ax", "hk-ay"]) $(id).replaceChildren(...[...Array(this.M).keys()].map(k => new Option(String(k + 1), String(k + 1))));
@@ -146,12 +150,14 @@ export class LayersView {
 
   // ------------------------------------------------ drawing
   unitFor(c) { return this.unitBy[`${c}_${this.st.w}`] || null; }
+  modelName(c) { const u = this.unitBy[`${c}_trained`] || this.unitBy[`${c}_init`]; return u ? u.name : c; }
+  excluded(c, w) { return (this.meta.excluded_units || []).find(e => e.checkpoint === c && e.weights === w) || null; }
   drawAll() {
     if (document.body.dataset.tab !== "layers" || !this.panels.length) return;
     this.palette(); this.legend();
     const st = this.st, depth = this.meta.depths[st.b];
     $("hk-blockhead").textContent = `Depth ${depth}: ${this.meta.depth_words[st.b]}`;
-    $("hk-blocksub").textContent = this.meta.checkpoints.map(c => { const u = this.unitFor(c) || this.unitBy[`${c}_trained`]; return `${u.name} block ${u.blocks[st.b]}`; }).join(" · ");
+    $("hk-blocksub").textContent = this.meta.checkpoints.map(c => { const u = this.unitFor(c) || this.unitBy[`${c}_trained`]; return `${u.name} block ${u.blocks[st.b]}` + (this.unitFor(c) ? "" : " (not shown)"); }).join(" · ");
     for (const p of this.panels) this.drawPanel(p);
   }
   fit(cv) {
@@ -171,9 +177,22 @@ export class LayersView {
     const base = this.unitBy[`${p.c}_trained`] || u;
     p.title.textContent = base.name + (st.w === "init" ? ", random weights" : "");
     if (!u) {
-      p.sub.textContent = ""; p.cap.textContent = ""; p.bars.replaceChildren(); p.rec = null;
-      const { g, w, h } = this.fit(p.cv); g.fillStyle = P.surface; g.fillRect(0, 0, w, h); g.fillStyle = P.mute; g.font = "12px Inter, system-ui, sans-serif"; g.textAlign = "center";
-      g.fillText(`${WEIGHT_LABEL[st.w]}: not in this data`, w / 2, h / 2); return;
+      const ex = this.excluded(p.c, st.w);
+      p.sub.textContent = ex ? "excluded from every result" : ""; p.bars.replaceChildren(); p.rec = null;
+      const { g, w, h } = this.fit(p.cv); g.fillStyle = P.surface; g.fillRect(0, 0, w, h);
+      g.strokeStyle = P.line; g.setLineDash([4, 4]); g.strokeRect(10.5, 18.5, w - 21, h - 49); g.setLineDash([]);
+      g.textAlign = "center"; g.fillStyle = P.fg; g.font = "600 13px Inter, system-ui, sans-serif";
+      g.fillText(ex ? "Excluded: failed a run check" : `${WEIGHT_LABEL[st.w]}: not in this data`, w / 2, h / 2 - 8);
+      g.fillStyle = P.mute; g.font = "12px Inter, system-ui, sans-serif";
+      if (ex) g.fillText(`in blocks ${ex.blocks_failed.join(", ")} · nothing is plotted`, w / 2, h / 2 + 12);
+      if (ex) {
+        const worst = {}; for (const f of ex.failed) if (Number.isFinite(f.value) && (!worst[f.gate] || f.value > worst[f.gate].value)) worst[f.gate] = f;
+        const word = { R: "raw output", W: "write", D: "change from the separator" };
+        p.cap.textContent = `This run's one-block replay disagreed with an independent check on the whole model by more than the limit fixed before the run: `
+          + Object.values(worst).map(f => `${word[f.gate] || f.gate} ${f.value.toExponential(1)} against ${f.limit.toExponential(0)}`).join(", ")
+          + `. The limit was not loosened; the cause is not established. See the Experiments entry.`;
+      } else p.cap.textContent = "";
+      return;
     }
     const bi = st.b, b = u.blocks[bi], oi = this.meta.origins.indexOf(st.o), arr = this.coords[u.key][bi][oi];
     const mt = this.meta.mode_table[`${u.key}/${b}/${st.o}`], kx = st.x - 1, ky = st.y - 1;
@@ -222,7 +241,7 @@ export class LayersView {
       g.beginPath(); g.arc(p.scr[2 * i], p.scr[2 * i + 1], r + 4, 0, 7); g.stroke();
     }
     // caption: the share each plotted mode holds, flags
-    const flag = k => mt.flag[k] === "tie" ? ` <span class="hk-flag" title="within ${Math.round((this.meta.tie - 1) * 100)}% of a neighbouring mode: modes in a near tie can mix, so this axis alone is not meaningful">near-tied</span>`
+    const flag = k => mt.flag[k] === "tie" ? ` <span class="hk-flag" title="within ${Math.round((this.meta.tie - 1) * 100)}% of a neighbouring mode: modes in a near-tied group can mix within the space the group spans, so this axis alone is not meaningful">near-tied</span>`
       : mt.flag[k] === "null" ? ` <span class="hk-flag" title="numerically zero">zero</span>` : "";
     p.cap.innerHTML = `mode ${st.x} holds ${pct(mt.share[kx])}${flag(kx)}, mode ${st.y} ${pct(mt.share[ky])}${flag(ky)} of the total`
       + ` · ${mt.modes_90} modes hold 90%` + (st.o === "given" && mt.common != null ? ` · ${pct(mt.common)} lies along the average prefix's direction` : "");

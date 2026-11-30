@@ -23,8 +23,13 @@ sys.path.insert(0, str(HERE.parent / "site" / "xsite"))
 import pack_hankel as ph  # noqa: E402
 
 PILOT = Path("/data/tmp/TransformerModes-hankel/pilot_out")
+FULL = Path("/data/tmp/TransformerModes-hankel/full_out")
+FAILED = Path("/data/tmp/TransformerModes-hankel/full/mamba_init")      # the full run's unit whose gates failed
 PROBE = Path("/data/tm_acts/probe/probe.json")
+LEDGER = HERE / "runs" / "hankel_ledger.json"
 needs_pilot = pytest.mark.skipif(not (PILOT / "results.json").is_file() or not PROBE.is_file(), reason="pilot data absent")
+needs_full = pytest.mark.skipif(not (FULL / "results.json").is_file() or not (FAILED / "manifest.json").is_file() or not PROBE.is_file(),
+                                reason="full-run data absent")
 
 
 def sha(p):
@@ -138,11 +143,32 @@ def test_release_gate(packed, tmp_path):
         r = dict(passed=True, checks=[{"group": g, "name": g, "passed": True} for g in bs.HK_AUDIT_GROUPS],
                  presentation_sha256=bs.hk_presentation_sha256(),
                  sources=meta["sources"], pack_meta_sha256=sha(pack / "meta.json"),
-                 inventory={"algorithm": "sha256", "files": files, "count": len(files), "digest": bs.canonical_digest(files)})
+                 inventory={"algorithm": "sha256", "files": files, "count": len(files), "digest": bs.canonical_digest(files)},
+                 excluded_units={})
         r.update(over)
         audit.parent.mkdir(exist_ok=True)
         audit.write_text(json.dumps(r))
     report()
+    assert any("uncommitted" in p for p in bs.hankel_problems(pack, audit)[0]) or not ph.dirty()   # the packing tree's state
+    import pack_hankel
+    meta["code_dirty"] = []
+    (pack / "meta.json").write_text(json.dumps(meta))
+    report()
+    real_dirty, real_const = pack_hankel.dirty, pack_hankel.hankel_constants
+    pack_hankel.dirty = lambda: []
+    const = real_const()
+
+    def weights(*w):   # the pilot pack stands in for the full run: the stage's units are what the gate expects
+        stages = {**const["STAGES"], "full": dict(const["STAGES"]["full"], weights=w)}
+        pack_hankel.hankel_constants = lambda: {**const, "STAGES": stages}
+    weights("trained")
+    try:
+        _gate_cases(bs, pack, audit, meta, report, weights)
+    finally:
+        pack_hankel.dirty, pack_hankel.hankel_constants = real_dirty, real_const
+
+
+def _gate_cases(bs, pack, audit, meta, report, weights):
     assert bs.hankel_problems(pack, audit)[0] == []
     report(checks=[{"group": "measures", "passed": True}])
     assert any("no checks in group" in p for p in bs.hankel_problems(pack, audit)[0])
@@ -157,6 +183,110 @@ def test_release_gate(packed, tmp_path):
     meta["complete"], meta["missing_units"] = False, ["olmo_init"]
     (pack / "meta.json").write_text(json.dumps(meta))
     assert any("units missing" in p for p in bs.hankel_problems(pack, audit)[0])
+    # a unit absent with a record of its failed run: accepted when the audit vouches for that record, refused otherwise
+    (pack / "facts.json").write_text((pack / "facts.json").read_text()[:-1])
+    rec = dict(unit="olmo_init", checkpoint="olmo", weights="init", attempt="A1", manifest_sha256="1" * 64,
+               failed=[dict(block=15, gate="R", value=3e-4, limit=1e-4)], blocks_failed=[15])
+    weights("trained", "init")       # now every checkpoint has a random-weights unit: two present (stand-ins), one excluded
+    meta["units"] += [dict(meta["units"][0], key=k, weights="init") for k in ("pythia_init", "mamba_init")]
+    meta.update(complete=True, missing_units=[], expected_units=meta["expected_units"] + ["pythia_init", "mamba_init", "olmo_init"],
+                excluded_units=[rec])
+    saved_units = json.loads(json.dumps(meta["units"]))
+    (pack / "meta.json").write_text(json.dumps(meta))
+    vouch = {"olmo_init": {"attempt": "A1", "manifest_sha256": "1" * 64, "passed": True}}
+    report(excluded_units=vouch)
+    assert bs.hankel_problems(pack, audit)[0] == []
+    report()                                   # an otherwise matching report that vouches for no exclusion
+    assert any("excluded units" in p for p in bs.hankel_problems(pack, audit)[0])
+    report(excluded_units={"olmo_init": dict(vouch["olmo_init"], manifest_sha256="2" * 64)})
+    assert any("excluded units" in p for p in bs.hankel_problems(pack, audit)[0])
+    for bad in (dict(rec, failed=[dict(rec["failed"][0], value=5e-5)]),     # "failed" below its limit
+                dict(rec, failed=[]), dict(rec, unit="pythia_trained"), dict(rec, unit="nonesuch_init")):
+        meta["excluded_units"] = [bad]
+        (pack / "meta.json").write_text(json.dumps(meta))
+        report(excluded_units={bad["unit"]: vouch["olmo_init"]})
+        assert any("malformed" in p for p in bs.hankel_problems(pack, audit)[0]), bad
+    meta["excluded_units"] = []                 # a unit silently dropped while the pack still says it is complete
+    meta["units"] = [u for u in meta["units"] if u["key"] != "olmo_trained"]
+    (pack / "meta.json").write_text(json.dumps(meta))
+    report(excluded_units={})
+    assert any("cover exactly" in p and "olmo_init" in p and "olmo_trained" in p for p in bs.hankel_problems(pack, audit)[0])
+    meta["units"] = json.loads(json.dumps(saved_units))
+    meta["excluded_units"] = [rec]
+    meta["spend"] = {"sha256": "3" * 64}
+    (pack / "meta.json").write_text(json.dumps(meta))
+    report(excluded_units=vouch)
+    assert any("ledger" in p for p in bs.hankel_problems(pack, audit)[0])
+    report(excluded_units=vouch, ledger_sha256="3" * 64)
+    assert bs.hankel_problems(pack, audit)[0] == []
+    meta["code_dirty"] = ["exp1/hankel_analyze.py"]
+    (pack / "meta.json").write_text(json.dumps(meta))
+    report(excluded_units=vouch, ledger_sha256="3" * 64)
+    assert any("uncommitted" in p for p in bs.hankel_problems(pack, audit)[0])
+
+
+@needs_full
+def test_exclusion_record_from_a_failed_manifest(tmp_path):
+    tol = ph.hankel_constants()["TOL"]
+    e = ph.exclusion(FAILED, tol, "full")
+    m = json.loads((FAILED / "manifest.json").read_text())
+    assert e["unit"] == "mamba_init" and e["blocks_failed"] == [b for b in (0, 6, 12, 18, 23) if not m["blocks"][str(b)]["gates"]["passed"]]
+    assert all(x["value"] > x["limit"] for x in e["failed"]) and e["manifest_sha256"] == sha(FAILED / "manifest.json")
+    assert {x["gate"] for x in e["passed_everywhere"]} >= {"shift", "permuted", "store"}
+    with pytest.raises(ph.PackError, match="stage"):
+        ph.exclusion(FAILED, tol, "pilot")
+
+    def variant(edit):
+        d = tmp_path / f"v{len(list(tmp_path.iterdir()))}"
+        d.mkdir()
+        mm = json.loads(json.dumps(m))
+        edit(mm)
+        (d / "manifest.json").write_text(json.dumps(mm))
+        return d
+    with pytest.raises(ph.PackError, match="passed"):                       # a passing unit cannot be excluded
+        ph.exclusion(variant(lambda mm: mm.update(passed=True)), tol, "full")
+    def under(mm):                                                          # values under the limits but flagged failed
+        for b in mm["blocks"].values():
+            b["gates"].update(R=1e-6, W=1e-6, D=1e-6)
+    with pytest.raises(ph.PackError, match="pass flag"):
+        ph.exclusion(variant(under), tol, "full")
+
+
+@needs_full
+def test_full_pack_records_the_exclusion_and_refuses_without_it(tmp_path):
+    import build_site as bs
+    meta = ph.pack(FULL, PROBE, tmp_path / "with", [FAILED], LEDGER, FAILED.parent)
+    assert meta["complete"] and meta["missing_units"] == [] and [e["unit"] for e in meta["excluded_units"]] == ["mamba_init"]
+    F = json.loads((tmp_path / "with" / "facts.json").read_text())
+    assert F["excluded.mamba_init.blocks_failed"]["text"] == "12, 18 and 23" and F["random.models"]["text"] == "Pythia-160m and OLMo-1B"
+    C = json.loads((tmp_path / "with" / "charts.json").read_text())
+    assert [r["cells"][0]["text"] for r in C["m6_summary"]["rows"]][::2] == ["trained and trained", "trained and random weights",
+                                                                           "random weights and random weights"]
+    assert len(C["m6_summary"]["rows"]) == 6 and [c["label"] for c in C["m6_summary"]["columns"]] == ["pair of models", "origin", "rank 4", "rank 8", "rank 16"]
+    assert all(len(r["cells"]) == 5 for r in C["m6_summary"]["rows"])
+    assert len(C["sensitivity_table"]["rows"]) == 25 and len(C["sensitivity_table"]["columns"]) == 8
+    assert all(len(r["cells"]) == 8 for r in C["sensitivity_table"]["rows"]) and "m6_twin" in C and "m4_init" in C
+    assert F["checks.g3_cases"]["value"] == 126 and F["checks.g2_cuts"]["text"] == "1, 8, 264 and 512"
+    import gen_h1                                       # every sentence check of the entry holds on the full data
+    gen_h1.run_hankel(tmp_path / "with", tmp_path / "x")
+    bare = ph.pack(FULL, PROBE, tmp_path / "without", [], LEDGER)
+    assert not bare["complete"] and bare["missing_units"] == ["mamba_init"] and bare["excluded_units"] == []
+    assert any("units missing: mamba_init" in p for p in bs.hankel_problems(tmp_path / "without", tmp_path / "none.json")[0])
+    fake = tmp_path / "pythia_init"                     # a failed manifest naming a unit that is in the analysis
+    fake.mkdir()
+    m = json.loads((FAILED / "manifest.json").read_text())
+    m.update(checkpoint="pythia")
+    (fake / "manifest.json").write_text(json.dumps(m))
+    with pytest.raises(ph.PackError, match="also in the analysis"):
+        ph.pack(FULL, PROBE, tmp_path / "x", [fake], LEDGER)
+    with pytest.raises(ph.PackError, match="not a failed full run"):   # the ledger must record that attempt as failed
+        L = json.loads(LEDGER.read_text())
+        for c in L["calls"]:
+            if c["unit"] == "mamba_init":
+                c["attempt"] = "other"
+        (tmp_path / "ledger.json").write_text(json.dumps(L))
+        ph.pack(FULL, PROBE, tmp_path / "y", [FAILED], tmp_path / "ledger.json")
+
 
 
 @needs_pilot
@@ -186,5 +316,5 @@ def test_random_weights_units_are_packed_and_charted(tmp_path, monkeypatch):
     assert "m6_D_dot_average_init" in charts and "m6grid_init" in charts
     assert any("random weights" in s["name"] for s in charts["m2"]["panels"][0]["series"])
     import gen_h1
-    gen_h1.run_hankel(tmp_path / "pack", tmp_path / "x")
-    assert json.loads((tmp_path / "x" / "h1-layer-states.facts.json").read_text())["random_present"]["value"] == "yes"
+    with pytest.raises(gen_h1.ClaimError):            # the entry's sentences are written for the full run, not this stand-in
+        gen_h1.run_hankel(tmp_path / "pack", tmp_path / "x")
