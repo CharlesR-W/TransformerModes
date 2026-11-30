@@ -2,6 +2,8 @@
 
   python hankel_analyze.py unit <fetched unit dir> <out dir>     # writes <out>/<unit>.json and <unit>.npz
   python hankel_analyze.py cross <out dir>                       # writes <out>/results.json, embeddings.npz
+  python hankel_analyze.py kernels <fetched unit dir> <kernel dir>   # keeps each block's balanced kernels
+  python hankel_analyze.py whole <kernel dir> <out dir>          # M8: writes <out>/whole_kernel.json
 
 A unit dir holds manifest.json and blockNN.npz. `unit` can be run and the fetched Grams deleted before the next.
 """
@@ -271,8 +273,96 @@ def do_cross(dst, draws=1000):
     return results
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# M8 (SPEC_HANKEL section 10, added after the full run): comparisons of whole kernels, with no rank cutoff.
+
+TRUNC = 128  # leading weighted modes used for the Procrustes null only
+
+
+def do_kernels(src, dst):
+    """Keep, from a fetched unit dir, each block's balanced kernels: bank A, bank B, output view (float64)."""
+    u, dst = Unit(src), Path(dst)
+    dst.mkdir(parents=True, exist_ok=True)
+    for b in u.blocks:
+        u.open(b)
+        np.savez(dst / f'{u.name}_{b:02d}.npz', A=u.bank('A/D_dot'), B=u.bank('B/D_dot'), out=u.bank('out'))
+        u.G.close()
+
+
+def _prep(K):
+    K = centre(K)
+    lam, U = np.linalg.eigh((K + K.T) / 2)
+    lam, U = np.clip(lam[::-1], 0, None), U[:, ::-1]
+    return dict(K=K, norm=float(np.linalg.norm(K)), trace=float(lam.sum()), root=U * np.sqrt(lam),
+                kept=float(lam[:TRUNC].sum() / lam.sum()))
+
+
+def alignment(a, b, rows=None):
+    """Linear CKA: the cosine between two centred kernels as vectors."""
+    Kb = b['K'] if rows is None else b['K'][np.ix_(rows, rows)]
+    return float((a['K'] * Kb).sum() / (a['norm'] * b['norm']))
+
+
+def procrustes_cosine(a, b, rows=None, r=None):
+    """Sum of singular values of Xa' Xb over sqrt(tr Ka tr Kb), X = U sqrt(lam): 1 iff one embedding is a rotation
+    of the other. With r, only the leading r weighted modes of each (normalised by the energy they hold)."""
+    Xa, Xb = a['root'][:, :r], (b['root'] if rows is None else b['root'][rows])[:, :r]
+    scale = np.sqrt(a['trace'] * b['trace'] * (a['kept'] * b['kept'] if r else 1.0))
+    return float(np.linalg.svd(Xa.T @ Xb, compute_uv=False).sum() / scale)
+
+
+def do_whole(kernels, dst, draws=1000):
+    kernels, dst = Path(kernels), Path(dst)
+    units = {p.stem: json.loads(p.read_text()) for p in sorted(dst.glob('*_*.json'))}
+    first = next(iter(units.values()))
+    docs, cuts = np.array(first['documents']), np.array(first['cuts'])
+    ids = np.unique(docs)
+    rng = np.random.default_rng(1)
+    order = {(d, t): i for i, (d, t) in enumerate(zip(docs, cuts))}
+    maps = [np.array([order[(ids[p[np.searchsorted(ids, d)]], t)] for d, t in zip(docs, cuts)])
+            for p in (rng.permutation(len(ids)) for _ in range(draws))]
+    assert not any((m == np.arange(len(m))).all() for m in maps)
+    P = {}
+    out = dict(null=dict(kind='whole documents permuted at matching cuts', draws=draws, seed=1),
+               procrustes_null_modes=TRUNC, units={}, cross={})
+    for name, u in units.items():
+        out['units'][name] = {}
+        for b in u['blocks']:
+            G = np.load(kernels / f'{name}_{int(b):02d}.npz')
+            p = dict(D=_prep((G['A'] + G['B']) / 2), A=_prep(G['A']), B=_prep(G['B']), out=_prep(G['out']))
+            out['units'][name][b] = dict(
+                bank_alignment=alignment(p['A'], p['B']), bank_procrustes=procrustes_cosine(p['A'], p['B']),
+                output_alignment=alignment(p['D'], p['out']), output_procrustes=procrustes_cosine(p['D'], p['out']),
+                energy_in_leading_modes=p['D']['kept'])
+            P[name, b] = dict(D=p['D'], out=p['out'])
+        print('prepared', name, flush=True)
+    for view in ('D', 'out'):
+        out['cross'][view] = {}
+        for ua, ub in itertools.combinations(sorted(units), 2):
+            row = {}
+            for ba, bb in zip(units[ua]['blocks'], units[ub]['blocks']):  # matched relative depth
+                a, b = P[ua, ba][view], P[ub, bb][view]
+                seen = alignment(a, b)
+                null = np.array([alignment(a, b, m) for m in maps])
+                seen_r = procrustes_cosine(a, b, r=TRUNC)
+                null_r = np.array([procrustes_cosine(a, b, m, TRUNC) for m in maps])
+                row[f'{ba}x{bb}'] = dict(
+                    alignment=seen, alignment_null_mean=float(null.mean()), alignment_null_max=float(null.max()),
+                    alignment_null_at_or_above=int((null >= seen).sum()),
+                    procrustes=procrustes_cosine(a, b), procrustes_leading=seen_r,
+                    procrustes_leading_null_mean=float(null_r.mean()), procrustes_leading_null_max=float(null_r.max()),
+                    procrustes_leading_null_at_or_above=int((null_r >= seen_r).sum()))
+            out['cross'][view][f'{ua}~{ub}'] = row
+            print(view, ua, ub, flush=True)
+    (dst / 'whole_kernel.json').write_text(json.dumps(out))
+
+
 if __name__ == '__main__':
-    if sys.argv[1] == 'unit':
+    if sys.argv[1] == 'kernels':
+        do_kernels(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == 'whole':
+        do_whole(sys.argv[2], sys.argv[3])
+    elif sys.argv[1] == 'unit':
         do_unit(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == 'cross':
         do_cross(sys.argv[2])
