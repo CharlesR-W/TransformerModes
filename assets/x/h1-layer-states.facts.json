@@ -1,0 +1,7 @@
+{
+ "random_present": {
+  "value": "yes",
+  "text": "yes",
+  "source": "charts.json m6grid_*"
+ }
+}

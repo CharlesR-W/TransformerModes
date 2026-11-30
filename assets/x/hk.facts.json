@@ -1,0 +1,3102 @@
+{
+ "stage": {
+  "value": "full",
+  "text": "full",
+  "source": "exp1/hankel.py STAGES, matched to the row documents"
+ },
+ "stage_word": {
+  "value": "full run",
+  "text": "full run",
+  "source": "stage"
+ },
+ "documents": {
+  "value": 24,
+  "text": "24",
+  "source": "results.json units.*.documents"
+ },
+ "cuts_per_document": {
+  "value": 64,
+  "text": "64",
+  "source": "results.json units.*.cuts"
+ },
+ "rows": {
+  "value": 1536,
+  "text": "1,536",
+  "source": "results.json units.*.documents"
+ },
+ "cut_step": {
+  "value": 8,
+  "text": "8",
+  "source": "results.json units.*.cuts"
+ },
+ "cut_first": {
+  "value": 8,
+  "text": "8",
+  "source": "results.json units.*.cuts"
+ },
+ "cut_last": {
+  "value": 512,
+  "text": "512",
+  "source": "results.json units.*.cuts"
+ },
+ "probes_per_bank": {
+  "value": 64,
+  "text": "64",
+  "source": "exp1/hankel.py STAGES"
+ },
+ "probes": {
+  "value": 128,
+  "text": "128",
+  "source": "exp1/hankel.py STAGES"
+ },
+ "bank_a_docs": {
+  "value": "24–27",
+  "text": "24–27",
+  "source": "exp1/hankel.py BANK_DOCS"
+ },
+ "bank_b_docs": {
+  "value": "28–31",
+  "text": "28–31",
+  "source": "exp1/hankel.py BANK_DOCS"
+ },
+ "row_docs": {
+  "value": "0–23",
+  "text": "0–23",
+  "source": "results.json units.*.documents"
+ },
+ "modes": {
+  "value": 16,
+  "text": "16",
+  "source": "embeddings.npz"
+ },
+ "units": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json"
+ },
+ "has_random": {
+  "value": "yes",
+  "text": "yes",
+  "source": "results.json"
+ },
+ "tail": {
+  "value": 12,
+  "text": "12",
+  "source": "pack_hankel.TAIL"
+ },
+ "rank": {
+  "value": 8,
+  "text": "8",
+  "source": "pack_hankel.RANK"
+ },
+ "tie_pct": {
+  "value": 5,
+  "text": "5",
+  "source": "SPEC_HANKEL.md section 5"
+ },
+ "null_draws": {
+  "value": 1000,
+  "text": "1,000",
+  "source": "results.json null.draws"
+ },
+ "null_exhaustive": {
+  "value": "no",
+  "text": "no",
+  "source": "results.json null.exhaustive"
+ },
+ "null_note": {
+  "value": "1,000 random ways of pairing the 24 documents.",
+  "text": "1,000 random ways of pairing the 24 documents.",
+  "source": "results.json null"
+ },
+ "random_note": {
+  "value": "The random-weights twin is in this data.",
+  "text": "The random-weights twin is in this data.",
+  "source": "results.json"
+ },
+ "dense_max": {
+  "value": 256,
+  "text": "256",
+  "source": "results.json M4_locality.max_cut"
+ },
+ "model.pythia": {
+  "value": "Pythia-160m",
+  "text": "Pythia-160m",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.pythia.blocks": {
+  "value": 12,
+  "text": "12",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.pythia.width": {
+  "value": 768,
+  "text": "768",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.pythia.chosen": {
+  "value": "0, 3, 6, 9, 11",
+  "text": "0, 3, 6, 9, 11",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.pythia.last": {
+  "value": 11,
+  "text": "11",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.mamba": {
+  "value": "Mamba-130m",
+  "text": "Mamba-130m",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.mamba.blocks": {
+  "value": 24,
+  "text": "24",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.mamba.width": {
+  "value": 768,
+  "text": "768",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.mamba.chosen": {
+  "value": "0, 6, 12, 18, 23",
+  "text": "0, 6, 12, 18, 23",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.mamba.last": {
+  "value": 23,
+  "text": "23",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.olmo": {
+  "value": "OLMo-1B",
+  "text": "OLMo-1B",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.olmo.blocks": {
+  "value": 16,
+  "text": "16",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.olmo.width": {
+  "value": 2048,
+  "text": "2,048",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.olmo.chosen": {
+  "value": "0, 4, 8, 12, 15",
+  "text": "0, 4, 8, 12, 15",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "model.olmo.last": {
+  "value": 15,
+  "text": "15",
+  "source": "exp1/hankel.py CHECKPOINTS"
+ },
+ "bank_distinct_ids": {
+  "value": "52, 53",
+  "text": "52, 53",
+  "source": "results.json units.*.bank_distinct_token_ids"
+ },
+ "gate_max_error": {
+  "value": "8e-4",
+  "text": "8e-4",
+  "source": "results.json blocks.*.gates"
+ },
+ "m1.given.modes_90.min": {
+  "value": 1.0,
+  "text": "1",
+  "source": "results.json D_dot|given.modes_90 (trained)"
+ },
+ "m1.given.modes_90.max": {
+  "value": 559.0,
+  "text": "559",
+  "source": "results.json D_dot|given.modes_90 (trained)"
+ },
+ "m1.given.modes_90.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json D_dot|given.modes_90 (trained)"
+ },
+ "m1.given.common.min": {
+  "value": 0.33179541975387644,
+  "text": "33%",
+  "source": "results.json D_dot|given.common_direction_share (trained)"
+ },
+ "m1.given.common.max": {
+  "value": 0.9632139453703996,
+  "text": "96%",
+  "source": "results.json D_dot|given.common_direction_share (trained)"
+ },
+ "m1.given.common.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json D_dot|given.common_direction_share (trained)"
+ },
+ "m1.average.modes_90.min": {
+  "value": 34.0,
+  "text": "34",
+  "source": "results.json D_dot|average.modes_90 (trained)"
+ },
+ "m1.average.modes_90.max": {
+  "value": 749.0,
+  "text": "749",
+  "source": "results.json D_dot|average.modes_90 (trained)"
+ },
+ "m1.average.modes_90.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json D_dot|average.modes_90 (trained)"
+ },
+ "m1.ceiling_average": {
+  "value": 1535,
+  "text": "1,535",
+  "source": "results.json D_dot|average.rank_ceiling"
+ },
+ "m1.ceiling": {
+  "value": 1536,
+  "text": "1,536",
+  "source": "results.json D_dot|given.rank_ceiling"
+ },
+ "m2.share.min": {
+  "value": 0.0006405706595864338,
+  "text": "0.1%",
+  "source": "results.json M2_between_prefix_share (trained)"
+ },
+ "m2.share.max": {
+  "value": 0.596205190659939,
+  "text": "60%",
+  "source": "results.json M2_between_prefix_share (trained)"
+ },
+ "m2.share.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M2_between_prefix_share (trained)"
+ },
+ "m2.within_cut.min": {
+  "value": 0.000617970348873316,
+  "text": "0.1%",
+  "source": "results.json M2_within_cut_share (trained)"
+ },
+ "m2.within_cut.max": {
+  "value": 0.5771502748921569,
+  "text": "58%",
+  "source": "results.json M2_within_cut_share (trained)"
+ },
+ "m2.within_cut.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M2_within_cut_share (trained)"
+ },
+ "m2.below_1pct": {
+  "value": 2,
+  "text": "2",
+  "source": "results.json M2_between_prefix_share < 1% (trained)"
+ },
+ "m2.below_1pct_where": {
+  "value": "Pythia-160m block 11; Mamba-130m block 23",
+  "text": "Pythia-160m block 11; Mamba-130m block 23",
+  "source": "results.json M2_between_prefix_share < 1% (trained)"
+ },
+ "m2.pythia.max": {
+  "value": 0.39792562683542376,
+  "text": "40%",
+  "source": "results.json pythia_trained M2_between_prefix_share, largest"
+ },
+ "m2.pythia.max_block": {
+  "value": 3,
+  "text": "3",
+  "source": "results.json pythia_trained M2_between_prefix_share, block of the largest"
+ },
+ "m2.mamba.max": {
+  "value": 0.596205190659939,
+  "text": "60%",
+  "source": "results.json mamba_trained M2_between_prefix_share, largest"
+ },
+ "m2.mamba.max_block": {
+  "value": 18,
+  "text": "18",
+  "source": "results.json mamba_trained M2_between_prefix_share, block of the largest"
+ },
+ "m2.olmo.max": {
+  "value": 0.21345555191951393,
+  "text": "21%",
+  "source": "results.json olmo_trained M2_between_prefix_share, largest"
+ },
+ "m2.olmo.max_block": {
+  "value": 0,
+  "text": "0",
+  "source": "results.json olmo_trained M2_between_prefix_share, block of the largest"
+ },
+ "m3.unflagged.min": {
+  "value": 0.8176115802345908,
+  "text": "0.82",
+  "source": "results.json M3_bank_stability.average.8, unflagged (trained)"
+ },
+ "m3.unflagged.max": {
+  "value": 0.9781150855778526,
+  "text": "0.98",
+  "source": "results.json M3_bank_stability.average.8, unflagged (trained)"
+ },
+ "m3.unflagged.n": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json M3_bank_stability.average.8, unflagged (trained)"
+ },
+ "m3.flagged": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json M3_bank_stability.average.8.flag (trained)"
+ },
+ "m3.total": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M3_bank_stability (trained)"
+ },
+ "m3b.departure.min": {
+  "value": 0.11081355202397143,
+  "text": "11%",
+  "source": "results.json M3b_probe_share_of_departure (trained)"
+ },
+ "m3b.departure.max": {
+  "value": 0.9262611851618757,
+  "text": "93%",
+  "source": "results.json M3b_probe_share_of_departure (trained)"
+ },
+ "m3b.departure.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M3b_probe_share_of_departure (trained)"
+ },
+ "m3b.differences.min": {
+  "value": 0.09945843434876864,
+  "text": "9.9%",
+  "source": "results.json M3b_probe_share_of_differences (trained)"
+ },
+ "m3b.differences.max": {
+  "value": 0.8958217581162271,
+  "text": "90%",
+  "source": "results.json M3b_probe_share_of_differences (trained)"
+ },
+ "m3b.differences.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M3b_probe_share_of_differences (trained)"
+ },
+ "m4.offset_max": {
+  "value": 128,
+  "text": "128",
+  "source": "results.json M4_locality offsets"
+ },
+ "m4.within_1.min": {
+  "value": 0.7113054372096776,
+  "text": "0.71",
+  "source": "results.json M4_locality.within_document.1 (trained)"
+ },
+ "m4.within_1.max": {
+  "value": 0.9850473715379164,
+  "text": "0.99",
+  "source": "results.json M4_locality.within_document.1 (trained)"
+ },
+ "m4.within_1.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M4_locality.within_document.1 (trained)"
+ },
+ "m4.within_max.min": {
+  "value": 0.3216185633429314,
+  "text": "0.32",
+  "source": "results.json M4_locality.within_document.128 (trained)"
+ },
+ "m4.within_max.max": {
+  "value": 0.9648324951363796,
+  "text": "0.96",
+  "source": "results.json M4_locality.within_document.128 (trained)"
+ },
+ "m4.within_max.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M4_locality.within_document.128 (trained)"
+ },
+ "m4.other_max.min": {
+  "value": 0.12921404309641243,
+  "text": "0.13",
+  "source": "results.json M4_locality.other_document_same_cuts.128 (trained)"
+ },
+ "m4.other_max.max": {
+  "value": 0.9569678685194971,
+  "text": "0.96",
+  "source": "results.json M4_locality.other_document_same_cuts.128 (trained)"
+ },
+ "m4.other_max.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M4_locality.other_document_same_cuts.128 (trained)"
+ },
+ "m4.within_above_other": {
+  "value": 120,
+  "text": "120",
+  "source": "results.json M4_locality: within > other, offsets > 0 (trained)"
+ },
+ "m4.comparisons": {
+  "value": 120,
+  "text": "120",
+  "source": "results.json M4_locality offsets > 0 (trained)"
+ },
+ "m5.overlap_unflagged.min": {
+  "value": 0.32758822079546274,
+  "text": "0.33",
+  "source": "results.json M5_out|average.8, unflagged (trained)"
+ },
+ "m5.overlap_unflagged.max": {
+  "value": 0.32758822079546274,
+  "text": "0.33",
+  "source": "results.json M5_out|average.8, unflagged (trained)"
+ },
+ "m5.overlap_unflagged.n": {
+  "value": 1,
+  "text": "1",
+  "source": "results.json M5_out|average.8, unflagged (trained)"
+ },
+ "m5.flagged": {
+  "value": 14,
+  "text": "14",
+  "source": "results.json M5_out|average.8.flag (trained)"
+ },
+ "m5.distcorr.min": {
+  "value": -5.414563571987747e-05,
+  "text": "0.00",
+  "source": "results.json M5_out_distance_correlation (trained)"
+ },
+ "m5.distcorr.max": {
+  "value": 0.29767879230194483,
+  "text": "0.30",
+  "source": "results.json M5_out_distance_correlation (trained)"
+ },
+ "m5.distcorr.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M5_out_distance_correlation (trained)"
+ },
+ "m7.document.D_dot.min": {
+  "value": 0.10040487078018612,
+  "text": "10%",
+  "source": "results.json M7_group_shares.D_dot.document.share (trained)"
+ },
+ "m7.document.D_dot.max": {
+  "value": 0.6542466468542022,
+  "text": "65%",
+  "source": "results.json M7_group_shares.D_dot.document.share (trained)"
+ },
+ "m7.document.D_dot.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M7_group_shares.D_dot.document.share (trained)"
+ },
+ "m7.document.out.min": {
+  "value": 0.01629253364713772,
+  "text": "1.6%",
+  "source": "results.json M7_group_shares.out.document.share (trained)"
+ },
+ "m7.document.out.max": {
+  "value": 0.20235995073467422,
+  "text": "20%",
+  "source": "results.json M7_group_shares.out.document.share (trained)"
+ },
+ "m7.document.out.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M7_group_shares.out.document.share (trained)"
+ },
+ "m7.document.write.min": {
+  "value": 0.03225921625631863,
+  "text": "3.2%",
+  "source": "results.json M7_group_shares.write.document.share (trained)"
+ },
+ "m7.document.write.max": {
+  "value": 0.19200027423186072,
+  "text": "19%",
+  "source": "results.json M7_group_shares.write.document.share (trained)"
+ },
+ "m7.document.write.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M7_group_shares.write.document.share (trained)"
+ },
+ "m7.document.unstructured": {
+  "value": 0.01498371335504886,
+  "text": "1.5%",
+  "source": "results.json M7_group_shares.D_dot.document.unstructured"
+ },
+ "m7.cut.D_dot.min": {
+  "value": 0.019319290271709557,
+  "text": "1.9%",
+  "source": "results.json M7_group_shares.D_dot.cut.share (trained)"
+ },
+ "m7.cut.D_dot.max": {
+  "value": 0.11061409692351255,
+  "text": "11%",
+  "source": "results.json M7_group_shares.D_dot.cut.share (trained)"
+ },
+ "m7.cut.D_dot.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M7_group_shares.D_dot.cut.share (trained)"
+ },
+ "m7.cut.out.min": {
+  "value": 0.03320394843338363,
+  "text": "3.3%",
+  "source": "results.json M7_group_shares.out.cut.share (trained)"
+ },
+ "m7.cut.out.max": {
+  "value": 0.07971163212620655,
+  "text": "8.0%",
+  "source": "results.json M7_group_shares.out.cut.share (trained)"
+ },
+ "m7.cut.out.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M7_group_shares.out.cut.share (trained)"
+ },
+ "m7.cut.write.min": {
+  "value": 0.03347911139098859,
+  "text": "3.3%",
+  "source": "results.json M7_group_shares.write.cut.share (trained)"
+ },
+ "m7.cut.write.max": {
+  "value": 0.07816737654879954,
+  "text": "7.8%",
+  "source": "results.json M7_group_shares.write.cut.share (trained)"
+ },
+ "m7.cut.write.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M7_group_shares.write.cut.share (trained)"
+ },
+ "m7.cut.unstructured": {
+  "value": 0.04104234527687296,
+  "text": "4.1%",
+  "source": "results.json M7_group_shares.D_dot.cut.unstructured"
+ },
+ "m7.doc_above_out": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json M7 document share: D_dot > out (trained)"
+ },
+ "blocks_trained": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json"
+ },
+ "m6.cells": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json cross.D_dot|average, matched depth (trained)"
+ },
+ "m6.flagged": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json cross.D_dot|average.*.8.flag"
+ },
+ "m6.unflagged": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json cross.D_dot|average.*.8.flag"
+ },
+ "m6.overlap_unflagged.min": {
+  "value": 0.46308552913855044,
+  "text": "0.46",
+  "source": "results.json cross.D_dot|average.*.8.overlap, unflagged"
+ },
+ "m6.overlap_unflagged.max": {
+  "value": 0.6369300159640697,
+  "text": "0.64",
+  "source": "results.json cross.D_dot|average.*.8.overlap, unflagged"
+ },
+ "m6.overlap_unflagged.n": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json cross.D_dot|average.*.8.overlap, unflagged"
+ },
+ "m6.null_max_unflagged.min": {
+  "value": 0.21705229837009854,
+  "text": "0.22",
+  "source": "results.json cross.D_dot|average.*.8.document_null_max, unflagged"
+ },
+ "m6.null_max_unflagged.max": {
+  "value": 0.3676826590484389,
+  "text": "0.37",
+  "source": "results.json cross.D_dot|average.*.8.document_null_max, unflagged"
+ },
+ "m6.null_max_unflagged.n": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json cross.D_dot|average.*.8.document_null_max, unflagged"
+ },
+ "m6.above_null_max": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json overlap > document_null_max, unflagged"
+ },
+ "m6.null_mean.min": {
+  "value": 0.02962552053384703,
+  "text": "0.03",
+  "source": "results.json cross.D_dot|average.*.8.document_null_mean"
+ },
+ "m6.null_mean.max": {
+  "value": 0.2843191661578663,
+  "text": "0.28",
+  "source": "results.json cross.D_dot|average.*.8.document_null_mean"
+ },
+ "m6.null_mean.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json cross.D_dot|average.*.8.document_null_mean"
+ },
+ "m6.row_shuffle.min": {
+  "value": 0.005090871121615767,
+  "text": "0.005",
+  "source": "results.json cross.D_dot|average.*.8.row_shuffle_mean"
+ },
+ "m6.row_shuffle.max": {
+  "value": 0.0052919698976336416,
+  "text": "0.005",
+  "source": "results.json cross.D_dot|average.*.8.row_shuffle_mean"
+ },
+ "m6.row_shuffle.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json cross.D_dot|average.*.8.row_shuffle_mean"
+ },
+ "random.models": {
+  "value": "Pythia-160m and OLMo-1B",
+  "text": "Pythia-160m and OLMo-1B",
+  "source": "results.json units (checkpoints with both weights)"
+ },
+ "random.n_models": {
+  "value": 2,
+  "text": "2",
+  "source": "results.json units"
+ },
+ "random.blocks": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json units (random weights)"
+ },
+ "m7r.document.D_dot.min": {
+  "value": 0.5682533784646199,
+  "text": "57%",
+  "source": "results.json M7_group_shares.D_dot.document.share (random weights)"
+ },
+ "m7r.document.D_dot.max": {
+  "value": 0.8082479226949945,
+  "text": "81%",
+  "source": "results.json M7_group_shares.D_dot.document.share (random weights)"
+ },
+ "m7r.document.D_dot.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json M7_group_shares.D_dot.document.share (random weights)"
+ },
+ "m7r.document.out.min": {
+  "value": 0.037202276187881154,
+  "text": "3.7%",
+  "source": "results.json M7_group_shares.out.document.share (random weights)"
+ },
+ "m7r.document.out.max": {
+  "value": 0.33397302013213537,
+  "text": "33%",
+  "source": "results.json M7_group_shares.out.document.share (random weights)"
+ },
+ "m7r.document.out.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json M7_group_shares.out.document.share (random weights)"
+ },
+ "m7r.cut.D_dot.min": {
+  "value": 0.03310519480230171,
+  "text": "3.3%",
+  "source": "results.json M7_group_shares.D_dot.cut.share (random weights)"
+ },
+ "m7r.cut.D_dot.max": {
+  "value": 0.08402206975981659,
+  "text": "8.4%",
+  "source": "results.json M7_group_shares.D_dot.cut.share (random weights)"
+ },
+ "m7r.cut.D_dot.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json M7_group_shares.D_dot.cut.share (random weights)"
+ },
+ "m7r.cut.out.min": {
+  "value": 0.0340753855511624,
+  "text": "3.4%",
+  "source": "results.json M7_group_shares.out.cut.share (random weights)"
+ },
+ "m7r.cut.out.max": {
+  "value": 0.043443515728630734,
+  "text": "4.3%",
+  "source": "results.json M7_group_shares.out.cut.share (random weights)"
+ },
+ "m7r.cut.out.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json M7_group_shares.out.cut.share (random weights)"
+ },
+ "m7.doc_random_above_trained": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json M7 document share, random weights > trained, same block"
+ },
+ "m7.matched.document.D_dot.min": {
+  "value": 0.10040487078018612,
+  "text": "10%",
+  "source": "results.json M7 document share (trained, checkpoints with a random-weights twin)"
+ },
+ "m7.matched.document.D_dot.max": {
+  "value": 0.6029251890126185,
+  "text": "60%",
+  "source": "results.json M7 document share (trained, checkpoints with a random-weights twin)"
+ },
+ "m7.matched.document.D_dot.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json M7 document share (trained, checkpoints with a random-weights twin)"
+ },
+ "m7.cut.above_unstructured": {
+  "value": 7,
+  "text": "7",
+  "source": "results.json M7 cut share > unstructured (trained)"
+ },
+ "m7.cut.first.min": {
+  "value": 0.05787764715249824,
+  "text": "5.8%",
+  "source": "results.json M7 cut share, first block (trained)"
+ },
+ "m7.cut.first.max": {
+  "value": 0.11061409692351255,
+  "text": "11%",
+  "source": "results.json M7 cut share, first block (trained)"
+ },
+ "m7.cut.first.n": {
+  "value": 3,
+  "text": "3",
+  "source": "results.json M7 cut share, first block (trained)"
+ },
+ "m7.cut.last.min": {
+  "value": 0.019319290271709557,
+  "text": "1.9%",
+  "source": "results.json M7 cut share, last block (trained)"
+ },
+ "m7.cut.last.max": {
+  "value": 0.035281672948660255,
+  "text": "3.5%",
+  "source": "results.json M7 cut share, last block (trained)"
+ },
+ "m7.cut.last.n": {
+  "value": 3,
+  "text": "3",
+  "source": "results.json M7 cut share, last block (trained)"
+ },
+ "m7.cut.last_below": {
+  "value": 3,
+  "text": "3",
+  "source": "results.json M7 cut share < unstructured, last block (trained)"
+ },
+ "m7.cut.first_over_unstructured": {
+  "value": 2.6951212504379645,
+  "text": "2.7",
+  "source": "results.json largest first-block cut share / unstructured (trained)"
+ },
+ "m1r.average.modes_90.min": {
+  "value": 22.0,
+  "text": "22",
+  "source": "results.json D_dot|average.modes_90 (random weights)"
+ },
+ "m1r.average.modes_90.max": {
+  "value": 286.0,
+  "text": "286",
+  "source": "results.json D_dot|average.modes_90 (random weights)"
+ },
+ "m1r.average.modes_90.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json D_dot|average.modes_90 (random weights)"
+ },
+ "m1r.after_first.trained.min": {
+  "value": 94.0,
+  "text": "94",
+  "source": "results.json D_dot|average.modes_90, blocks after the first (trained, checkpoints with a twin)"
+ },
+ "m1r.after_first.trained.max": {
+  "value": 749.0,
+  "text": "749",
+  "source": "results.json D_dot|average.modes_90, blocks after the first (trained, checkpoints with a twin)"
+ },
+ "m1r.after_first.trained.n": {
+  "value": 8,
+  "text": "8",
+  "source": "results.json D_dot|average.modes_90, blocks after the first (trained, checkpoints with a twin)"
+ },
+ "m1r.after_first.random.min": {
+  "value": 22.0,
+  "text": "22",
+  "source": "results.json D_dot|average.modes_90, blocks after the first (random weights)"
+ },
+ "m1r.after_first.random.max": {
+  "value": 32.0,
+  "text": "32",
+  "source": "results.json D_dot|average.modes_90, blocks after the first (random weights)"
+ },
+ "m1r.after_first.random.n": {
+  "value": 8,
+  "text": "8",
+  "source": "results.json D_dot|average.modes_90, blocks after the first (random weights)"
+ },
+ "m1r.first.pythia.trained": {
+  "value": 133,
+  "text": "133",
+  "source": "results.json pythia_trained first block D_dot|average.modes_90"
+ },
+ "m1r.first.pythia.random": {
+  "value": 38,
+  "text": "38",
+  "source": "results.json pythia_init first block D_dot|average.modes_90"
+ },
+ "m1r.first.olmo.trained": {
+  "value": 289,
+  "text": "289",
+  "source": "results.json olmo_trained first block D_dot|average.modes_90"
+ },
+ "m1r.first.olmo.random": {
+  "value": 286,
+  "text": "286",
+  "source": "results.json olmo_init first block D_dot|average.modes_90"
+ },
+ "m1r.trained_more": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json modes_90 trained > random, same block"
+ },
+ "m1.mamba_trained.average.modes_90.min": {
+  "value": 34.0,
+  "text": "34",
+  "source": "results.json mamba_trained D_dot|average.modes_90"
+ },
+ "m1.mamba_trained.average.modes_90.max": {
+  "value": 253.0,
+  "text": "253",
+  "source": "results.json mamba_trained D_dot|average.modes_90"
+ },
+ "m1.mamba_trained.average.modes_90.n": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json mamba_trained D_dot|average.modes_90"
+ },
+ "m3b.trained_half": {
+  "value": 13,
+  "text": "13",
+  "source": "results.json M3b_probe_share_of_differences >= 50% (trained)"
+ },
+ "m3b.trained_above_random": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json M3b differences trained > random, same block"
+ },
+ "m3b.random.pythia.min": {
+  "value": 0.005933338230085471,
+  "text": "0.6%",
+  "source": "results.json pythia_init M3b_probe_share_of_differences"
+ },
+ "m3b.random.pythia.max": {
+  "value": 0.0807466820669537,
+  "text": "8.1%",
+  "source": "results.json pythia_init M3b_probe_share_of_differences"
+ },
+ "m3b.random.pythia.n": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json pythia_init M3b_probe_share_of_differences"
+ },
+ "m3b.random.pythia.after_first.min": {
+  "value": 0.005933338230085471,
+  "text": "0.6%",
+  "source": "results.json pythia_init M3b differences, blocks after the first"
+ },
+ "m3b.random.pythia.after_first.max": {
+  "value": 0.01586909358151976,
+  "text": "1.6%",
+  "source": "results.json pythia_init M3b differences, blocks after the first"
+ },
+ "m3b.random.pythia.after_first.n": {
+  "value": 4,
+  "text": "4",
+  "source": "results.json pythia_init M3b differences, blocks after the first"
+ },
+ "m5.random.pythia.distcorr.min": {
+  "value": 0.09091278397536116,
+  "text": "0.09",
+  "source": "results.json pythia_init M5_out_distance_correlation"
+ },
+ "m5.random.pythia.distcorr.max": {
+  "value": 0.2870503815589308,
+  "text": "0.29",
+  "source": "results.json pythia_init M5_out_distance_correlation"
+ },
+ "m5.random.pythia.distcorr.n": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json pythia_init M5_out_distance_correlation"
+ },
+ "m2.random.pythia.min": {
+  "value": 0.015257936232070592,
+  "text": "1.5%",
+  "source": "results.json pythia_init M2_between_prefix_share"
+ },
+ "m2.random.pythia.max": {
+  "value": 0.04156319907917963,
+  "text": "4.2%",
+  "source": "results.json pythia_init M2_between_prefix_share"
+ },
+ "m2.random.pythia.n": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json pythia_init M2_between_prefix_share"
+ },
+ "m3b.random.olmo.min": {
+  "value": 0.10963964312939078,
+  "text": "11%",
+  "source": "results.json olmo_init M3b_probe_share_of_differences"
+ },
+ "m3b.random.olmo.max": {
+  "value": 0.5415642379785466,
+  "text": "54%",
+  "source": "results.json olmo_init M3b_probe_share_of_differences"
+ },
+ "m3b.random.olmo.n": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json olmo_init M3b_probe_share_of_differences"
+ },
+ "m3b.random.olmo.after_first.min": {
+  "value": 0.10963964312939078,
+  "text": "11%",
+  "source": "results.json olmo_init M3b differences, blocks after the first"
+ },
+ "m3b.random.olmo.after_first.max": {
+  "value": 0.25562393705973574,
+  "text": "26%",
+  "source": "results.json olmo_init M3b differences, blocks after the first"
+ },
+ "m3b.random.olmo.after_first.n": {
+  "value": 4,
+  "text": "4",
+  "source": "results.json olmo_init M3b differences, blocks after the first"
+ },
+ "m5.random.olmo.distcorr.min": {
+  "value": 0.8777368183208469,
+  "text": "0.88",
+  "source": "results.json olmo_init M5_out_distance_correlation"
+ },
+ "m5.random.olmo.distcorr.max": {
+  "value": 0.8949771667418742,
+  "text": "0.89",
+  "source": "results.json olmo_init M5_out_distance_correlation"
+ },
+ "m5.random.olmo.distcorr.n": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json olmo_init M5_out_distance_correlation"
+ },
+ "m2.random.olmo.min": {
+  "value": 0.18865457076646988,
+  "text": "19%",
+  "source": "results.json olmo_init M2_between_prefix_share"
+ },
+ "m2.random.olmo.max": {
+  "value": 0.8472975621519357,
+  "text": "85%",
+  "source": "results.json olmo_init M2_between_prefix_share"
+ },
+ "m2.random.olmo.n": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json olmo_init M2_between_prefix_share"
+ },
+ "m3b.trained_below_half_where": {
+  "value": "Pythia-160m block 0 (34%); Pythia-160m block 3 (9.9%)",
+  "text": "Pythia-160m block 0 (34%); Pythia-160m block 3 (9.9%)",
+  "source": "results.json M3b_probe_share_of_differences < 50% (trained)"
+ },
+ "m3r.unflagged.min": {
+  "value": 0.9998825467424062,
+  "text": "1.000",
+  "source": "results.json M3_bank_stability.average.8, unflagged (random weights)"
+ },
+ "m3r.unflagged.max": {
+  "value": 0.9999502064726654,
+  "text": "1.000",
+  "source": "results.json M3_bank_stability.average.8, unflagged (random weights)"
+ },
+ "m3r.unflagged.n": {
+  "value": 4,
+  "text": "4",
+  "source": "results.json M3_bank_stability.average.8, unflagged (random weights)"
+ },
+ "m3r.flagged": {
+  "value": 6,
+  "text": "6",
+  "source": "results.json M3_bank_stability.average.8.flag (random weights)"
+ },
+ "m3.first8.unflagged.min": {
+  "value": 0.39198764169210465,
+  "text": "0.39",
+  "source": "results.json M3_bank_stability.average.first_8.8, unflagged (trained)"
+ },
+ "m3.first8.unflagged.max": {
+  "value": 0.855608560821052,
+  "text": "0.86",
+  "source": "results.json M3_bank_stability.average.first_8.8, unflagged (trained)"
+ },
+ "m3.first8.unflagged.n": {
+  "value": 7,
+  "text": "7",
+  "source": "results.json M3_bank_stability.average.first_8.8, unflagged (trained)"
+ },
+ "m3r.where": {
+  "value": "Pythia-160m",
+  "text": "Pythia-160m",
+  "source": "results.json M3_bank_stability.average.8, unflagged (random weights): checkpoints"
+ },
+ "m3.r16_unflagged": {
+  "value": 0,
+  "text": "0",
+  "source": "results.json M3_bank_stability.average.16, unflagged (trained)"
+ },
+ "m4r.within_max.min": {
+  "value": 0.7372096921847476,
+  "text": "0.74",
+  "source": "results.json M4_locality.within_document.128 (random weights)"
+ },
+ "m4r.within_max.max": {
+  "value": 0.9658360441967774,
+  "text": "0.97",
+  "source": "results.json M4_locality.within_document.128 (random weights)"
+ },
+ "m4r.within_max.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json M4_locality.within_document.128 (random weights)"
+ },
+ "m4r.other_max.min": {
+  "value": 0.5918428313176616,
+  "text": "0.59",
+  "source": "results.json M4_locality.other_document_same_cuts.128 (random weights)"
+ },
+ "m4r.other_max.max": {
+  "value": 0.9287260497526493,
+  "text": "0.93",
+  "source": "results.json M4_locality.other_document_same_cuts.128 (random weights)"
+ },
+ "m4r.other_max.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json M4_locality.other_document_same_cuts.128 (random weights)"
+ },
+ "m4r.within_above_other": {
+  "value": 80,
+  "text": "80",
+  "source": "results.json M4_locality within > other (random weights)"
+ },
+ "m4r.above_trained": {
+  "value": 77,
+  "text": "77",
+  "source": "results.json M4 within-document similarity, random weights > trained, same block and offset"
+ },
+ "m4r.comparisons": {
+  "value": 80,
+  "text": "80",
+  "source": "results.json M4_locality offsets > 0 (random weights)"
+ },
+ "m5r.flagged": {
+  "value": 8,
+  "text": "8",
+  "source": "results.json M5_out|average.8.flag (random weights)"
+ },
+ "m5r.cells": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json M5_out|average (random weights)"
+ },
+ "m6s.TT.average.cells": {
+  "value": 45,
+  "text": "45",
+  "source": "results.json cross.D_dot|average, matched depth, ranks 4/8/16 (TT)"
+ },
+ "m6s.TT.average.unflagged": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json cross.D_dot|average flag (TT)"
+ },
+ "m6s.TT.average.above_max": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json cross.D_dot|average overlap > document_null_max, unflagged (TT)"
+ },
+ "m6s.TT.average.overlap.min": {
+  "value": 0.4090259653302449,
+  "text": "0.41",
+  "source": "results.json cross.D_dot|average overlap, unflagged (TT)"
+ },
+ "m6s.TT.average.overlap.max": {
+  "value": 0.6369300159640697,
+  "text": "0.64",
+  "source": "results.json cross.D_dot|average overlap, unflagged (TT)"
+ },
+ "m6s.TT.average.overlap.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json cross.D_dot|average overlap, unflagged (TT)"
+ },
+ "m6s.TT.average.null_max.min": {
+  "value": 0.12327281404249443,
+  "text": "0.12",
+  "source": "results.json cross.D_dot|average document_null_max, unflagged (TT)"
+ },
+ "m6s.TT.average.null_max.max": {
+  "value": 0.3676826590484389,
+  "text": "0.37",
+  "source": "results.json cross.D_dot|average document_null_max, unflagged (TT)"
+ },
+ "m6s.TT.average.null_max.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json cross.D_dot|average document_null_max, unflagged (TT)"
+ },
+ "m6s.TT.given.cells": {
+  "value": 45,
+  "text": "45",
+  "source": "results.json cross.D_dot|given, matched depth, ranks 4/8/16 (TT)"
+ },
+ "m6s.TT.given.unflagged": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json cross.D_dot|given flag (TT)"
+ },
+ "m6s.TT.given.above_max": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json cross.D_dot|given overlap > document_null_max, unflagged (TT)"
+ },
+ "m6s.TT.given.overlap.min": {
+  "value": 0.36905439054918265,
+  "text": "0.37",
+  "source": "results.json cross.D_dot|given overlap, unflagged (TT)"
+ },
+ "m6s.TT.given.overlap.max": {
+  "value": 0.6529253934635686,
+  "text": "0.65",
+  "source": "results.json cross.D_dot|given overlap, unflagged (TT)"
+ },
+ "m6s.TT.given.overlap.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json cross.D_dot|given overlap, unflagged (TT)"
+ },
+ "m6s.TT.given.null_max.min": {
+  "value": 0.2943953269400599,
+  "text": "0.29",
+  "source": "results.json cross.D_dot|given document_null_max, unflagged (TT)"
+ },
+ "m6s.TT.given.null_max.max": {
+  "value": 0.517102200594312,
+  "text": "0.52",
+  "source": "results.json cross.D_dot|given document_null_max, unflagged (TT)"
+ },
+ "m6s.TT.given.null_max.n": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json cross.D_dot|given document_null_max, unflagged (TT)"
+ },
+ "m6s.TT.given.readable_list": {
+  "value": "0.55 against 0.29 (depth ¼, rank 4); 0.62 against 0.44 (depth ½, rank 4); 0.61 against 0.36 (depth 0, rank 4); 0.37 against 0.29 (depth ¼, rank 4); 0.60 against 0.47 (depth ¾, rank 4); 0.50 against 0.36 (depth ¼, rank 4); 0.65 against 0.44 (depth last, rank 4); 0.60 against 0.30 (depth ¼, rank 8); 0.59 against 0.43 (depth ¾, rank 8); 0.64 against 0.52 (depth ½, rank 16)",
+  "text": "0.55 against 0.29 (depth ¼, rank 4); 0.62 against 0.44 (depth ½, rank 4); 0.61 against 0.36 (depth 0, rank 4); 0.37 against 0.29 (depth ¼, rank 4); 0.60 against 0.47 (depth ¾, rank 4); 0.50 against 0.36 (depth ¼, rank 4); 0.65 against 0.44 (depth last, rank 4); 0.60 against 0.30 (depth ¼, rank 8); 0.59 against 0.43 (depth ¾, rank 8); 0.64 against 0.52 (depth ½, rank 16)",
+  "source": "results.json cross.D_dot|given, matched depth, unflagged: overlap against its own document_null_max (TT)"
+ },
+ "m6s.TT.lead.cells": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json cross.D_dot|average.*.8, matched depth (TT)"
+ },
+ "m6s.TT.lead.flagged": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json cross.D_dot|average.*.8.flag (TT)"
+ },
+ "m6s.TR.average.cells": {
+  "value": 90,
+  "text": "90",
+  "source": "results.json cross.D_dot|average, matched depth, ranks 4/8/16 (TR)"
+ },
+ "m6s.TR.average.unflagged": {
+  "value": 19,
+  "text": "19",
+  "source": "results.json cross.D_dot|average flag (TR)"
+ },
+ "m6s.TR.average.above_max": {
+  "value": 7,
+  "text": "7",
+  "source": "results.json cross.D_dot|average overlap > document_null_max, unflagged (TR)"
+ },
+ "m6s.TR.average.overlap.min": {
+  "value": 0.21196421756942527,
+  "text": "0.21",
+  "source": "results.json cross.D_dot|average overlap, unflagged (TR)"
+ },
+ "m6s.TR.average.overlap.max": {
+  "value": 0.41769547474864277,
+  "text": "0.42",
+  "source": "results.json cross.D_dot|average overlap, unflagged (TR)"
+ },
+ "m6s.TR.average.overlap.n": {
+  "value": 19,
+  "text": "19",
+  "source": "results.json cross.D_dot|average overlap, unflagged (TR)"
+ },
+ "m6s.TR.average.null_max.min": {
+  "value": 0.11132814606671772,
+  "text": "0.11",
+  "source": "results.json cross.D_dot|average document_null_max, unflagged (TR)"
+ },
+ "m6s.TR.average.null_max.max": {
+  "value": 0.43132510794005724,
+  "text": "0.43",
+  "source": "results.json cross.D_dot|average document_null_max, unflagged (TR)"
+ },
+ "m6s.TR.average.null_max.n": {
+  "value": 19,
+  "text": "19",
+  "source": "results.json cross.D_dot|average document_null_max, unflagged (TR)"
+ },
+ "m6s.TR.given.cells": {
+  "value": 90,
+  "text": "90",
+  "source": "results.json cross.D_dot|given, matched depth, ranks 4/8/16 (TR)"
+ },
+ "m6s.TR.given.unflagged": {
+  "value": 16,
+  "text": "16",
+  "source": "results.json cross.D_dot|given flag (TR)"
+ },
+ "m6s.TR.given.above_max": {
+  "value": 6,
+  "text": "6",
+  "source": "results.json cross.D_dot|given overlap > document_null_max, unflagged (TR)"
+ },
+ "m6s.TR.given.overlap.min": {
+  "value": 0.28704007035437795,
+  "text": "0.29",
+  "source": "results.json cross.D_dot|given overlap, unflagged (TR)"
+ },
+ "m6s.TR.given.overlap.max": {
+  "value": 0.6159526954870458,
+  "text": "0.62",
+  "source": "results.json cross.D_dot|given overlap, unflagged (TR)"
+ },
+ "m6s.TR.given.overlap.n": {
+  "value": 16,
+  "text": "16",
+  "source": "results.json cross.D_dot|given overlap, unflagged (TR)"
+ },
+ "m6s.TR.given.null_max.min": {
+  "value": 0.35607596209141396,
+  "text": "0.36",
+  "source": "results.json cross.D_dot|given document_null_max, unflagged (TR)"
+ },
+ "m6s.TR.given.null_max.max": {
+  "value": 0.5984360338287033,
+  "text": "0.60",
+  "source": "results.json cross.D_dot|given document_null_max, unflagged (TR)"
+ },
+ "m6s.TR.given.null_max.n": {
+  "value": 16,
+  "text": "16",
+  "source": "results.json cross.D_dot|given document_null_max, unflagged (TR)"
+ },
+ "m6s.TR.given.readable_list": {
+  "value": "0.56 against 0.42 (depth 0, rank 4); 0.37 against 0.47 (depth ¾, rank 4); 0.62 against 0.43 (depth 0, rank 4); 0.37 against 0.47 (depth ½, rank 4); 0.38 against 0.47 (depth last, rank 4); 0.46 against 0.45 (depth ¾, rank 8); 0.35 against 0.39 (depth last, rank 8); 0.59 against 0.58 (depth ¾, rank 16); 0.43 against 0.40 (depth 0, rank 4); 0.44 against 0.48 (depth ¾, rank 4); 0.41 against 0.47 (depth last, rank 4); 0.43 against 0.47 (depth ¾, rank 8); 0.43 against 0.60 (depth ½, rank 4); 0.29 against 0.43 (depth last, rank 4); 0.46 against 0.36 (depth 0, rank 4); 0.31 against 0.48 (depth last, rank 4)",
+  "text": "0.56 against 0.42 (depth 0, rank 4); 0.37 against 0.47 (depth ¾, rank 4); 0.62 against 0.43 (depth 0, rank 4); 0.37 against 0.47 (depth ½, rank 4); 0.38 against 0.47 (depth last, rank 4); 0.46 against 0.45 (depth ¾, rank 8); 0.35 against 0.39 (depth last, rank 8); 0.59 against 0.58 (depth ¾, rank 16); 0.43 against 0.40 (depth 0, rank 4); 0.44 against 0.48 (depth ¾, rank 4); 0.41 against 0.47 (depth last, rank 4); 0.43 against 0.47 (depth ¾, rank 8); 0.43 against 0.60 (depth ½, rank 4); 0.29 against 0.43 (depth last, rank 4); 0.46 against 0.36 (depth 0, rank 4); 0.31 against 0.48 (depth last, rank 4)",
+  "source": "results.json cross.D_dot|given, matched depth, unflagged: overlap against its own document_null_max (TR)"
+ },
+ "m6s.TR.lead.cells": {
+  "value": 30,
+  "text": "30",
+  "source": "results.json cross.D_dot|average.*.8, matched depth (TR)"
+ },
+ "m6s.TR.lead.flagged": {
+  "value": 21,
+  "text": "21",
+  "source": "results.json cross.D_dot|average.*.8.flag (TR)"
+ },
+ "m6s.RR.average.cells": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json cross.D_dot|average, matched depth, ranks 4/8/16 (RR)"
+ },
+ "m6s.RR.average.unflagged": {
+  "value": 0,
+  "text": "0",
+  "source": "results.json cross.D_dot|average flag (RR)"
+ },
+ "m6s.RR.average.above_max": {
+  "value": 0,
+  "text": "0",
+  "source": "results.json cross.D_dot|average overlap > document_null_max, unflagged (RR)"
+ },
+ "m6s.RR.average.overlap.min": {
+  "value": null,
+  "text": "n/a",
+  "source": "results.json cross.D_dot|average overlap, unflagged (RR)"
+ },
+ "m6s.RR.average.overlap.max": {
+  "value": null,
+  "text": "n/a",
+  "source": "results.json cross.D_dot|average overlap, unflagged (RR)"
+ },
+ "m6s.RR.average.overlap.n": {
+  "value": 0,
+  "text": "0",
+  "source": "results.json cross.D_dot|average overlap, unflagged (RR)"
+ },
+ "m6s.RR.average.null_max.min": {
+  "value": null,
+  "text": "n/a",
+  "source": "results.json cross.D_dot|average document_null_max, unflagged (RR)"
+ },
+ "m6s.RR.average.null_max.max": {
+  "value": null,
+  "text": "n/a",
+  "source": "results.json cross.D_dot|average document_null_max, unflagged (RR)"
+ },
+ "m6s.RR.average.null_max.n": {
+  "value": 0,
+  "text": "0",
+  "source": "results.json cross.D_dot|average document_null_max, unflagged (RR)"
+ },
+ "m6s.RR.given.cells": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json cross.D_dot|given, matched depth, ranks 4/8/16 (RR)"
+ },
+ "m6s.RR.given.unflagged": {
+  "value": 2,
+  "text": "2",
+  "source": "results.json cross.D_dot|given flag (RR)"
+ },
+ "m6s.RR.given.above_max": {
+  "value": 2,
+  "text": "2",
+  "source": "results.json cross.D_dot|given overlap > document_null_max, unflagged (RR)"
+ },
+ "m6s.RR.given.overlap.min": {
+  "value": 0.5992016601387974,
+  "text": "0.60",
+  "source": "results.json cross.D_dot|given overlap, unflagged (RR)"
+ },
+ "m6s.RR.given.overlap.max": {
+  "value": 0.7334400541377494,
+  "text": "0.73",
+  "source": "results.json cross.D_dot|given overlap, unflagged (RR)"
+ },
+ "m6s.RR.given.overlap.n": {
+  "value": 2,
+  "text": "2",
+  "source": "results.json cross.D_dot|given overlap, unflagged (RR)"
+ },
+ "m6s.RR.given.null_max.min": {
+  "value": 0.44027610202995177,
+  "text": "0.44",
+  "source": "results.json cross.D_dot|given document_null_max, unflagged (RR)"
+ },
+ "m6s.RR.given.null_max.max": {
+  "value": 0.49671003010145703,
+  "text": "0.50",
+  "source": "results.json cross.D_dot|given document_null_max, unflagged (RR)"
+ },
+ "m6s.RR.given.null_max.n": {
+  "value": 2,
+  "text": "2",
+  "source": "results.json cross.D_dot|given document_null_max, unflagged (RR)"
+ },
+ "m6s.RR.given.readable_list": {
+  "value": "0.73 against 0.44 (depth 0, rank 4); 0.60 against 0.50 (depth last, rank 4)",
+  "text": "0.73 against 0.44 (depth 0, rank 4); 0.60 against 0.50 (depth last, rank 4)",
+  "source": "results.json cross.D_dot|given, matched depth, unflagged: overlap against its own document_null_max (RR)"
+ },
+ "m6s.RR.lead.cells": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json cross.D_dot|average.*.8, matched depth (RR)"
+ },
+ "m6s.RR.lead.flagged": {
+  "value": 5,
+  "text": "5",
+  "source": "results.json cross.D_dot|average.*.8.flag (RR)"
+ },
+ "m6s.ranks": {
+  "value": "4, 8 and 16",
+  "text": "4, 8 and 16",
+  "source": "hankel_analyze.RANKS"
+ },
+ "m6g.TT.cells": {
+  "value": 450,
+  "text": "450",
+  "source": "results.json cross.D_dot|*, every block pair (TT)"
+ },
+ "m6g.TT.unflagged": {
+  "value": 117,
+  "text": "117",
+  "source": "results.json cross.D_dot|* flag, every block pair (TT)"
+ },
+ "m6g.TT.above_max": {
+  "value": 112,
+  "text": "112",
+  "source": "results.json cross.D_dot|* overlap > document_null_max (TT)"
+ },
+ "m6g.TR.cells": {
+  "value": 900,
+  "text": "900",
+  "source": "results.json cross.D_dot|*, every block pair (TR)"
+ },
+ "m6g.TR.unflagged": {
+  "value": 182,
+  "text": "182",
+  "source": "results.json cross.D_dot|* flag, every block pair (TR)"
+ },
+ "m6g.TR.above_max": {
+  "value": 79,
+  "text": "79",
+  "source": "results.json cross.D_dot|* overlap > document_null_max (TR)"
+ },
+ "m6g.RR.cells": {
+  "value": 150,
+  "text": "150",
+  "source": "results.json cross.D_dot|*, every block pair (RR)"
+ },
+ "m6g.RR.unflagged": {
+  "value": 13,
+  "text": "13",
+  "source": "results.json cross.D_dot|* flag, every block pair (RR)"
+ },
+ "m6g.RR.above_max": {
+  "value": 12,
+  "text": "12",
+  "source": "results.json cross.D_dot|* overlap > document_null_max (RR)"
+ },
+ "m6.cut_average.min": {
+  "value": 0.6040492773053174,
+  "text": "0.60",
+  "source": "results.json cross.cut_average.*.4, matched depth, unflagged (every pair)"
+ },
+ "m6.cut_average.max": {
+  "value": 0.9756265935607477,
+  "text": "0.98",
+  "source": "results.json cross.cut_average.*.4, matched depth, unflagged (every pair)"
+ },
+ "m6.cut_average.n": {
+  "value": 46,
+  "text": "46",
+  "source": "results.json cross.cut_average.*.4, matched depth, unflagged (every pair)"
+ },
+ "m6.cut_average.flagged": {
+  "value": 4,
+  "text": "4",
+  "source": "results.json cross.cut_average.*.4.flag"
+ },
+ "m6.cut_average.cells": {
+  "value": 50,
+  "text": "50",
+  "source": "results.json cross.cut_average, matched depth"
+ },
+ "m6.cut_average.pairs": {
+  "value": 10,
+  "text": "10",
+  "source": "results.json cross.cut_average: pairs of units"
+ },
+ "m6.cut_average.pairs_unreadable": {
+  "value": 0,
+  "text": "0",
+  "source": "results.json cross.cut_average: pairs with no readable comparison"
+ },
+ "m6.cut_average.pair_min": {
+  "value": 0.6040492773053174,
+  "text": "0.60",
+  "source": "results.json cross.cut_average: smallest readable overlap of any pair"
+ },
+ "sens.same_average": {
+  "value": 25,
+  "text": "25",
+  "source": "results.json W_dot, R_dot, D_dot |average: modes_90 equal, trace equal to 1e-4"
+ },
+ "sens.blocks": {
+  "value": 25,
+  "text": "25",
+  "source": "results.json"
+ },
+ "sens.common.W.min": {
+  "value": 0.403794809340061,
+  "text": "40%",
+  "source": "results.json W_dot|given.common_direction_share (trained)"
+ },
+ "sens.common.W.max": {
+  "value": 0.9993594293404134,
+  "text": "100%",
+  "source": "results.json W_dot|given.common_direction_share (trained)"
+ },
+ "sens.common.W.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json W_dot|given.common_direction_share (trained)"
+ },
+ "sens.common.R.min": {
+  "value": 0.7929707806742148,
+  "text": "79%",
+  "source": "results.json R_dot|given.common_direction_share (trained)"
+ },
+ "sens.common.R.max": {
+  "value": 0.9993861930488044,
+  "text": "100%",
+  "source": "results.json R_dot|given.common_direction_share (trained)"
+ },
+ "sens.common.R.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json R_dot|given.common_direction_share (trained)"
+ },
+ "sens.eq.modes_90.min": {
+  "value": 37.0,
+  "text": "37",
+  "source": "results.json D_eq|average.modes_90 (trained)"
+ },
+ "sens.eq.modes_90.max": {
+  "value": 725.0,
+  "text": "725",
+  "source": "results.json D_eq|average.modes_90 (trained)"
+ },
+ "sens.eq.modes_90.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json D_eq|average.modes_90 (trained)"
+ },
+ "sens.eq.ratio.min": {
+  "value": 0.9407894736842105,
+  "text": "0.94",
+  "source": "results.json D_eq|average.modes_90 / D_dot|average.modes_90 (every unit)"
+ },
+ "sens.eq.ratio.max": {
+  "value": 1.154320987654321,
+  "text": "1.15",
+  "source": "results.json D_eq|average.modes_90 / D_dot|average.modes_90 (every unit)"
+ },
+ "sens.eq.ratio.n": {
+  "value": 25,
+  "text": "25",
+  "source": "results.json D_eq|average.modes_90 / D_dot|average.modes_90 (every unit)"
+ },
+ "sens.cos.modes_90.min": {
+  "value": 45.0,
+  "text": "45",
+  "source": "results.json D_cos|average.modes_90 (trained)"
+ },
+ "sens.cos.modes_90.max": {
+  "value": 759.0,
+  "text": "759",
+  "source": "results.json D_cos|average.modes_90 (trained)"
+ },
+ "sens.cos.modes_90.n": {
+  "value": 15,
+  "text": "15",
+  "source": "results.json D_cos|average.modes_90 (trained)"
+ },
+ "sens.cos.ratio.min": {
+  "value": 0.9506578947368421,
+  "text": "0.95",
+  "source": "results.json D_cos|average.modes_90 / D_dot|average.modes_90 (every unit)"
+ },
+ "sens.cos.ratio.max": {
+  "value": 1.3235294117647058,
+  "text": "1.32",
+  "source": "results.json D_cos|average.modes_90 / D_dot|average.modes_90 (every unit)"
+ },
+ "sens.cos.ratio.n": {
+  "value": 25,
+  "text": "25",
+  "source": "results.json D_cos|average.modes_90 / D_dot|average.modes_90 (every unit)"
+ },
+ "sens.eq_dropped": {
+  "value": 0,
+  "text": "0",
+  "source": "results.json eq_dropped_probes"
+ },
+ "checks.g2_cuts": {
+  "value": "1, 8, 264 and 512",
+  "text": "1, 8, 264 and 512",
+  "source": "<unit>/manifest.json blocks.*.gates.cases[].cut"
+ },
+ "checks.g2_n_cuts": {
+  "value": 4,
+  "text": "4",
+  "source": "<unit>/manifest.json gates.cases"
+ },
+ "checks.g2_document": {
+  "value": 0,
+  "text": "0",
+  "source": "<unit>/manifest.json plan.dense_docs[0]"
+ },
+ "checks.g2_probes": {
+  "value": 6,
+  "text": "6",
+  "source": "exp1/hankel.py run_unit(gate_probes=...)"
+ },
+ "checks.g2_locality_cuts": {
+  "value": "1",
+  "text": "1",
+  "source": "G2 cuts that are not balanced cuts"
+ },
+ "checks.g3_cases": {
+  "value": 126,
+  "text": "126",
+  "source": "results.json blocks.*.gates.shift_cases"
+ },
+ "checks.g3_eligible": {
+  "value": 1512,
+  "text": "1,512",
+  "source": "results.json cuts: balanced rows with a next input"
+ },
+ "checks.g3_every": {
+  "value": 12,
+  "text": "12",
+  "source": "g3_eligible / g3_cases"
+ },
+ "excluded.n": {
+  "value": 1,
+  "text": "1",
+  "source": "meta.json excluded_units"
+ },
+ "excluded.units": {
+  "value": "Mamba-130m with random weights",
+  "text": "Mamba-130m with random weights",
+  "source": "meta.json excluded_units"
+ },
+ "excluded.mamba_init.blocks_failed": {
+  "value": "12, 18 and 23",
+  "text": "12, 18 and 23",
+  "source": "mamba_init manifest.json gates"
+ },
+ "excluded.mamba_init.n_failed": {
+  "value": 3,
+  "text": "3",
+  "source": "mamba_init manifest.json gates"
+ },
+ "excluded.mamba_init.R.worst": {
+  "value": "3.8e-4",
+  "text": "3.8e-4",
+  "source": "mamba_init manifest.json gates.R, largest failing"
+ },
+ "excluded.mamba_init.R.limit": {
+  "value": "1e-4",
+  "text": "1e-4",
+  "source": "exp1/hankel.py TOL"
+ },
+ "excluded.mamba_init.W.worst": {
+  "value": "2.3e-3",
+  "text": "2.3e-3",
+  "source": "mamba_init manifest.json gates.W, largest failing"
+ },
+ "excluded.mamba_init.W.limit": {
+  "value": "2e-3",
+  "text": "2e-3",
+  "source": "exp1/hankel.py TOL"
+ },
+ "excluded.mamba_init.D.worst": {
+  "value": "2.3e-3",
+  "text": "2.3e-3",
+  "source": "mamba_init manifest.json gates.D, largest failing"
+ },
+ "excluded.mamba_init.D.limit": {
+  "value": "2e-3",
+  "text": "2e-3",
+  "source": "exp1/hankel.py TOL"
+ },
+ "excluded.mamba_init.shift.largest": {
+  "value": "4.5e-6",
+  "text": "4.5e-6",
+  "source": "mamba_init manifest.json gates.shift, largest"
+ },
+ "excluded.mamba_init.permuted.largest": {
+  "value": "4.4e-6",
+  "text": "4.4e-6",
+  "source": "mamba_init manifest.json gates.permuted, largest"
+ },
+ "excluded.mamba_init.shift_cases": {
+  "value": 126,
+  "text": "126",
+  "source": "mamba_init manifest.json gates.shift_cases"
+ },
+ "excluded.mamba_init.blocks": {
+  "value": "0, 6, 12, 18 and 23",
+  "text": "0, 6, 12, 18 and 23",
+  "source": "mamba_init manifest.json blocks"
+ },
+ "spend.total": {
+  "value": 6.626249869030634,
+  "text": "6.63",
+  "source": "exp1/runs/hankel_ledger.json, every call"
+ },
+ "spend.cap": {
+  "value": 15.0,
+  "text": "15",
+  "source": "exp1/runs/hankel_ledger.json caps.total"
+ },
+ "spend.pilot.estimated": {
+  "value": 0.47574077342646603,
+  "text": "0.48",
+  "source": "exp1/runs/hankel_ledger.json pilot results.estimated_usd"
+ },
+ "spend.pilot.unused": {
+  "value": 0.9483552,
+  "text": "0.95",
+  "source": "exp1/runs/hankel_ledger.json pilot calls that did no work, reserved_usd"
+ },
+ "spend.pilot.idle_calls": {
+  "value": 3,
+  "text": "3",
+  "source": "exp1/runs/hankel_ledger.json pilot calls that did no work"
+ },
+ "spend.full.estimated": {
+  "value": 5.202153895604168,
+  "text": "5.20",
+  "source": "exp1/runs/hankel_ledger.json full results.estimated_usd"
+ },
+ "spend.full.unused": {
+  "value": 0.0,
+  "text": "0.00",
+  "source": "exp1/runs/hankel_ledger.json full calls that did no work, reserved_usd"
+ },
+ "spend.full.idle_calls": {
+  "value": 0,
+  "text": "0",
+  "source": "exp1/runs/hankel_ledger.json full calls that did no work"
+ },
+ "m8.draws": {
+  "value": 1000,
+  "text": "1,000",
+  "source": "whole_kernel.json null.draws"
+ },
+ "m8.modes": {
+  "value": 128,
+  "text": "128",
+  "source": "whole_kernel.json procrustes_null_modes"
+ },
+ "m8.energy.D.min": {
+  "value": 0.5989408373244146,
+  "text": "60%",
+  "source": "whole_kernel.json units.*.leading_energy_primary (every unit)"
+ },
+ "m8.energy.D.max": {
+  "value": 0.9981531734997966,
+  "text": "100%",
+  "source": "whole_kernel.json units.*.leading_energy_primary (every unit)"
+ },
+ "m8.energy.D.n": {
+  "value": 25,
+  "text": "25",
+  "source": "whole_kernel.json units.*.leading_energy_primary (every unit)"
+ },
+ "m8.energy.out.min": {
+  "value": 0.5181043533143288,
+  "text": "52%",
+  "source": "whole_kernel.json units.*.leading_energy_output (every unit)"
+ },
+ "m8.energy.out.max": {
+  "value": 0.9880204499605953,
+  "text": "99%",
+  "source": "whole_kernel.json units.*.leading_energy_output (every unit)"
+ },
+ "m8.energy.out.n": {
+  "value": 25,
+  "text": "25",
+  "source": "whole_kernel.json units.*.leading_energy_output (every unit)"
+ },
+ "m8.bank.trained.min": {
+  "value": 0.7218227167384269,
+  "text": "0.722",
+  "source": "whole_kernel.json units.*.bank_alignment (trained)"
+ },
+ "m8.bank.trained.max": {
+  "value": 0.9975088977073203,
+  "text": "0.998",
+  "source": "whole_kernel.json units.*.bank_alignment (trained)"
+ },
+ "m8.bank.trained.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json units.*.bank_alignment (trained)"
+ },
+ "m8.bank.procrustes.trained.min": {
+  "value": 0.9210401686256755,
+  "text": "0.92",
+  "source": "whole_kernel.json units.*.bank_procrustes (trained)"
+ },
+ "m8.bank.procrustes.trained.max": {
+  "value": 0.9965433735418119,
+  "text": "1.00",
+  "source": "whole_kernel.json units.*.bank_procrustes (trained)"
+ },
+ "m8.bank.procrustes.trained.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json units.*.bank_procrustes (trained)"
+ },
+ "m8.bank.random.min": {
+  "value": 0.9987235807278441,
+  "text": "0.999",
+  "source": "whole_kernel.json units.*.bank_alignment (random weights)"
+ },
+ "m8.bank.random.max": {
+  "value": 0.9999595339491919,
+  "text": "1.000",
+  "source": "whole_kernel.json units.*.bank_alignment (random weights)"
+ },
+ "m8.bank.random.n": {
+  "value": 10,
+  "text": "10",
+  "source": "whole_kernel.json units.*.bank_alignment (random weights)"
+ },
+ "m8.bank.trained_lowest_where": {
+  "value": "OLMo-1B block 0",
+  "text": "OLMo-1B block 0",
+  "source": "whole_kernel.json units.*.bank_alignment, smallest (trained)"
+ },
+ "m8.bank.trained_second": {
+  "value": 0.8832599286480651,
+  "text": "0.883",
+  "source": "whole_kernel.json units.*.bank_alignment, second smallest (trained)"
+ },
+ "m8.out.trained.min": {
+  "value": 0.008404084798336032,
+  "text": "0.008",
+  "source": "whole_kernel.json units.*.output_alignment (trained)"
+ },
+ "m8.out.trained.max": {
+  "value": 0.6584025170039723,
+  "text": "0.658",
+  "source": "whole_kernel.json units.*.output_alignment (trained)"
+ },
+ "m8.out.trained.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json units.*.output_alignment (trained)"
+ },
+ "m8.out.procrustes.trained.min": {
+  "value": 0.15266590037231342,
+  "text": "0.15",
+  "source": "whole_kernel.json units.*.output_procrustes (trained)"
+ },
+ "m8.out.procrustes.trained.max": {
+  "value": 0.7540751165595788,
+  "text": "0.75",
+  "source": "whole_kernel.json units.*.output_procrustes (trained)"
+ },
+ "m8.out.procrustes.trained.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json units.*.output_procrustes (trained)"
+ },
+ "m8.out.random.pythia.min": {
+  "value": 0.1081474920555588,
+  "text": "0.11",
+  "source": "whole_kernel.json units.pythia_init.*.output_alignment"
+ },
+ "m8.out.random.pythia.max": {
+  "value": 0.2537507995846884,
+  "text": "0.25",
+  "source": "whole_kernel.json units.pythia_init.*.output_alignment"
+ },
+ "m8.out.random.pythia.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json units.pythia_init.*.output_alignment"
+ },
+ "m8.out.random.olmo.min": {
+  "value": 0.8964909280412016,
+  "text": "0.90",
+  "source": "whole_kernel.json units.olmo_init.*.output_alignment"
+ },
+ "m8.out.random.olmo.max": {
+  "value": 0.9224715715224252,
+  "text": "0.92",
+  "source": "whole_kernel.json units.olmo_init.*.output_alignment"
+ },
+ "m8.out.random.olmo.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json units.olmo_init.*.output_alignment"
+ },
+ "m8.olmo_middle.blocks": {
+  "value": "4, 8 and 12",
+  "text": "4, 8 and 12",
+  "source": "olmo_trained blocks between its first and last"
+ },
+ "m8.out.olmo_middle.min": {
+  "value": 0.008404084798336032,
+  "text": "0.008",
+  "source": "whole_kernel.json units.olmo_trained.<middle blocks>.output_alignment"
+ },
+ "m8.out.olmo_middle.max": {
+  "value": 0.014206671408075409,
+  "text": "0.014",
+  "source": "whole_kernel.json units.olmo_trained.<middle blocks>.output_alignment"
+ },
+ "m8.out.olmo_middle.n": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json units.olmo_trained.<middle blocks>.output_alignment"
+ },
+ "m8.D.TT.cells": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.D, matched depth (TT)"
+ },
+ "m8.D.TT.above": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment > alignment_null_max"
+ },
+ "m8.D.TT.obs.min": {
+  "value": 0.3749311719623665,
+  "text": "0.37",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment"
+ },
+ "m8.D.TT.obs.max": {
+  "value": 0.8082973370717419,
+  "text": "0.81",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment"
+ },
+ "m8.D.TT.obs.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment"
+ },
+ "m8.D.TT.null_mean.min": {
+  "value": 0.06933275448757001,
+  "text": "0.07",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment_null_mean"
+ },
+ "m8.D.TT.null_mean.max": {
+  "value": 0.5612563039037408,
+  "text": "0.56",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment_null_mean"
+ },
+ "m8.D.TT.null_mean.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment_null_mean"
+ },
+ "m8.D.TT.null_max.min": {
+  "value": 0.13231349671917209,
+  "text": "0.13",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment_null_max"
+ },
+ "m8.D.TT.null_max.max": {
+  "value": 0.6028921740792348,
+  "text": "0.60",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment_null_max"
+ },
+ "m8.D.TT.null_max.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment_null_max"
+ },
+ "m8.D.TT.excess.min": {
+  "value": 0.10132114411565829,
+  "text": "0.10",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment − alignment_null_max, where above"
+ },
+ "m8.D.TT.excess.max": {
+  "value": 0.5157345221918394,
+  "text": "0.52",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment − alignment_null_max, where above"
+ },
+ "m8.D.TT.excess.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.D, matched depth (TT): alignment − alignment_null_max, where above"
+ },
+ "m8.D.TT.procrustes_above": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.D, matched depth (TT): procrustes_leading > procrustes_leading_null_max"
+ },
+ "m8.D.TT.procrustes.min": {
+  "value": 0.5922742825466831,
+  "text": "0.59",
+  "source": "whole_kernel.json cross.D, matched depth (TT): procrustes (full rank, no null)"
+ },
+ "m8.D.TT.procrustes.max": {
+  "value": 0.8751204651430093,
+  "text": "0.88",
+  "source": "whole_kernel.json cross.D, matched depth (TT): procrustes (full rank, no null)"
+ },
+ "m8.D.TT.procrustes.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.D, matched depth (TT): procrustes (full rank, no null)"
+ },
+ "m8.D.TT.first.cells": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.D, matched depth (TT), first block"
+ },
+ "m8.D.TT.first.above": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.D, matched depth (TT), first block: alignment > alignment_null_max"
+ },
+ "m8.D.TT.first.excess.min": {
+  "value": 0.44669988952653944,
+  "text": "0.45",
+  "source": "whole_kernel.json cross.D, matched depth (TT), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TT.first.excess.max": {
+  "value": 0.5157345221918394,
+  "text": "0.52",
+  "source": "whole_kernel.json cross.D, matched depth (TT), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TT.first.excess.n": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.D, matched depth (TT), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TT.first.gap.min": {
+  "value": 0.44669988952653944,
+  "text": "0.45",
+  "source": "whole_kernel.json cross.D, matched depth (TT), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.TT.first.gap.max": {
+  "value": 0.5157345221918394,
+  "text": "0.52",
+  "source": "whole_kernel.json cross.D, matched depth (TT), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.TT.first.gap.n": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.D, matched depth (TT), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.TT.after.cells": {
+  "value": 12,
+  "text": "12",
+  "source": "whole_kernel.json cross.D, matched depth (TT), after block"
+ },
+ "m8.D.TT.after.above": {
+  "value": 12,
+  "text": "12",
+  "source": "whole_kernel.json cross.D, matched depth (TT), after block: alignment > alignment_null_max"
+ },
+ "m8.D.TT.after.excess.min": {
+  "value": 0.10132114411565829,
+  "text": "0.10",
+  "source": "whole_kernel.json cross.D, matched depth (TT), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TT.after.excess.max": {
+  "value": 0.35669399465915014,
+  "text": "0.36",
+  "source": "whole_kernel.json cross.D, matched depth (TT), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TT.after.excess.n": {
+  "value": 12,
+  "text": "12",
+  "source": "whole_kernel.json cross.D, matched depth (TT), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TT.after.gap.min": {
+  "value": 0.10132114411565829,
+  "text": "0.10",
+  "source": "whole_kernel.json cross.D, matched depth (TT), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.TT.after.gap.max": {
+  "value": 0.35669399465915014,
+  "text": "0.36",
+  "source": "whole_kernel.json cross.D, matched depth (TT), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.TT.after.gap.n": {
+  "value": 12,
+  "text": "12",
+  "source": "whole_kernel.json cross.D, matched depth (TT), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.TR.cells": {
+  "value": 30,
+  "text": "30",
+  "source": "whole_kernel.json cross.D, matched depth (TR)"
+ },
+ "m8.D.TR.above": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment > alignment_null_max"
+ },
+ "m8.D.TR.obs.min": {
+  "value": 0.18638304400460468,
+  "text": "0.19",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment"
+ },
+ "m8.D.TR.obs.max": {
+  "value": 0.7314310912821952,
+  "text": "0.73",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment"
+ },
+ "m8.D.TR.obs.n": {
+  "value": 30,
+  "text": "30",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment"
+ },
+ "m8.D.TR.null_mean.min": {
+  "value": 0.11898807702343359,
+  "text": "0.12",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment_null_mean"
+ },
+ "m8.D.TR.null_mean.max": {
+  "value": 0.7236799859096545,
+  "text": "0.72",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment_null_mean"
+ },
+ "m8.D.TR.null_mean.n": {
+  "value": 30,
+  "text": "30",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment_null_mean"
+ },
+ "m8.D.TR.null_max.min": {
+  "value": 0.1741001688038754,
+  "text": "0.17",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment_null_max"
+ },
+ "m8.D.TR.null_max.max": {
+  "value": 0.7642183130856014,
+  "text": "0.76",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment_null_max"
+ },
+ "m8.D.TR.null_max.n": {
+  "value": 30,
+  "text": "30",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment_null_max"
+ },
+ "m8.D.TR.excess.min": {
+  "value": 0.0013091704068006749,
+  "text": "0.00",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment − alignment_null_max, where above"
+ },
+ "m8.D.TR.excess.max": {
+  "value": 0.1765258933881524,
+  "text": "0.18",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment − alignment_null_max, where above"
+ },
+ "m8.D.TR.excess.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.D, matched depth (TR): alignment − alignment_null_max, where above"
+ },
+ "m8.D.TR.procrustes_above": {
+  "value": 20,
+  "text": "20",
+  "source": "whole_kernel.json cross.D, matched depth (TR): procrustes_leading > procrustes_leading_null_max"
+ },
+ "m8.D.TR.procrustes.min": {
+  "value": 0.3629608147976111,
+  "text": "0.36",
+  "source": "whole_kernel.json cross.D, matched depth (TR): procrustes (full rank, no null)"
+ },
+ "m8.D.TR.procrustes.max": {
+  "value": 0.8314865371421069,
+  "text": "0.83",
+  "source": "whole_kernel.json cross.D, matched depth (TR): procrustes (full rank, no null)"
+ },
+ "m8.D.TR.procrustes.n": {
+  "value": 30,
+  "text": "30",
+  "source": "whole_kernel.json cross.D, matched depth (TR): procrustes (full rank, no null)"
+ },
+ "m8.D.TR.first.cells": {
+  "value": 6,
+  "text": "6",
+  "source": "whole_kernel.json cross.D, matched depth (TR), first block"
+ },
+ "m8.D.TR.first.above": {
+  "value": 6,
+  "text": "6",
+  "source": "whole_kernel.json cross.D, matched depth (TR), first block: alignment > alignment_null_max"
+ },
+ "m8.D.TR.first.excess.min": {
+  "value": 0.07205152931259096,
+  "text": "0.07",
+  "source": "whole_kernel.json cross.D, matched depth (TR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TR.first.excess.max": {
+  "value": 0.1765258933881524,
+  "text": "0.18",
+  "source": "whole_kernel.json cross.D, matched depth (TR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TR.first.excess.n": {
+  "value": 6,
+  "text": "6",
+  "source": "whole_kernel.json cross.D, matched depth (TR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TR.first.gap.min": {
+  "value": 0.07205152931259096,
+  "text": "0.07",
+  "source": "whole_kernel.json cross.D, matched depth (TR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.TR.first.gap.max": {
+  "value": 0.1765258933881524,
+  "text": "0.18",
+  "source": "whole_kernel.json cross.D, matched depth (TR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.TR.first.gap.n": {
+  "value": 6,
+  "text": "6",
+  "source": "whole_kernel.json cross.D, matched depth (TR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.TR.after.cells": {
+  "value": 24,
+  "text": "24",
+  "source": "whole_kernel.json cross.D, matched depth (TR), after block"
+ },
+ "m8.D.TR.after.above": {
+  "value": 9,
+  "text": "9",
+  "source": "whole_kernel.json cross.D, matched depth (TR), after block: alignment > alignment_null_max"
+ },
+ "m8.D.TR.after.excess.min": {
+  "value": 0.0013091704068006749,
+  "text": "0.00",
+  "source": "whole_kernel.json cross.D, matched depth (TR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TR.after.excess.max": {
+  "value": 0.053812127330382487,
+  "text": "0.05",
+  "source": "whole_kernel.json cross.D, matched depth (TR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TR.after.excess.n": {
+  "value": 9,
+  "text": "9",
+  "source": "whole_kernel.json cross.D, matched depth (TR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.TR.after.gap.min": {
+  "value": -0.0412864397557654,
+  "text": "-0.04",
+  "source": "whole_kernel.json cross.D, matched depth (TR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.TR.after.gap.max": {
+  "value": 0.053812127330382487,
+  "text": "0.05",
+  "source": "whole_kernel.json cross.D, matched depth (TR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.TR.after.gap.n": {
+  "value": 24,
+  "text": "24",
+  "source": "whole_kernel.json cross.D, matched depth (TR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.RR.cells": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.D, matched depth (RR)"
+ },
+ "m8.D.RR.above": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment > alignment_null_max"
+ },
+ "m8.D.RR.obs.min": {
+  "value": 0.7803304956180388,
+  "text": "0.78",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment"
+ },
+ "m8.D.RR.obs.max": {
+  "value": 0.811503412784314,
+  "text": "0.81",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment"
+ },
+ "m8.D.RR.obs.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment"
+ },
+ "m8.D.RR.null_mean.min": {
+  "value": 0.5072617901141149,
+  "text": "0.51",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment_null_mean"
+ },
+ "m8.D.RR.null_mean.max": {
+  "value": 0.6655957362774839,
+  "text": "0.67",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment_null_mean"
+ },
+ "m8.D.RR.null_mean.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment_null_mean"
+ },
+ "m8.D.RR.null_max.min": {
+  "value": 0.5876833050846393,
+  "text": "0.59",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment_null_max"
+ },
+ "m8.D.RR.null_max.max": {
+  "value": 0.7255290271217923,
+  "text": "0.73",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment_null_max"
+ },
+ "m8.D.RR.null_max.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment_null_max"
+ },
+ "m8.D.RR.excess.min": {
+  "value": 0.059438039294485434,
+  "text": "0.06",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment − alignment_null_max, where above"
+ },
+ "m8.D.RR.excess.max": {
+  "value": 0.2221624475581485,
+  "text": "0.22",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment − alignment_null_max, where above"
+ },
+ "m8.D.RR.excess.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.D, matched depth (RR): alignment − alignment_null_max, where above"
+ },
+ "m8.D.RR.procrustes_above": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.D, matched depth (RR): procrustes_leading > procrustes_leading_null_max"
+ },
+ "m8.D.RR.procrustes.min": {
+  "value": 0.8524840228579804,
+  "text": "0.85",
+  "source": "whole_kernel.json cross.D, matched depth (RR): procrustes (full rank, no null)"
+ },
+ "m8.D.RR.procrustes.max": {
+  "value": 0.916057679000042,
+  "text": "0.92",
+  "source": "whole_kernel.json cross.D, matched depth (RR): procrustes (full rank, no null)"
+ },
+ "m8.D.RR.procrustes.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.D, matched depth (RR): procrustes (full rank, no null)"
+ },
+ "m8.D.RR.first.cells": {
+  "value": 1,
+  "text": "1",
+  "source": "whole_kernel.json cross.D, matched depth (RR), first block"
+ },
+ "m8.D.RR.first.above": {
+  "value": 1,
+  "text": "1",
+  "source": "whole_kernel.json cross.D, matched depth (RR), first block: alignment > alignment_null_max"
+ },
+ "m8.D.RR.first.excess.min": {
+  "value": 0.2221624475581485,
+  "text": "0.22",
+  "source": "whole_kernel.json cross.D, matched depth (RR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.RR.first.excess.max": {
+  "value": 0.2221624475581485,
+  "text": "0.22",
+  "source": "whole_kernel.json cross.D, matched depth (RR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.RR.first.excess.n": {
+  "value": 1,
+  "text": "1",
+  "source": "whole_kernel.json cross.D, matched depth (RR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.RR.first.gap.min": {
+  "value": 0.2221624475581485,
+  "text": "0.22",
+  "source": "whole_kernel.json cross.D, matched depth (RR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.RR.first.gap.max": {
+  "value": 0.2221624475581485,
+  "text": "0.22",
+  "source": "whole_kernel.json cross.D, matched depth (RR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.RR.first.gap.n": {
+  "value": 1,
+  "text": "1",
+  "source": "whole_kernel.json cross.D, matched depth (RR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.RR.after.cells": {
+  "value": 4,
+  "text": "4",
+  "source": "whole_kernel.json cross.D, matched depth (RR), after block"
+ },
+ "m8.D.RR.after.above": {
+  "value": 4,
+  "text": "4",
+  "source": "whole_kernel.json cross.D, matched depth (RR), after block: alignment > alignment_null_max"
+ },
+ "m8.D.RR.after.excess.min": {
+  "value": 0.059438039294485434,
+  "text": "0.06",
+  "source": "whole_kernel.json cross.D, matched depth (RR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.RR.after.excess.max": {
+  "value": 0.10265824807690138,
+  "text": "0.10",
+  "source": "whole_kernel.json cross.D, matched depth (RR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.RR.after.excess.n": {
+  "value": 4,
+  "text": "4",
+  "source": "whole_kernel.json cross.D, matched depth (RR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.D.RR.after.gap.min": {
+  "value": 0.059438039294485434,
+  "text": "0.06",
+  "source": "whole_kernel.json cross.D, matched depth (RR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.RR.after.gap.max": {
+  "value": 0.10265824807690138,
+  "text": "0.10",
+  "source": "whole_kernel.json cross.D, matched depth (RR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.RR.after.gap.n": {
+  "value": 4,
+  "text": "4",
+  "source": "whole_kernel.json cross.D, matched depth (RR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TT.cells": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.out, matched depth (TT)"
+ },
+ "m8.out.TT.above": {
+  "value": 10,
+  "text": "10",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment > alignment_null_max"
+ },
+ "m8.out.TT.obs.min": {
+  "value": 0.00802065049951244,
+  "text": "0.01",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment"
+ },
+ "m8.out.TT.obs.max": {
+  "value": 0.7111275682679804,
+  "text": "0.71",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment"
+ },
+ "m8.out.TT.obs.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment"
+ },
+ "m8.out.TT.null_mean.min": {
+  "value": 0.005973096961876285,
+  "text": "0.01",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment_null_mean"
+ },
+ "m8.out.TT.null_mean.max": {
+  "value": 0.07764215033796219,
+  "text": "0.08",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment_null_mean"
+ },
+ "m8.out.TT.null_mean.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment_null_mean"
+ },
+ "m8.out.TT.null_max.min": {
+  "value": 0.01267281580537309,
+  "text": "0.01",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment_null_max"
+ },
+ "m8.out.TT.null_max.max": {
+  "value": 0.6329388960535052,
+  "text": "0.63",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment_null_max"
+ },
+ "m8.out.TT.null_max.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment_null_max"
+ },
+ "m8.out.TT.excess.min": {
+  "value": 0.0005694601002238509,
+  "text": "0.00",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment − alignment_null_max, where above"
+ },
+ "m8.out.TT.excess.max": {
+  "value": 0.6049706538925842,
+  "text": "0.60",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment − alignment_null_max, where above"
+ },
+ "m8.out.TT.excess.n": {
+  "value": 10,
+  "text": "10",
+  "source": "whole_kernel.json cross.out, matched depth (TT): alignment − alignment_null_max, where above"
+ },
+ "m8.out.TT.procrustes_above": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.out, matched depth (TT): procrustes_leading > procrustes_leading_null_max"
+ },
+ "m8.out.TT.procrustes.min": {
+  "value": 0.1390455117089514,
+  "text": "0.14",
+  "source": "whole_kernel.json cross.out, matched depth (TT): procrustes (full rank, no null)"
+ },
+ "m8.out.TT.procrustes.max": {
+  "value": 0.8094936037285564,
+  "text": "0.81",
+  "source": "whole_kernel.json cross.out, matched depth (TT): procrustes (full rank, no null)"
+ },
+ "m8.out.TT.procrustes.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.out, matched depth (TT): procrustes (full rank, no null)"
+ },
+ "m8.out.TT.first.cells": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.out, matched depth (TT), first block"
+ },
+ "m8.out.TT.first.above": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.out, matched depth (TT), first block: alignment > alignment_null_max"
+ },
+ "m8.out.TT.first.excess.min": {
+  "value": 0.3003009772626495,
+  "text": "0.30",
+  "source": "whole_kernel.json cross.out, matched depth (TT), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TT.first.excess.max": {
+  "value": 0.6049706538925842,
+  "text": "0.60",
+  "source": "whole_kernel.json cross.out, matched depth (TT), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TT.first.excess.n": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.out, matched depth (TT), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TT.first.gap.min": {
+  "value": 0.3003009772626495,
+  "text": "0.30",
+  "source": "whole_kernel.json cross.out, matched depth (TT), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TT.first.gap.max": {
+  "value": 0.6049706538925842,
+  "text": "0.60",
+  "source": "whole_kernel.json cross.out, matched depth (TT), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TT.first.gap.n": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.out, matched depth (TT), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TT.after.cells": {
+  "value": 12,
+  "text": "12",
+  "source": "whole_kernel.json cross.out, matched depth (TT), after block"
+ },
+ "m8.out.TT.after.above": {
+  "value": 7,
+  "text": "7",
+  "source": "whole_kernel.json cross.out, matched depth (TT), after block: alignment > alignment_null_max"
+ },
+ "m8.out.TT.after.excess.min": {
+  "value": 0.0005694601002238509,
+  "text": "0.00",
+  "source": "whole_kernel.json cross.out, matched depth (TT), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TT.after.excess.max": {
+  "value": 0.22078739424293184,
+  "text": "0.22",
+  "source": "whole_kernel.json cross.out, matched depth (TT), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TT.after.excess.n": {
+  "value": 7,
+  "text": "7",
+  "source": "whole_kernel.json cross.out, matched depth (TT), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TT.after.gap.min": {
+  "value": -0.01204911113341606,
+  "text": "-0.01",
+  "source": "whole_kernel.json cross.out, matched depth (TT), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TT.after.gap.max": {
+  "value": 0.22078739424293184,
+  "text": "0.22",
+  "source": "whole_kernel.json cross.out, matched depth (TT), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TT.after.gap.n": {
+  "value": 12,
+  "text": "12",
+  "source": "whole_kernel.json cross.out, matched depth (TT), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TR.cells": {
+  "value": 30,
+  "text": "30",
+  "source": "whole_kernel.json cross.out, matched depth (TR)"
+ },
+ "m8.out.TR.above": {
+  "value": 21,
+  "text": "21",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment > alignment_null_max"
+ },
+ "m8.out.TR.obs.min": {
+  "value": 0.010289386422485388,
+  "text": "0.01",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment"
+ },
+ "m8.out.TR.obs.max": {
+  "value": 0.4486993355351837,
+  "text": "0.45",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment"
+ },
+ "m8.out.TR.obs.n": {
+  "value": 30,
+  "text": "30",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment"
+ },
+ "m8.out.TR.null_mean.min": {
+  "value": 0.007311456317078959,
+  "text": "0.01",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment_null_mean"
+ },
+ "m8.out.TR.null_mean.max": {
+  "value": 0.4191650047008647,
+  "text": "0.42",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment_null_mean"
+ },
+ "m8.out.TR.null_mean.n": {
+  "value": 30,
+  "text": "30",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment_null_mean"
+ },
+ "m8.out.TR.null_max.min": {
+  "value": 0.01252201418188254,
+  "text": "0.01",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment_null_max"
+ },
+ "m8.out.TR.null_max.max": {
+  "value": 0.4651808425228445,
+  "text": "0.47",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment_null_max"
+ },
+ "m8.out.TR.null_max.n": {
+  "value": 30,
+  "text": "30",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment_null_max"
+ },
+ "m8.out.TR.excess.min": {
+  "value": 0.00047629398496751817,
+  "text": "0.00",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment − alignment_null_max, where above"
+ },
+ "m8.out.TR.excess.max": {
+  "value": 0.2887389524631925,
+  "text": "0.29",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment − alignment_null_max, where above"
+ },
+ "m8.out.TR.excess.n": {
+  "value": 21,
+  "text": "21",
+  "source": "whole_kernel.json cross.out, matched depth (TR): alignment − alignment_null_max, where above"
+ },
+ "m8.out.TR.procrustes_above": {
+  "value": 28,
+  "text": "28",
+  "source": "whole_kernel.json cross.out, matched depth (TR): procrustes_leading > procrustes_leading_null_max"
+ },
+ "m8.out.TR.procrustes.min": {
+  "value": 0.11988050824921692,
+  "text": "0.12",
+  "source": "whole_kernel.json cross.out, matched depth (TR): procrustes (full rank, no null)"
+ },
+ "m8.out.TR.procrustes.max": {
+  "value": 0.7343007105978316,
+  "text": "0.73",
+  "source": "whole_kernel.json cross.out, matched depth (TR): procrustes (full rank, no null)"
+ },
+ "m8.out.TR.procrustes.n": {
+  "value": 30,
+  "text": "30",
+  "source": "whole_kernel.json cross.out, matched depth (TR): procrustes (full rank, no null)"
+ },
+ "m8.out.TR.first.cells": {
+  "value": 6,
+  "text": "6",
+  "source": "whole_kernel.json cross.out, matched depth (TR), first block"
+ },
+ "m8.out.TR.first.above": {
+  "value": 6,
+  "text": "6",
+  "source": "whole_kernel.json cross.out, matched depth (TR), first block: alignment > alignment_null_max"
+ },
+ "m8.out.TR.first.excess.min": {
+  "value": 0.032385411365830896,
+  "text": "0.03",
+  "source": "whole_kernel.json cross.out, matched depth (TR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TR.first.excess.max": {
+  "value": 0.2887389524631925,
+  "text": "0.29",
+  "source": "whole_kernel.json cross.out, matched depth (TR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TR.first.excess.n": {
+  "value": 6,
+  "text": "6",
+  "source": "whole_kernel.json cross.out, matched depth (TR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TR.first.gap.min": {
+  "value": 0.032385411365830896,
+  "text": "0.03",
+  "source": "whole_kernel.json cross.out, matched depth (TR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TR.first.gap.max": {
+  "value": 0.2887389524631925,
+  "text": "0.29",
+  "source": "whole_kernel.json cross.out, matched depth (TR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TR.first.gap.n": {
+  "value": 6,
+  "text": "6",
+  "source": "whole_kernel.json cross.out, matched depth (TR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TR.after.cells": {
+  "value": 24,
+  "text": "24",
+  "source": "whole_kernel.json cross.out, matched depth (TR), after block"
+ },
+ "m8.out.TR.after.above": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.out, matched depth (TR), after block: alignment > alignment_null_max"
+ },
+ "m8.out.TR.after.excess.min": {
+  "value": 0.00047629398496751817,
+  "text": "0.00",
+  "source": "whole_kernel.json cross.out, matched depth (TR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TR.after.excess.max": {
+  "value": 0.11572033310752806,
+  "text": "0.12",
+  "source": "whole_kernel.json cross.out, matched depth (TR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TR.after.excess.n": {
+  "value": 15,
+  "text": "15",
+  "source": "whole_kernel.json cross.out, matched depth (TR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.TR.after.gap.min": {
+  "value": -0.016481506987660766,
+  "text": "-0.02",
+  "source": "whole_kernel.json cross.out, matched depth (TR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TR.after.gap.max": {
+  "value": 0.11572033310752806,
+  "text": "0.12",
+  "source": "whole_kernel.json cross.out, matched depth (TR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.TR.after.gap.n": {
+  "value": 24,
+  "text": "24",
+  "source": "whole_kernel.json cross.out, matched depth (TR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.RR.cells": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.out, matched depth (RR)"
+ },
+ "m8.out.RR.above": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment > alignment_null_max"
+ },
+ "m8.out.RR.obs.min": {
+  "value": 0.1998426003242243,
+  "text": "0.20",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment"
+ },
+ "m8.out.RR.obs.max": {
+  "value": 0.26852526038150204,
+  "text": "0.27",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment"
+ },
+ "m8.out.RR.obs.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment"
+ },
+ "m8.out.RR.null_mean.min": {
+  "value": 0.09722462854923475,
+  "text": "0.10",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment_null_mean"
+ },
+ "m8.out.RR.null_mean.max": {
+  "value": 0.21233764422309656,
+  "text": "0.21",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment_null_mean"
+ },
+ "m8.out.RR.null_mean.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment_null_mean"
+ },
+ "m8.out.RR.null_max.min": {
+  "value": 0.11121564351855272,
+  "text": "0.11",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment_null_max"
+ },
+ "m8.out.RR.null_max.max": {
+  "value": 0.22936232603412143,
+  "text": "0.23",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment_null_max"
+ },
+ "m8.out.RR.null_max.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment_null_max"
+ },
+ "m8.out.RR.excess.min": {
+  "value": 0.03916293434738061,
+  "text": "0.04",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment − alignment_null_max, where above"
+ },
+ "m8.out.RR.excess.max": {
+  "value": 0.08862695680567158,
+  "text": "0.09",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment − alignment_null_max, where above"
+ },
+ "m8.out.RR.excess.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.out, matched depth (RR): alignment − alignment_null_max, where above"
+ },
+ "m8.out.RR.procrustes_above": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.out, matched depth (RR): procrustes_leading > procrustes_leading_null_max"
+ },
+ "m8.out.RR.procrustes.min": {
+  "value": 0.5236007272973012,
+  "text": "0.52",
+  "source": "whole_kernel.json cross.out, matched depth (RR): procrustes (full rank, no null)"
+ },
+ "m8.out.RR.procrustes.max": {
+  "value": 0.5389808630640726,
+  "text": "0.54",
+  "source": "whole_kernel.json cross.out, matched depth (RR): procrustes (full rank, no null)"
+ },
+ "m8.out.RR.procrustes.n": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.out, matched depth (RR): procrustes (full rank, no null)"
+ },
+ "m8.out.RR.first.cells": {
+  "value": 1,
+  "text": "1",
+  "source": "whole_kernel.json cross.out, matched depth (RR), first block"
+ },
+ "m8.out.RR.first.above": {
+  "value": 1,
+  "text": "1",
+  "source": "whole_kernel.json cross.out, matched depth (RR), first block: alignment > alignment_null_max"
+ },
+ "m8.out.RR.first.excess.min": {
+  "value": 0.08862695680567158,
+  "text": "0.09",
+  "source": "whole_kernel.json cross.out, matched depth (RR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.RR.first.excess.max": {
+  "value": 0.08862695680567158,
+  "text": "0.09",
+  "source": "whole_kernel.json cross.out, matched depth (RR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.RR.first.excess.n": {
+  "value": 1,
+  "text": "1",
+  "source": "whole_kernel.json cross.out, matched depth (RR), first block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.RR.first.gap.min": {
+  "value": 0.08862695680567158,
+  "text": "0.09",
+  "source": "whole_kernel.json cross.out, matched depth (RR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.RR.first.gap.max": {
+  "value": 0.08862695680567158,
+  "text": "0.09",
+  "source": "whole_kernel.json cross.out, matched depth (RR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.RR.first.gap.n": {
+  "value": 1,
+  "text": "1",
+  "source": "whole_kernel.json cross.out, matched depth (RR), first block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.RR.after.cells": {
+  "value": 4,
+  "text": "4",
+  "source": "whole_kernel.json cross.out, matched depth (RR), after block"
+ },
+ "m8.out.RR.after.above": {
+  "value": 4,
+  "text": "4",
+  "source": "whole_kernel.json cross.out, matched depth (RR), after block: alignment > alignment_null_max"
+ },
+ "m8.out.RR.after.excess.min": {
+  "value": 0.03916293434738061,
+  "text": "0.04",
+  "source": "whole_kernel.json cross.out, matched depth (RR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.RR.after.excess.max": {
+  "value": 0.04674170950020981,
+  "text": "0.05",
+  "source": "whole_kernel.json cross.out, matched depth (RR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.RR.after.excess.n": {
+  "value": 4,
+  "text": "4",
+  "source": "whole_kernel.json cross.out, matched depth (RR), after block: alignment − alignment_null_max, where above"
+ },
+ "m8.out.RR.after.gap.min": {
+  "value": 0.03916293434738061,
+  "text": "0.04",
+  "source": "whole_kernel.json cross.out, matched depth (RR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.RR.after.gap.max": {
+  "value": 0.04674170950020981,
+  "text": "0.05",
+  "source": "whole_kernel.json cross.out, matched depth (RR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.out.RR.after.gap.n": {
+  "value": 4,
+  "text": "4",
+  "source": "whole_kernel.json cross.out, matched depth (RR), after block: alignment − alignment_null_max, every cell"
+ },
+ "m8.D.same.pythia_olmo.depths": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.D, pythia and olmo, matched depth"
+ },
+ "m8.D.same.pythia_olmo.random_higher": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.D: alignment, random-weights pair > trained pair, same depth"
+ },
+ "m8.D.same.pythia_olmo.trained_further": {
+  "value": 5,
+  "text": "5",
+  "source": "whole_kernel.json cross.D: alignment − null max, trained pair > random-weights pair, same depth"
+ },
+ "m8.D.RR.models": {
+  "value": "random-weights Pythia-160m and random-weights OLMo-1B",
+  "text": "random-weights Pythia-160m and random-weights OLMo-1B",
+  "source": "units (random weights)"
+ },
+ "m8.out_x.olmo_mid_others.names": {
+  "value": "random-weights Pythia-160m, trained Mamba-130m and random-weights OLMo-1B",
+  "text": "random-weights Pythia-160m, trained Mamba-130m and random-weights OLMo-1B",
+  "source": "units other than olmo_trained and pythia_trained"
+ },
+ "m8.out_x.olmo_mid_others.cells": {
+  "value": 9,
+  "text": "9",
+  "source": "whole_kernel.json cross.out, olmo_trained middle blocks against every unit but pythia_trained"
+ },
+ "m8.out_x.olmo_mid_others.models": {
+  "value": 3,
+  "text": "3",
+  "source": "units other than olmo_trained and pythia_trained"
+ },
+ "m8.out_x.olmo_mid_others.min": {
+  "value": 0.00802065049951244,
+  "text": "0.008",
+  "source": "whole_kernel.json cross.out alignment, olmo_trained middle blocks, other units"
+ },
+ "m8.out_x.olmo_mid_others.max": {
+  "value": 0.01379863557589581,
+  "text": "0.014",
+  "source": "whole_kernel.json cross.out alignment, olmo_trained middle blocks, other units"
+ },
+ "m8.out_x.olmo_mid_others.n": {
+  "value": 9,
+  "text": "9",
+  "source": "whole_kernel.json cross.out alignment, olmo_trained middle blocks, other units"
+ },
+ "m8.out_x.olmo_pythia.obs.min": {
+  "value": 0.516828051432644,
+  "text": "0.52",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: alignment"
+ },
+ "m8.out_x.olmo_pythia.obs.max": {
+  "value": 0.6306272946041172,
+  "text": "0.63",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: alignment"
+ },
+ "m8.out_x.olmo_pythia.obs.n": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: alignment"
+ },
+ "m8.out_x.olmo_pythia.null_mean.min": {
+  "value": 0.02423181848442842,
+  "text": "0.02",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: null mean"
+ },
+ "m8.out_x.olmo_pythia.null_mean.max": {
+  "value": 0.027706577962059966,
+  "text": "0.03",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: null mean"
+ },
+ "m8.out_x.olmo_pythia.null_mean.n": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: null mean"
+ },
+ "m8.out_x.olmo_pythia.null_max.min": {
+  "value": 0.5162585913324201,
+  "text": "0.52",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: null max"
+ },
+ "m8.out_x.olmo_pythia.null_max.max": {
+  "value": 0.6329388960535052,
+  "text": "0.63",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: null max"
+ },
+ "m8.out_x.olmo_pythia.null_max.n": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: null max"
+ },
+ "m8.out_x.olmo_pythia.equal_2dp": {
+  "value": 3,
+  "text": "3",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: alignment and null max equal to two decimals"
+ },
+ "m8.out_x.olmo_pythia.not_above": {
+  "value": 2,
+  "text": "2",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: alignment at or below null max"
+ },
+ "m8.out_x.olmo_pythia.reach": {
+  "value": "2, 2 and 0",
+  "text": "2, 2 and 0",
+  "source": "whole_kernel.json cross.out.olmo_trained~pythia_trained, middle depths: alignment_null_at_or_above"
+ },
+ "m8.out_x.olmo_pythia.depths": {
+  "value": "¼, ½ and ¾",
+  "text": "¼, ½ and ¾",
+  "source": "pack_hankel.DEPTHS, middle depths"
+ }
+}
