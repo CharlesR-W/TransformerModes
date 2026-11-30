@@ -222,3 +222,9 @@ those modes hold (the share is reported for each kernel: `leading_energy_primary
 (`procrustes_leading`), never with the full-rank value. The full-rank
 Procrustes cosine is reported without a null. Kernels: pooled primary = mean of the two banks' `D_dot`; output view =
 `out`. Code: `hankel_analyze.py kernels` then `whole`.
+
+Numerical convention (recorded at the auditor's request): the output-view Gram matrices are stored in float32, so a
+centred kernel can have tiny negative eigenvalues. They are set to zero before `X = U √Λ` is formed, and the trace
+in the Procrustes cosine and in the leading-mode energy share is the sum of the remaining non-negative eigenvalues,
+not the literal `tr Kc`. The largest effect seen is about 4e-8 (Mamba trained against Pythia trained, block 0, output
+view, full-rank Procrustes cosine). Alignment uses `Kc` as stored, with no projection.
