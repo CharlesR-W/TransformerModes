@@ -209,12 +209,13 @@ pages. Both statistics are dominated by the largest modes and say little about f
 On the balanced rows, origin at the average prefix (kernel `K` centred to `Kc`):
 - **Alignment** (linear CKA): `⟨Kc_a, Kc_b⟩ / (‖Kc_a‖ ‖Kc_b‖)`, Frobenius inner product and norm.
 - **Procrustes cosine**: `Σ singular values of X_aᵀ X_b / √(tr Kc_a · tr Kc_b)`, with `X = U √Λ` from `Kc = U Λ Uᵀ`.
-  It is 1 exactly when one embedding is a rotation or reflection of the other.
+  It is 1 exactly when one embedding is a rotation or reflection of the other up to one positive overall scale
+  (an embedding and twice itself give 1).
 
 Computed for: the two probe banks (per block); the primary kernel against the block's output view (per block); and
 every pair of checkpoints at matched relative depth, for the primary kernel and for the output view. Cross-checkpoint
 values come with the document-trajectory null of section 4 (1,000 draws, `default_rng(1)`, none the identity):
 alignment exactly; the Procrustes cosine on the leading 128 weighted modes of each kernel, normalised by the energy
-those modes hold (the share is reported), because a full-rank value per draw is too slow here. The full-rank
+those modes hold (the share is reported for each kernel: `leading_energy_primary`, `leading_energy_output`), because a full-rank value per draw is too slow here. The full-rank
 Procrustes cosine is reported without a null. Kernels: pooled primary = mean of the two banks' `D_dot`; output view =
 `out`. Code: `hankel_analyze.py kernels` then `whole`.

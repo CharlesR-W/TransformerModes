@@ -333,7 +333,7 @@ def do_whole(kernels, dst, draws=1000):
             out['units'][name][b] = dict(
                 bank_alignment=alignment(p['A'], p['B']), bank_procrustes=procrustes_cosine(p['A'], p['B']),
                 output_alignment=alignment(p['D'], p['out']), output_procrustes=procrustes_cosine(p['D'], p['out']),
-                energy_in_leading_modes=p['D']['kept'])
+                leading_energy_primary=p['D']['kept'], leading_energy_output=p['out']['kept'])
             P[name, b] = dict(D=p['D'], out=p['out'])
         print('prepared', name, flush=True)
     for view in ('D', 'out'):
