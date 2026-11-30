@@ -222,10 +222,16 @@ def do_unit(src, dst):
     np.savez(dst / f'{u.name}.npz', **arrays)
 
 
+def unit_results(dst):
+    """The per-unit result files in an output directory (named <checkpoint>_<weights>.json), and nothing else."""
+    return {p.stem: json.loads(p.read_text()) for p in sorted(Path(dst).glob('*_*.json'))
+            if p.stem.split('_')[0] in WIDTH and p.stem.split('_')[-1] in ('trained', 'init')}
+
+
 def do_cross(dst, draws=1000):
     """M6: every pair of checkpoints and blocks, against permuting whole documents at matching cuts."""
     dst = Path(dst)
-    units = {p.stem: json.loads(p.read_text()) for p in sorted(dst.glob('*_*.json'))}
+    units = unit_results(dst)
     eigs = {name: dict(np.load(dst / f'{name}.npz')) for name in units}
     first = next(iter(units.values()))
     docs, cuts = np.array(first['documents']), np.array(first['cuts'])
@@ -313,7 +319,7 @@ def procrustes_cosine(a, b, rows=None, r=None):
 
 def do_whole(kernels, dst, draws=1000):
     kernels, dst = Path(kernels), Path(dst)
-    units = {p.stem: json.loads(p.read_text()) for p in sorted(dst.glob('*_*.json'))}
+    units = unit_results(dst)
     first = next(iter(units.values()))
     docs, cuts = np.array(first['documents']), np.array(first['cuts'])
     ids = np.unique(docs)
