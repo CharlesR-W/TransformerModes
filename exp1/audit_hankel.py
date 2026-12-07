@@ -1079,6 +1079,161 @@ def format_fact(key,v):
     return format_number(v)
 
 
+# Auditor's glossary of the wording differences reviewed on the full pack. A string
+# in a numeric table cell is data too: do not wildcard text, numbers inside text,
+# tooltip values, or names of series. New vocabulary needs an explicit review.
+SITE_WORDS = {
+    'label': [('two banks','two probe sets')],
+    'title': [('its random-weights twin','its random-weights version'), ('separator-only state','empty prefix'),
+              ('Prefixes with the same cut','Prefixes of the same length'), ('The two probe banks','The two probe sets')],
+    'sub': [('average origin','from the average prefix'), ('separator origin','from the empty prefix'),
+            ('no structure','random grouping'), ('origin at the average prefix','measured from the average prefix'),
+            ('origin: raw output','from the raw output'), ('origin: separator-only state','from the empty prefix'),
+            ('origin: zero write','from zero added (output = input)'), ("bank A's kernel against bank B's","set A's comparison table against set B's"),
+            ('primary (any of the three origins)','main table (any of the three reference points)'),
+            ('share of the write that differs between prefixes','share of what the block adds that differs between prefixes')],
+    'name': [('probes of each bank','probes of each set'), ("block's write (output − input)",'what the block adds (output − input)'),
+             ('other document, same cuts','other document, same two lengths'), ('documents permuted:','re-pairings:'),
+             ('documents re-paired:','re-pairings:'), ('rows shuffled freely','prefixes shuffled freely'),
+             ('the two checkpoints, same prefixes','the two models, same prefixes')],
+    'text': [('separator-only state','empty prefix')],
+    'xlabel': [('tokens between the two cuts','tokens between the two prefix lengths')],
+    'ylabel': [('alignment of the whole kernels','alignment of the whole comparison tables'),
+               ('share of the variation between cuts','share of the variation between prefix lengths')],
+    'hollowLabel': [('hollow: cuts through near-equal modes (not interpreted)','hollow: not read (mode-cutoff rule)')],
+    'hollowText': [('flagged: not interpreted','not read')], 'markLabel': [('flagged: cuts through near-equal modes','not read (mode-cutoff rule)')],
+}
+
+
+def expected_site_copy(obj, path=()):
+    if isinstance(obj, list):
+        return [expected_site_copy(v,path+(i,)) for i,v in enumerate(obj)]
+    if isinstance(obj, dict):
+        # Only the tooltip heading changes, never the value belonging to it.
+        ans = {}
+        for k,v in obj.items():
+            new = 'largest re-pairing' if 'extra' in path and k=='documents permuted, largest' else k
+            if new in ans:
+                raise ValueError('ambiguous tooltip label at '+str(path))
+            ans[new] = expected_site_copy(v,path+(k,))
+        if len(path)==4 and path[0]=='panels' and path[2]=='series':
+            roles = {'answer table, trained':'far', 'answer table, random weights':'near', 'answer table (this study)':'far'}
+            if obj.get('name') in roles:
+                ans['color'] = roles[obj['name']]
+        return ans
+    if isinstance(obj,str) and path:
+        field = path[-1]
+        if path[:1]==('columns',) and len(path)==3 and field=='label':
+            obj={'checkpoint':'model','kernel':'compared on','origin':'measured from'}.get(obj,obj)
+        if field in ('name','sub','text','title'):
+            obj = obj.replace("block's output",'end-of-prefix output')
+        for old,new in SITE_WORDS.get(field,()):
+            obj = obj.replace(old,new)
+    return obj
+
+
+LEAD_KEYS = ('key_modes','key_probe','key_docshare')
+
+
+def lead_payload(key, blocks):
+    """Index the measurement by (quantity, unit, actual block number), never table order."""
+    modes = key=='key_modes'
+    payload = dict(categories=['first','¼','½','¾','last'], xlabel='depth of the block in its model', xname='depth ',
+                   ylabel=dict(key_modes='modes for 90%',key_probe='share that depends on the probe',key_docshare='share between documents')[key],
+                   yrange=[10,1600] if modes else [0,1], fmt='int' if modes else 'pct', panels=[],
+                   cols=3,mobile_stack=True,interval=False,connect=True,dodge=7,direct=True,r=5)
+    if modes:
+        payload.update(yscale='log',yticks=[10,30,100,300,1000])
+    for model,depths in BLOCKS.items():
+        panel = dict(title=NAMES[model],sub='random-weights run excluded' if model=='mamba' else None,series=[])
+        for weights in ('trained','init'):
+            rand = weights=='init'
+            series = dict(name='random weights' if rand else 'trained',short='random' if rand else 'trained',
+                          color='near' if rand else 'far',values=[])
+            if rand:
+                series['marker']='diamond'
+            for b in depths:
+                value=None
+                if not (rand and model=='mamba'):
+                    m=blocks[model+'_'+weights][str(b)]
+                    if modes:
+                        value=m['D_dot|average']['modes_90']
+                    elif key=='key_probe':
+                        value=m['M3b_probe_share_of_differences']
+                    else:
+                        value=m['M7_group_shares']['D_dot']['document']['share']
+                series['values'].append(value)
+            panel['series'].append(series)
+        if key=='key_docshare':
+            y=(24-1)/(1536-1)
+            panel['refline']=dict(y=y,label=f'random grouping, {y:.1%}',above=True,align='end')
+        payload['panels'].append(panel)
+    return payload
+
+
+def figure_sources(manuscript,verified,entry):
+    from html.parser import HTMLParser
+    class Figures(HTMLParser):
+        def handle_starttag(self,tag,attrs):
+            a=dict(attrs)
+            if tag!='figure' and not {'data-live','data-src'}.intersection(a) and 'live' not in (a.get('class') or '').split():
+                return
+            src=a.get('data-src') or ''
+            key=src.rsplit('#',1)[-1]
+            if (tag!='figure' or len(attrs)!=len(a) or src!='assets/x/h1-layer-states.json#'+key or key not in verified
+                or not a.get('data-live') or a['data-live']!=verified.get(key) or 'live' not in (a.get('class') or '').split()):
+                invalid.append(src)
+            if key in LEAD_KEYS:
+                leads.append((key,a.get('data-live')))
+    invalid,leads=[],[]
+    Figures().feed(manuscript)
+    if entry and leads!=[(key,'points') for key in LEAD_KEYS]:
+        invalid.append('expected the three lead point plots in quantity order')
+    return invalid
+
+
+def served_checks(generator,charts,published,measurements):
+    from tempfile import TemporaryDirectory
+    verified={}
+    payload_sha=None
+    try:
+        with TemporaryDirectory() as temp:
+            # Exercise the release entry point on the real pack, with its normal claims
+            # enabled. Only its serialized output is the subject under test.
+            generator.run_hankel(PACK,Path(temp))
+            raw=(Path(temp)/'h1-layer-states.json').read_bytes()
+            payload_sha=hashlib.sha256(raw).hexdigest()
+            shown=json.loads(raw)
+        check('charts','served/chart inventory',set(shown)==set(charts)|set(LEAD_KEYS) and not set(charts).intersection(LEAD_KEYS))
+        for key,obj in charts.items():
+            ok=key in shown and digest(shown[key])==digest(expected_site_copy(obj))
+            check('charts','served/'+key+'/reviewed edits only',ok)
+            if ok:
+                if 'columns' in obj and 'rows' in obj:
+                    verified[key]='table'
+                else:
+                    panel=obj['panels'][0]
+                    if 'z' in panel:
+                        verified[key]='heatmap'
+                    elif 'y' in panel['series'][0]:
+                        verified[key]='lines'
+                    elif 'values' in panel['series'][0]:
+                        verified[key]='points'
+        for key in LEAD_KEYS:
+            start=len(CHECKS)
+            ok=key in shown and digest(shown[key])==digest(lead_payload(key,published))
+            check('charts','served/'+key+'/exact data and encoding',ok)
+            if ok:
+                for p,q in zip(shown[key]['panels'],lead_payload(key,measurements)['panels']):
+                    for s,t in zip(p['series'],q['series']):
+                        match('charts','served/'+key+'/'+q['title']+'/'+t['name']+'/independent',s['values'],t['values'])
+                if all(c['passed'] for c in CHECKS[start:]):
+                    verified[key]='points'
+    except (OSError,ValueError,KeyError,TypeError,IndexError) as e:
+        check('charts','served/checks completed',False,error=str(e))
+    return verified,payload_sha
+
+
 def sentence_checks(facts,charts):
     # Use the actual presentation predicates with independent numerical inputs. The
     # checker is temporarily instrumented so one failing sentence cannot hide another.
@@ -1092,7 +1247,7 @@ def sentence_checks(facts,charts):
     original=gen_h1.claim
     gen_h1.claim=lambda ok,what:check("facts","sentence/"+what,ok)
     try:
-        with tempfile.TemporaryDirectory(dir=SCR) as temp:
+        with tempfile.TemporaryDirectory() as temp:
             path=Path(temp)
             write(path/"facts.json",{k:dict(value=v,text=format_fact(k,v),source="independent reconstruction") for k,v in facts.items()})
             write(path/"charts.json",charts)
@@ -1101,6 +1256,7 @@ def sentence_checks(facts,charts):
         check("facts","sentence checks completed",False,error=str(e))
     finally:
         gen_h1.claim=original
+    return gen_h1
 
 
 FROZEN_SPEC_SHA256 = "1b7519571637eea251dcb11e942e73041a5288c349b7295a27e98223b6cd52ff"
@@ -1811,7 +1967,8 @@ def report():
     owncharts=chart_data(measurements,owncross)
     extra_charts(owncharts,measurements,owncross)
     numeric_chart_points(charts,owncharts,"figures")
-    sentence_checks(own,{**charts,**independent_m8_charts})
+    generator=sentence_checks(own,{**charts,**independent_m8_charts})
+    verified,payload_sha=served_checks(generator,charts,published,measurements)
     for page in PAGES:
         if not page.endswith(".html"):
             continue
@@ -1819,7 +1976,8 @@ def report():
         cited=set(re.findall(r"\{\{fact:x\.hk\.([^}]+)\}\}",manuscript))
         figs=set(re.findall(r'h1-layer-states\.json#([A-Za-z0-9_]+)',manuscript))
         check("facts",page+"/fact references",cited<=set(facts),missing=sorted(cited-set(facts)))
-        check("charts",page+"/figure references",figs<=set(charts),missing=sorted(figs-set(charts)))
+        invalid=figure_sources(manuscript,verified,page==PAGES[1])
+        check("charts",page+"/figure references",figs<=verified.keys() and not invalid,missing=sorted(figs-verified.keys()),invalid=invalid)
     check("inputs","pack and page files stable throughout report",inv=={f"{PACK.name}/{p.relative_to(PACK)}":sha(p) for p in PACK.rglob("*") if p.is_file()} and
           page_hashes=={k:sha(site/k) for k in PAGES} and sources=={k:sha(v) for k,v in srcpaths.items()})
     gram_checks = [c for c in CHECKS if c["group"]=="inputs" and "/Gram/" in c["name"] and "relative_frobenius" in c]
@@ -1847,6 +2005,7 @@ def report():
     counts={g:{"checks":sum(c["group"]==g for c in CHECKS),"failed":sum(c["group"]==g and not c["passed"] for c in CHECKS)} for g in ("inputs","measures","embeddings","rows_tokens","charts","facts","whole_kernel")}
     output=dict(passed=all(c["passed"] for c in CHECKS),checks=CHECKS,counts=counts,
                 auditor="GPT-6.2 Astra independent numpy implementation",frozen_protocol_sha256=FROZEN_SPEC_SHA256,script_sha256=sha(Path(__file__)),cache_index_sha256=sha(SCR/"cache_index.json"),
+                generated_chart_payload_sha256=payload_sha,
                 sources=sources,presentation_sha256=digest(page_hashes),presentation_files=page_hashes,pack_meta_sha256=inv[PACK.name+"/meta.json"],
                 excluded_units=excluded,ledger_sha256=ledger_hash,inventory=dict(algorithm="sha256",files=inv,digest=digest(inv,True)),
                 m8=dict(cache_sha256=sha(SCR/"m8.json"),binary16_sample_sha256=sha(SCR/"m8-binary16-sample.json"),
