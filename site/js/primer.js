@@ -3,8 +3,9 @@ import { figures as diagramFigures } from "./primer/diagrams.js";
 import { figures as depthFigures } from "./primer/depth.js";
 import { figures as censusFigures } from "./primer/census.js";
 import { figures as hkFigures } from "./primer/hk.js";
+import { figures as tabsFigures } from "./primer/tabs.js";
 
-const FIGURES = new Map(Object.entries({ ...diagramFigures, ...depthFigures, ...censusFigures, ...hkFigures }));
+const FIGURES = new Map(Object.entries({ ...diagramFigures, ...depthFigures, ...censusFigures, ...hkFigures, ...tabsFigures }));
 
 export function mount(root) {
   const figures = new Map();

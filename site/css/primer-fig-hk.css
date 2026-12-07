@@ -1,1 +1,61 @@
-/* Primer figures: hk (js/primer/hk.js). Colours come from css/tokens.css; no hard-coded colours. */
+/* Primer figures: hk (js/primer/hk.js). Colours come from css/tokens.css; no hard-coded colours.
+   Trained / random weights use --o-far / --o-near, as in the Experiments entry H1's lead figures. */
+#primer-root .phk-mute { color: var(--mute); font-weight: 400; }
+#primer-root .phk-title { margin: 0 0 6px; color: var(--ink-2); }
+#primer-root .phk-key { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0 0 10px; font-size: 13px; color: var(--ink-2); }
+#primer-root .phk-keyitem { display: inline-flex; align-items: center; gap: 7px; }
+#primer-root .phk-keylab { color: var(--mute); }
+#primer-root .phk-ramp { display: inline-block; width: 110px; height: 10px; border-radius: 3px; border: 1px solid var(--line); }
+#primer-root .phk-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+#primer-root .phk-grid.phk-two { grid-template-columns: 1fr 1fr; gap: 20px; }
+#primer-root .phk-ptitle { margin: 0; font-size: 14px; }
+#primer-root .phk-psub { margin: 0 0 5px; font-size: 12.5px; color: var(--mute); }
+#primer-root .phk-plot {
+  position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; touch-action: manipulation; cursor: crosshair; line-height: 0;
+}
+#primer-root .phk-plot:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+#primer-root .phk-plot canvas, #primer-root .phk-svg { display: block; }
+#primer-root .phk-svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+#primer-root .phk-axis { stroke: var(--axis); stroke-width: 1; }
+#primer-root .phk-axlab { font: 11.5px var(--sans); fill: var(--mute); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+#primer-root .phk-path { fill: none; stroke: var(--fg); stroke-width: 1.3; stroke-linejoin: round; opacity: .85; }
+#primer-root .phk-pdot { stroke: var(--fg); stroke-width: 1; }
+#primer-root .phk-end { fill: none; stroke: var(--fg); stroke-width: 1.6; }
+#primer-root .phk-endlab { font: 600 12px var(--sans); fill: var(--fg); paint-order: stroke; stroke: var(--surface); stroke-width: 3.5px; }
+#primer-root .phk-ring { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+#primer-root .phk-readout { min-height: 3.6em; margin: 10px 0 4px; }
+#primer-root .phk-readout p { margin: 0; }
+#primer-root .phk-rmeta { font-size: 13.5px; color: var(--ink-2); }
+#primer-root .phk-ctx { font: 13px/1.5 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; }
+#primer-root .phk-ctx span, #primer-root .phk-ctx mark { white-space: pre-wrap; }
+#primer-root .phk-ctx mark { background: color-mix(in srgb, var(--accent) 24%, transparent); color: var(--fg); border-radius: 2px; }
+#primer-root .phk-note { margin: 6px 0 0; font-size: 12.5px; color: var(--mute); }
+
+/* figure n90 */
+#primer-root .phk-ngrid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+#primer-root .phk-ngrid.phk-two { grid-template-columns: 56fr 44fr; gap: 24px; }
+#primer-root .phk-npanel .phk-ptitle { min-height: 2.9em; margin-bottom: 4px; }
+#primer-root .phk-nsvg { display: block; overflow: visible; font-family: var(--sans); }
+#primer-root .phk-gl { stroke: var(--line-2); }
+#primer-root .phk-base { stroke: var(--axis); }
+#primer-root .phk-tick, #primer-root .phk-xtick { font-size: 11.5px; fill: var(--mute); }
+#primer-root .phk-xtick { font-size: 13px; fill: var(--ink-2); }
+#primer-root .phk-xname { font-size: 11.5px; fill: var(--mute); }
+#primer-root .phk-blk { font-size: 11px; fill: var(--mute); }
+#primer-root .phk-ref { stroke: var(--mute-2); stroke-dasharray: 2 3; }
+#primer-root .phk-reflab { font-size: 11px; fill: var(--mute); }
+#primer-root .phk-line { fill: none; stroke-width: 2; }
+#primer-root .phk-line.phk-m-olmo { stroke-dasharray: 6 3.5; }
+#primer-root .phk-w-trained { --c: var(--o-far); }
+#primer-root .phk-w-random { --c: var(--o-near); }
+#primer-root .phk-line { stroke: var(--c); }
+#primer-root .phk-npt { fill: var(--c); stroke: var(--surface); stroke-width: 1.5; cursor: pointer; outline: none; }
+#primer-root .phk-npt[data-on] { stroke: var(--fg); stroke-width: 2.5; r: 6px; }
+#primer-root .phk-npt:focus-visible { stroke: var(--focus); stroke-width: 3; }
+#primer-root .phk-dlab { font-size: 12px; fill: color-mix(in srgb, var(--c) 72%, var(--fg)); font-weight: 600; }
+#primer-root .phk-hit { fill: transparent; cursor: pointer; }
+#primer-root .phk-npt { pointer-events: none; }
+#primer-root .phk-dlab.phk-head { font-weight: 700; font-size: 12.5px; }
+#primer-root .phk-nread { min-height: 2.9em; margin: 8px 0 0; font-size: 13.5px; color: var(--ink-2); }
+@media (prefers-reduced-motion: no-preference) { #primer-root .phk-npt { transition: r .12s; } }

@@ -1,1 +1,126 @@
-/* Primer figures: depth (js/primer/depth.js). Colours come from css/tokens.css; no hard-coded colours. */
+/* Primer figures: depth (js/primer/depth.js). Colours come from css/tokens.css; no hard-coded colours.
+   The eight text colours are the Depth tab's own (css/depth.css --dp-cat-1..8, defined for both themes), so a text
+   keeps its colour when the reader opens the tab. */
+
+/* ---------- shared by the hero and the stills ---------- */
+#primer-root .pd { min-height: 0; }
+#primer-root .pd p { margin: 0; max-width: none; }
+#primer-root .pd-panel { min-width: 0; }
+#primer-root .pd-head { font-size: 13.5px; line-height: 1.35; color: var(--mute); margin: 0 0 6px; }
+#primer-root .pd-head b { color: var(--fg); font-weight: 650; font-size: 15px; }
+#primer-root .pd-hero .pd-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 7px; min-height: 2.7em; align-content: end; }
+#primer-root .pd-hero .pd-head b { flex-basis: 100%; }
+#primer-root .pd-cue {
+  display: inline-block; font-size: 11.5px; font-weight: 600; padding: 0 7px; border-radius: 99px; white-space: nowrap;
+  border: 1px solid var(--line); background: var(--wash); color: var(--ink-2);
+}
+#primer-root .pd-canvas {
+  display: block; width: 100%; aspect-ratio: 1.22 / 1; cursor: crosshair; touch-action: pan-y pinch-zoom;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-family: var(--sans);
+}
+#primer-root .pd-canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+#primer-root .pd-read {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 9px; row-gap: 2px; align-items: baseline;
+  margin: 12px 0 0; min-height: 3.1em; align-content: start;
+}
+#primer-root .pd-sw { width: 11px; height: 11px; border-radius: 50%; align-self: center; }
+#primer-root .pd-snip {
+  font: 14px/1.5 var(--mono); color: var(--ink-2); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#primer-root .pd-snip mark {
+  background: color-mix(in srgb, var(--fg) 12%, transparent); color: var(--fg);
+  outline: 1.5px solid var(--fg); border-radius: 2px; padding: 0 1px;
+}
+#primer-root .pd-meta { grid-column: 2; font-size: 13px; color: var(--mute); }
+
+#primer-root .pd-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin: 0 0 10px; font-size: 13.5px; color: var(--ink-2); }
+#primer-root .pd-legend-lead { color: var(--mute); }
+#primer-root .pd-legend-group { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+#primer-root .pd-legend-name { margin-right: 3px; }
+#primer-root .pd-chip {
+  width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer;
+  display: inline-grid; place-items: center;
+}
+#primer-root .pd-chip::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+#primer-root .pd-chip:hover, #primer-root .pd-chip:focus-visible { background: var(--wash); outline: none; box-shadow: inset 0 0 0 1px var(--mute-2); }
+#primer-root .pd-chip[aria-pressed="true"] { background: var(--wash); box-shadow: inset 0 0 0 1.5px var(--fg); }
+#primer-root .pd-note { margin: 10px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--mute); max-width: 96ch; text-wrap: pretty; }
+
+/* ---------- hero ---------- */
+#primer-root .pd-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(210px, auto); align-items: start; gap: 4px 16px; margin: 0 0 14px; }
+#primer-root .pd-track { position: relative; padding-top: 6px; }
+#primer-root .pd-track .pf-range { display: block; width: 100%; }
+#primer-root .pd-ticks { position: relative; height: 16px; margin: 0 8px; font-size: 11.5px; color: var(--mute); }
+#primer-root .pd-ticks span { position: absolute; left: calc(var(--at) * 100%); transform: translateX(-50%); white-space: nowrap; }
+#primer-root .pd-ticks span::before { content: ""; position: absolute; left: 50%; top: -5px; width: 1px; height: 4px; background: var(--mute-2); }
+#primer-root .pd-ticks span:first-child { transform: none; margin-left: -8px; }
+#primer-root .pd-ticks span:first-child::before { left: 8px; }
+#primer-root .pd-ticks span:last-child { transform: translateX(-100%); margin-left: 8px; }
+#primer-root .pd-ticks span:last-child::before { left: auto; right: 8px; }
+#primer-root .pd-where { display: grid; line-height: 1.25; padding-top: 3px; }
+#primer-root .pd-where b { font-size: 19px; font-weight: 680; color: var(--fg); font-variant-numeric: tabular-nums; }
+#primer-root .pd-where span { font-size: 13px; color: var(--mute); }
+#primer-root .pd-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+
+/* ---------- stills ---------- */
+#primer-root .pd-title { font-size: 14px; color: var(--mute); margin: 0 0 8px !important; text-wrap: pretty; }
+#primer-root .pd-title b { color: var(--fg); font-weight: 650; font-size: 15px; }
+#primer-root .pd-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+#primer-root .pd-stills .pd-canvas { aspect-ratio: 1 / 1.12; }
+#primer-root .pd-stills .pd-head { font-size: 12px; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#primer-root .pd-stills .pd-head b { font-size: 13.5px; }
+#primer-root .pd-stills .pd-read { grid-column: 1 / -1; margin-top: 4px; }
+
+/* ---------- overlap ---------- */
+#primer-root .po { min-height: 0; }
+#primer-root .po p { margin: 0; max-width: none; }
+#primer-root .po-title { font: 650 17px/1.3 var(--sans); color: var(--fg); text-wrap: balance; }
+#primer-root .po-sub { font-size: 13.5px; color: var(--mute); margin-top: 3px !important; text-wrap: pretty; }
+#primer-root .po-stage { position: relative; margin-top: 10px; }
+#primer-root .po-svg { display: block; width: 100%; overflow: visible; }
+#primer-root .po-grid { stroke: var(--line); stroke-width: 1; }
+#primer-root .po-tick, #primer-root .po-axis { font-size: 11.5px; fill: var(--mute); font-variant-numeric: tabular-nums; }
+#primer-root .po-rule { stroke: var(--line-2); stroke-width: 1; }
+#primer-root .po-lead .po-rule { stroke: var(--axis); stroke-width: 1.5; }
+#primer-root .po-range { stroke: var(--accent); stroke-width: 2; opacity: .7; }
+#primer-root .po-m-matched { fill: var(--fg); stroke: var(--bg); stroke-width: 1.5; }
+#primer-root .po-m-same { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
+#primer-root .po-m-random { fill: var(--bg); stroke: var(--mute); stroke-width: 1.5; }
+#primer-root .po-row:not(.po-lead) { opacity: .66; cursor: default; outline: none; }
+#primer-root .po-open .po-m-matched { fill: var(--bg); stroke: var(--fg); }
+#primer-root .po-open .po-m-same { fill: var(--bg); stroke: var(--accent); }
+#primer-root .po-row:not(.po-lead):hover, #primer-root .po-row:not(.po-lead):focus, #primer-root .po-row[data-active] { opacity: 1; }
+#primer-root .po-row:focus-visible .po-hit { stroke: var(--focus); stroke-width: 1.5; }
+#primer-root .po-hit { fill: transparent; }
+#primer-root .po-row:not(.po-lead):hover .po-hit, #primer-root .po-row:not(.po-lead):focus .po-hit, #primer-root .po-row[data-active] .po-hit { fill: var(--wash); }
+#primer-root .po-name { font-size: 12.5px; fill: var(--ink-2); }
+#primer-root .po-name-lead { font-size: 15px; font-weight: 680; fill: var(--fg); }
+#primer-root .po-name-sub { font-size: 11.5px; fill: var(--mute); }
+#primer-root .po-lead-line { stroke: var(--mute-2); stroke-width: 1; }
+#primer-root .po-lab { position: absolute; display: grid; font-size: 12.5px; line-height: 1.3; color: var(--ink-2); pointer-events: none; text-wrap: balance; }
+#primer-root .po-lab b { font-size: 17px; font-weight: 680; color: var(--fg); font-variant-numeric: tabular-nums; }
+#primer-root .po-lab small { font-size: 11.5px; color: var(--mute); }
+#primer-root .po-same b { color: var(--accent); }
+#primer-root .po-random b { color: var(--mute); }
+#primer-root .po-read { margin-top: 6px !important; font-size: 13px; color: var(--ink-2); min-height: 2.9em; font-variant-numeric: tabular-nums; }
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 760px) {
+  #primer-root .pd-bar { grid-template-columns: auto minmax(0, 1fr); }
+  #primer-root .pd-track { grid-column: 1 / -1; grid-row: 2; }
+  #primer-root .pd-where { padding-top: 0; align-self: center; }
+  #primer-root .pd-pair { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #primer-root .pd-hero .pd-canvas { aspect-ratio: 1.45 / 1; }
+  #primer-root .pd-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #primer-root .pd-stills .pd-read { grid-column: auto / span 1; margin-top: 18px; grid-template-columns: minmax(0, 1fr); }
+  #primer-root .pd-stills .pd-read .pd-sw { display: none; }
+  #primer-root .pd-stills .pd-read .pd-meta { grid-column: 1; }
+  #primer-root .pd-snip { font-size: 13px; }
+}
+@media (max-width: 520px) {
+  #primer-root .pd-ticks span:not(:first-child):not(:last-child) { font-size: 0; }
+  #primer-root .pd-ticks span:not(:first-child):not(:last-child)::after { content: attr(data-short); font-size: 11.5px; }
+  #primer-root .pd-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #primer-root .pd-stills .pd-canvas { aspect-ratio: 1 / 1; }
+}
