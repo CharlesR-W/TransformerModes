@@ -2,7 +2,7 @@
 <h2>Which earlier texts does one layer of a language model tell apart?</h2>
 {{HK_WATERMARK}}
 
-<p class="x-answer"><strong>Prefixes (openings of documents) are compared by how one layer of a language model, here called a block, answers a test input (a probe) placed after them. Far more of the differences lie between documents than random grouping would give, and random-weights versions of two of the models put an even larger share there.</strong> In trained blocks the share between documents is also above the same share in the end-of-prefix output.</p>
+<p class="x-answer"><strong>Prefixes (openings of documents) are compared by how one layer of a language model, here called a block, answers a test input (a probe) placed after them. Far more of the differences lie between documents than random grouping would give, and random-weights versions of two of the models put an even larger share there.</strong> In trained blocks the share between documents is also above the same share in what the block gives at the end of the prefix (the end-of-prefix output).</p>
 <ul class="x-brief">
   <li>Only {{fact:x.hk.random.models}} have a random-weights version here (one random initialisation each). In all {{fact:x.hk.random.blocks}} blocks where both versions were measured, the random-weights share between documents is the larger one. A large share between documents therefore does not need training.</li>
   <li>Compared with those versions, trained blocks spread the differences over more directions ({{fact:x.hk.m1r.trained_more}} of {{fact:x.hk.random.blocks}} blocks, many more after the first block). More of the differences between prefixes also depend on which probe is used ({{fact:x.hk.m3b.trained_above_random}} of {{fact:x.hk.random.blocks}}).</li>
@@ -11,7 +11,7 @@
 
 <h3>The idea</h3>
 <p>Two prefixes look the same to a block, one step ahead, if the block gives the same answer to every possible next input after them. Systems theory fixes the state of a system in this way, by its answers to all future inputs, arranged in a table with one row per past and one column per future (a Hankel matrix). This study fills in a small, one-step piece of that table for one block of a language model, using {{fact:x.hk.probes}} next inputs (the probes). Which prefixes count as different is then decided by the block's answers, and no similarity between texts is chosen by hand.</p>
-<p>Another way to compare prefixes is by the end-of-prefix output at the end of each one. In trained blocks the two ways arrange the prefixes differently (<a href="#x-h1-layer-states-q5">shown below</a>).</p>
+<p>Another way to compare prefixes is by the end-of-prefix output: what the block gives at the last token of each prefix when the model simply reads the text. In trained blocks the two ways arrange the prefixes differently (<a href="#x-h1-layer-states-q5">shown below</a>).</p>
 
 <h3>The measurement</h3>
 <ol class="xp-steps">
