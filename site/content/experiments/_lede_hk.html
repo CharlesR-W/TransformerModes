@@ -1,16 +1,7 @@
 <div class="xp-lede xp-lede-hk">
-<h2>A third study: what one block would answer next</h2>
+<h2>A third study: how one layer answers its next input</h2>
 {{HK_WATERMARK}}
-<p>For each start of a text, one block of a model is asked how it would answer each of {{fact:x.hk.probes}} imposed next inputs (activations taken from other texts), and starts of
-text are compared by those answers. {{fact:x.hk.model.pythia}}, {{fact:x.hk.model.mamba}} and
-{{fact:x.hk.model.olmo}}, five blocks each, {{fact:x.hk.rows}} starts of {{fact:x.hk.documents}} documents ({{fact:x.hk.stage_word}}),
-beside one random initialisation of {{fact:x.hk.random.models}}. Exploratory: it describes these checkpoints and texts.</p>
-<p class="xp-finding"><strong>A far larger share of the answers' variation lies between documents than unstructured data would give, and
-about the unstructured share between lengths; with random weights the share between documents is larger still, while
-trained blocks spread the variation over more directions ({{fact:x.hk.m1r.trained_more}} of the {{fact:x.hk.random.blocks}} blocks
-compared).</strong> Between documents lies {{fact:x.hk.m7.document.D_dot.min}} to
-{{fact:x.hk.m7.document.D_dot.max}} of the variation in trained blocks and {{fact:x.hk.m7r.document.D_dot.min}} to
-{{fact:x.hk.m7r.document.D_dot.max}} with random weights (no structure: {{fact:x.hk.m7.document.unstructured}}); between lengths {{fact:x.hk.m7.cut.D_dot.min}} to {{fact:x.hk.m7.cut.D_dot.max}} in trained blocks (no structure: {{fact:x.hk.m7.cut.unstructured}}).
-{{fact:x.hk.excluded.units}} is excluded: its run failed a check.
-<a href="#experiments/x-h1-layer-states">H1: Which earlier text does one block tell apart? →</a> · <a href="#layers">Layer states tab</a></p>
+<p>One layer of a model (a block) receives the activations recorded for the opening of a document (a prefix), followed by one test input: an activation taken from another text. Its output is recorded, minus its output for the same test input when no text precedes it, and this is repeated for {{fact:x.hk.probes}} test inputs. Prefixes are then compared by those answers. Measured at five blocks each of {{fact:x.hk.model.pythia}}, {{fact:x.hk.model.mamba}} and {{fact:x.hk.model.olmo}}, on {{fact:x.hk.rows}} prefixes of {{fact:x.hk.documents}} documents ({{fact:x.hk.stage_word}}), and for one random initialisation of {{fact:x.hk.random.models}}. Exploratory: it describes these models and texts.</p>
+<p class="xp-finding"><strong>Far more of the differences in a layer's answers lie between documents than random grouping would give, and random weights put an even larger share there.</strong> In trained blocks {{fact:x.hk.m7.document.D_dot.min}} to {{fact:x.hk.m7.document.D_dot.max}} of the variation is between documents, and with random weights {{fact:x.hk.m7r.document.D_dot.min}} to {{fact:x.hk.m7r.document.D_dot.max}} (random grouping would give {{fact:x.hk.m7.document.unstructured}} on average). Trained blocks spread the variation over more directions than their random-weights versions, in all {{fact:x.hk.random.blocks}} blocks that also have a random-weights version. {{fact:x.hk.excluded.units}} failed a correctness check and is excluded.
+<a href="#experiments/x-h1-layer-states">H1: Which earlier texts does one layer of a language model tell apart? →</a> · <a href="#layers">Layer states tab</a></p>
 </div>

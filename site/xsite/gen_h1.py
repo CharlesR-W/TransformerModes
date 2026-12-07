@@ -26,14 +26,82 @@ def claim(ok, what):
         raise ClaimError(f"H1: the entry says {what}, and the data no longer show it; revise content/experiments/{ID}.html")
 
 
+# The pack's chart labels use the study's working vocabulary. The entry's prose uses plainer words, so the labels are
+# reworded here to match it (wording only: no value, series or order changes). Substring rules apply to every label
+# string; exact rules only to a table's column label. Every rule must match something, so a stale rule fails the build.
+RELABEL = (
+    ("hollow: cuts through near-equal modes (not interpreted)", "hollow: not read (mode-cutoff rule)"),
+    ("flagged: cuts through near-equal modes", "not read (mode-cutoff rule)"),
+    ("flagged: not interpreted", "not read"),
+    ("the two checkpoints, same prefixes", "the two models, same prefixes"),
+    ("documents permuted: ", "re-pairings: "),
+    ("documents re-paired: ", "re-pairings: "),
+    ("rows shuffled freely", "prefixes shuffled freely"),
+    ("documents permuted, largest", "largest re-pairing"),
+    ("block's write (output − input)", "what the block adds (output − input)"),
+    ("share of the write that differs between prefixes", "share of what the block adds that differs between prefixes"),
+    ("other document, same cuts", "other document, same two lengths"),
+    ("Prefixes with the same cut", "Prefixes of the same length"),
+    ("tokens between the two cuts", "tokens between the two prefix lengths"),
+    ("share of the variation between cuts", "share of the variation between prefix lengths"),
+    ("probes of each bank", "probes of each set"),
+    ("The two probe banks", "The two probe sets"),
+    ("bank A's kernel against bank B's", "set A's comparison table against set B's"),
+    ("two banks", "two probe sets"),
+    ("alignment of the whole kernels", "alignment of the whole comparison tables"),
+    ("origin at the average prefix", "measured from the average prefix"),
+    ("average origin", "from the average prefix"),
+    ("separator origin", "from the empty prefix"),
+    ("primary (any of the three origins)", "main table (any of the three reference points)"),
+    ("origin: separator-only state", "from the empty prefix"),
+    ("origin: zero write", "from zero added (output = input)"),
+    ("origin: raw output", "from the raw output"),
+    ("Of the change from the separator-only state", "Of the change from the empty prefix"),
+    ("separator-only state", "empty prefix"),
+    ("its random-weights twin", "its random-weights version"),
+    ("no structure", "random grouping"),
+    ("block's output", "end-of-prefix output"),
+)
+RELABEL_COLUMN = {"checkpoint": "model", "kernel": "compared on", "origin": "measured from"}
+LABEL_KEYS = {"title", "sub", "name", "xlabel", "ylabel", "zlabel", "label", "hollowLabel", "hollowText", "markLabel", "text", "small"}
+
+
+def relabel(obj, used, key=None, column=False):
+    """A copy of a chart payload with its label strings reworded by RELABEL; `used` collects the rules that matched.
+    The exact rules apply only to a table's column labels (columns[*].label)."""
+    if isinstance(obj, dict):
+        if key == "extra":   # a heatmap cell's tooltip lines: {label: value}
+            lines = {relabel(k, used, "name"): v for k, v in obj.items()}
+            if len(lines) != len(obj):
+                raise ClaimError(f"H1: two tooltip lines of a chart cell were reworded to the same label: {sorted(obj)}")
+            return lines
+        return {k: relabel(v, used, k, column=key == "columns") for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [relabel(v, used, key, column) for v in obj]
+    if not isinstance(obj, str) or key not in LABEL_KEYS:
+        return obj
+    if column and key == "label" and obj in RELABEL_COLUMN:
+        used.add(obj)
+        return RELABEL_COLUMN[obj]
+    for old, new in RELABEL:
+        if old in obj:
+            used.add(old)
+            obj = obj.replace(old, new)
+    return obj
+
+
 def run_hankel(hk: Path, out: Path):
     hk = Path(hk)
     charts = json.loads((hk / "charts.json").read_text(encoding="utf-8"))
     F = json.loads((hk / "facts.json").read_text(encoding="utf-8"))
     v = lambda name: F[name]["value"]
     o = Out(ID, out)
+    used = set()
     for key, obj in charts.items():
-        o.chart(key, obj)
+        o.chart(key, relabel(obj, used))
+    stale = [r for r in [old for old, _ in RELABEL] + list(RELABEL_COLUMN) if r not in used]
+    if stale:
+        raise ClaimError(f"H1: chart label rules that match nothing in charts.json: {stale}")
     weights = sorted({k.rsplit("_", 1)[1] for k in charts if k.startswith("m6grid_")})
     o.fact("random_present", "yes" if "init" in weights else "no", source="charts.json m6grid_*")
     n = lambda name: v(name) if v(name) is not None else float("nan")
