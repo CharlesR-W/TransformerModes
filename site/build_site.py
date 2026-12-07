@@ -512,6 +512,9 @@ class Builder:
         self.check_copies(manifest)
         xdir = self.out / "assets" / "x"
         xdir.mkdir(parents=True)
+        self.primer = bool(self.depth and self.fit and self.hk)      # the Primer draws on all three studies
+        if self.primer:
+            shutil.copytree(HERE / "assets" / "primer", self.out / "assets" / "primer")
         if self.depth:
             self.copy_depth(xdir)
         else:
@@ -543,6 +546,11 @@ class Builder:
             except gen_h1.ClaimError as e:
                 raise BuildError(str(e)) from e
             log(f"gen_h1 (Experiments entry H1, from hk/): {time.time() - t:.1f} s")
+        if self.primer:
+            t = time.time()
+            import gen_primer  # noqa: PLC0415
+            gen_primer.run(self.out, xdir, self.depth_release)
+            log(f"gen_primer (Primer tab figures and facts, from d/, dd/ and hk/): {time.time() - t:.1f} s")
         self.assemble(xdir)
         if self.depth:
             self.check_depth_size()
@@ -697,13 +705,19 @@ class Builder:
                   ('{{HK_CSS}}', '<link rel="stylesheet" href="css/hankel.css">\n'))
         else:
             hk = (("{{HK_PANEL}}", ""), ("{{HK_TAB_LINK}}", ""), ("{{HK_CSS}}", ""))
-        for key, val in (*depth, *hk, ("{{VIEWER}}", (HERE / "viewer_tab.html").read_text(encoding="utf-8")),
+        if self.primer:
+            primer = (('{{PRIMER_PANEL}}', '  <section class="tab-panel" id="tab-primer" data-tab="primer" hidden>\n    <article id="primer-root">\n'
+                       + (HERE / "content" / "primer.html").read_text(encoding="utf-8") + '    </article>\n  </section>\n'),
+                      ('{{PRIMER_TAB_LINK}}', '      <a role="tab" href="#primer" data-tab="primer">Primer</a>\n'))
+        else:
+            primer = (("{{PRIMER_PANEL}}", ""), ("{{PRIMER_TAB_LINK}}", ""))
+        for key, val in (*primer, *depth, *hk, ("{{VIEWER}}", (HERE / "viewer_tab.html").read_text(encoding="utf-8")),
                          ("{{CONTENT_EXPERIMENTS}}", experiments),
                          ("{{CONTENT_METHOD}}", (HERE / "content" / "method.html").read_text(encoding="utf-8")),
                          ("{{DEV_BANNER}}", self.banner()),
                          ("{{BUILD_DATE}}", dt.date.today().isoformat()), ("{{HK_WATERMARK}}", self.hk_watermark())):
             page = page.replace(key, val)
-        page = re.sub(r'((?:href|src)="(?:css/[a-z]+\.css|js/main\.js))"', rf'\1?v={self.version}"', page)
+        page = re.sub(r'((?:href|src)="(?:css/[a-z-]+\.css|js/main\.js))"', rf'\1?v={self.version}"', page)
         page = build_x.fact_sub(page, facts, "index.html")
         left = re.findall(r"\{\{[^}]*\}\}", page)
         require(not left, "index.html", f"unresolved placeholders {sorted(set(left))}")

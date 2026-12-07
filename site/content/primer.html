@@ -1,0 +1,153 @@
+<!-- Primer tab: SKELETON. Slide ids, order and figure mounts follow the storyboard; all text here is draft and will be
+     rewritten against the finished figures. Keep slide ids in sync with the rail. Figures are drawn by js/primer/*.js
+     into .pfig-body, by data-fig name. -->
+<nav class="p-rail" aria-label="Primer slides">
+  <ol>
+    <li><a href="#primer/p-hero" title="Start"><span>Start</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-network" title="1 · One recording, three pictures"><span>1 · One recording, three pictures</span></a></li>
+    <li><a href="#primer/p-three" title="Three pictures are made from that record"><span>Three pictures are made from that record</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-neighbours" title="2 · Depth embedding"><span>2 · Depth embedding</span></a></li>
+    <li><a href="#primer/p-through-depth" title="Across layers: tie every token to itself"><span>Across layers: tie every token to itself</span></a></li>
+    <li><a href="#primer/p-two-models" title="Comparing two models: do their first 16 "><span>Comparing two models: do their first 16 </span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-census" title="3 · The neighbour census"><span>3 · The neighbour census</span></a></li>
+    <li><a href="#primer/p-memory" title="To let the past count, compare two pasts"><span>To let the past count, compare two pasts</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-probes" title="4 · Layer states"><span>4 · Layer states</span></a></li>
+    <li><a href="#primer/p-prefixes" title="In the resulting map, a dot is a prefix."><span>In the resulting map, a dot is a prefix.</span></a></li>
+    <li><a href="#primer/p-random" title="Comparing with freshly sampled weights: "><span>Comparing with freshly sampled weights: </span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-tabs" title="5 · Reading the three tabs"><span>5 · Reading the three tabs</span></a></li>
+  </ol>
+</nav>
+<section class="pslide p-hero" id="p-hero">
+  <p class="p-kicker">Primer</p>
+  <h1>A map of what a language model does to a text, built from the model alone.</h1>
+  <p class="p-lede">Draft lede.</p>
+  <figure class="pfig p-wide" data-fig="hero">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “hero”.</figcaption>
+  </figure>
+  <p class="p-next"><a href="#primer/p-network">How it is made <span aria-hidden="true">↓</span></a>
+    <span class="p-or">or</span> <a href="#depth">go straight to the Depth embedding tab</a></p>
+</section>
+
+<section class="pslide p-stepstart" id="p-network">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 1</span> One recording, three pictures</span><span class="p-num">1 / 11</span></p>
+  <h2>At every layer, a language model turns each position in a text into a vector.</h2>
+  <p class="p-talk">Draft comment.</p>
+  <figure class="pfig" data-fig="network">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “network”.</figcaption>
+  </figure>
+</section>
+
+<section class="pslide p-stepcont" id="p-three">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 1</span> One recording, three pictures</span><span class="p-num">2 / 11</span></p>
+  <h2>Three pictures are made from that recording. Each asks a different question about when two places in a text are alike.</h2>
+  <p class="p-talk">Draft comment.</p>
+  <figure class="pfig p-wide" data-fig="fork">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “fork”.</figcaption>
+  </figure>
+</section>
+
+<section class="pslide p-stepstart" id="p-neighbours">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 2</span> Depth embedding</span><span class="p-num">3 / 11</span></p>
+  <h2>Within one layer: link each token to its nearest neighbours, and use the smoothest functions on that graph as coordinates.</h2>
+  <p class="p-talk">Draft comment.</p>
+  <figure class="pfig p-wide" data-fig="toy-graph">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “toy-graph”.</figcaption>
+  </figure>
+</section>
+
+<section class="pslide p-stepcont" id="p-through-depth">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 2</span> Depth embedding</span><span class="p-num">4 / 11</span></p>
+  <h2>Across layers: tie every token to itself at the next layer, and solve once. A token becomes a path.</h2>
+  <p class="p-talk">Draft comment.</p>
+  <figure class="pfig" data-fig="stack">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “stack”.</figcaption>
+  </figure>
+  <figure class="pfig p-wide" data-fig="depth-stills">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “depth-stills”.</figcaption>
+  </figure>
+</section>
+
+<section class="pslide p-stepcont" id="p-two-models">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 2</span> Depth embedding</span><span class="p-num">5 / 11</span></p>
+  <h2>Comparing two models: do their first 16 modes span the same space?</h2>
+  <p class="p-talk">Draft comment.</p>
+  <figure class="pfig" data-fig="overlap">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “overlap”.</figcaption>
+  </figure>
+</section>
+
+<section class="pslide p-stepstart" id="p-census">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 3</span> The neighbour census</span><span class="p-num">6 / 11</span></p>
+  <h2>Before building a map with memory, count: where do a token's most similar tokens sit?</h2>
+  <p class="p-talk">Draft comment.</p>
+  <figure class="pfig p-wide" data-fig="census-strip">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “census-strip”.</figcaption>
+  </figure>
+</section>
+
+<section class="pslide p-stepcont" id="p-memory">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 3</span> The neighbour census</span><span class="p-num">7 / 11</span></p>
+  <h2>To let the past count, compare two pasts lag by lag, with weights that fade.</h2>
+  <p class="p-talk">Draft comment.</p>
+  <figure class="pfig" data-fig="lags">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “lags”.</figcaption>
+  </figure>
+  <figure class="pfig p-wide" data-fig="census-memory">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “census-memory”.</figcaption>
+  </figure>
+</section>
+
+<section class="pslide p-stepstart" id="p-probes">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 4</span> Layer states</span><span class="p-num">8 / 11</span></p>
+  <h2>Describe a prefix by how one block answers test inputs placed after it.</h2>
+  <p class="p-talk">Draft comment.</p>
+  <figure class="pfig p-wide" data-fig="probe">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “probe”.</figcaption>
+  </figure>
+</section>
+
+<section class="pslide p-stepcont" id="p-prefixes">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 4</span> Layer states</span><span class="p-num">9 / 11</span></p>
+  <h2>In the resulting map, a dot is a prefix.</h2>
+  <p class="p-talk">Draft comment.</p>
+  <figure class="pfig p-wide" data-fig="prefixes">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “prefixes”.</figcaption>
+  </figure>
+</section>
+
+<section class="pslide p-stepcont" id="p-random">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 4</span> Layer states</span><span class="p-num">10 / 11</span></p>
+  <h2>Comparing with freshly sampled weights: what does training change?</h2>
+  <p class="p-talk">Draft comment.</p>
+  <figure class="pfig" data-fig="n90">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “n90”.</figcaption>
+  </figure>
+</section>
+
+<section class="pslide p-stepstart" id="p-tabs">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 5</span> Reading the three tabs</span><span class="p-num">11 / 11</span></p>
+  <h2>Reading the three tabs.</h2>
+  <p class="p-talk">Draft comment.</p>
+  <figure class="pfig p-wide" data-fig="tabs">
+    <div class="pfig-body"></div>
+    <figcaption>Draft caption for figure “tabs”.</figcaption>
+  </figure>
+</section>
+
+<section class="pslide p-refs" id="p-refs">
+  <h2>References</h2>
+  <ol class="p-reflist"><li id="p-ref-example">Draft reference.</li></ol>
+</section>

@@ -1,8 +1,8 @@
 // Page shell (adapted from the DepthEmbedding site): hash router (#viewer?<state>, #depth?<state>, #experiments/<entry>,
-// #method/<id>), maths, heading anchors, and lazy live charts in Experiments and Method (js/live.js).
+// #method/<id>, #primer/<slide>), maths, heading anchors, and lazy live charts in Experiments and Method (js/live.js).
 // The tabs are the panels the build included (Depth embedding only with --depth, Layer states only with --hankel).
 const TABS = [...document.querySelectorAll(".tab-panel")].map(p => p.dataset.tab);
-let viewer = null, depth = null, layers = null;
+let viewer = null, depth = null, layers = null, primer = null;
 
 function resolveHash() {
   const raw = decodeURIComponent(location.hash.slice(1));
@@ -56,7 +56,12 @@ async function route() {
   }
   document.title = `${tab[0].toUpperCase()}${tab.slice(1)} · TransformerModes`;
   if (tab === "experiments") { xpView(id, anchor); figures(); renderVisibleSoon(); return; }
-  figures(); renderVisibleSoon();
+  if (tab === "primer") {
+    primer ||= import("./primer.js").then(m => m.mount(document.getElementById("primer-root"))).catch(error => {
+      primer = null;
+      console.error("Primer:", error);
+    });
+  } else { figures(); renderVisibleSoon(); }
   xp.cur = undefined;
   if (anchor) scrollToAnchor(anchor); else window.scrollTo(0, 0);
 }
@@ -115,7 +120,10 @@ window.addEventListener("hashchange", route);
 
 function scrollToAnchor(anchor) {
   for (let d = anchor.closest("details"); d; d = d.parentElement.closest("details")) d.open = true;
-  const go = () => anchor.scrollIntoView({ block: "start" });
+  const inPrimer = anchor.closest("#tab-primer");
+  const go = () => {
+    if (!inPrimer || resolveHash().anchor === anchor) anchor.scrollIntoView({ block: "start" });
+  };
   requestAnimationFrame(go);
   document.fonts?.ready.then(() => setTimeout(go, 50));
 }
@@ -161,7 +169,7 @@ function anchors() {
     hd.prepend(a);
   });
 }
-// the primer stays folded once a reader folds it (a per-browser convenience; works without storage too)
+// the Viewer’s primer stays folded once a reader folds it (a per-browser convenience; works without storage too)
 function primerMemory() {
   const d = document.getElementById("primer"); if (!d) return;
   let pref = null;

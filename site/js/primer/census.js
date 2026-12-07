@@ -1,0 +1,4 @@
+// Primer figures: neighbour census figures (census-strip).
+// Each renderer is `async (figure, body) => ({ draw, pause? })`: build the DOM inside `body` once, and make `draw()`
+// lay it out for the current size and theme (it is called again on resize, theme change and when scrolled back into view).
+export const figures = {};

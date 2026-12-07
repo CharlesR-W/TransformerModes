@@ -4,7 +4,8 @@
     TMPDIR=/var/tmp uv run --with numpy python site/check_browser.py http://127.0.0.1:8817/ /var/tmp/shots [--build build/site]
 
 Both viewports (1440x900, 390x844) and every tab: console errors, page errors, external requests, HTTP errors, broken
-images, charts that did not draw, and horizontal page overflow are failures. The viewer: every control is changed and
+images, charts that did not draw, and horizontal page overflow are failures. The Primer checks both themes, slide
+links, figures, and the technical footnote. The viewer: every control is changed and
 restored, the primer and Details open, a token is clicked, a neighbour is opened in its own text and the browser goes
 back. Token cards are compared with neighbour rows decoded here independently (numpy, not the site's JavaScript):
 counts, each shown neighbour's (text, position), the tied-cutoff marks, and the clicked token's predicted ids. Dark-mode
@@ -129,8 +130,67 @@ async page => {
     await scope.locator('details').evaluateAll((ds, o) => ds.forEach((d, i) => { d.open = o[i]; }), opened);
   };
 
+  const primer = async (size, scheme) => {
+    const label = `primer-${size}-${scheme}`;
+    await test(label, async () => {
+      await go('#primer');
+      const panel = page.locator('#tab-primer');
+      await panel.waitFor({state: 'visible'});
+      const figs = panel.locator('figure.pfig[data-fig]');
+      const n = await figs.count();
+      if (!n) throw new Error('No Primer figures');
+      for (let i = 0; i < n; i++) {
+        const fig = figs.nth(i);
+        await fig.scrollIntoViewIfNeeded();
+        const body = fig.locator('.pfig-body');
+        await body.locator('svg:has(:is(circle, ellipse, line, path, polygon, polyline, rect, text, use)), canvas, img')
+          .first().waitFor({state: 'visible', timeout: 10000});
+      }
+      await overflow(label);
+      const rail = panel.locator('.p-rail');
+      if (await rail.isVisible()) {
+        const active = rail.locator('a[aria-current="step"]');
+        const waitForCurrent = hash => page.waitForFunction(
+          h => document.querySelector('#primer-root .p-rail [aria-current="step"]')?.hash === h,
+          hash, {timeout: 5000});
+        await waitForCurrent('#primer/p-step-two');
+        await rail.locator('a[href="#primer/p-step-one"]').click();
+        await waitForCurrent('#primer/p-step-one');
+        if (!page.url().endsWith('#primer/p-step-one') || await active.count() !== 1)
+          throw new Error('Rail link did not select exactly one slide');
+      }
+      await go('#primer');
+      await panel.locator('.p-hero :is(svg, canvas, img)').waitFor({state: 'visible', timeout: 10000});
+      await page.waitForFunction(() => scrollY === 0, null, {timeout: 5000});
+      await shot(label);
+      await go('#primer/p-step-one-more');
+      await page.waitForFunction(() => {
+        const top = document.querySelector('#p-step-one-more').getBoundingClientRect().top;
+        const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+        return Math.abs(top - padding) < 3 && scrollY > 0;
+      }, null, {timeout: 5000});
+      const note = panel.locator('.p-note');
+      if (await note.evaluate(el => el.open)) throw new Error('Primer footnote starts open');
+      await note.locator('summary').click();
+      const equation = note.locator('.katex-display .katex');
+      await equation.waitFor({state: 'visible', timeout: 5000});
+      await equation.scrollIntoViewIfNeeded();
+      if (scheme === 'dark') await shot(`${label}-footnote`);
+      await note.locator('.p-cite').click();
+      await page.waitForURL('**/#primer/p-ref-example');
+      await page.waitForFunction(() => {
+        const {top, bottom} = document.querySelector('#p-ref-example').getBoundingClientRect();
+        return top >= 0 && bottom <= innerHeight;
+      }, null, {timeout: 5000});
+    });
+  };
+
   for (const [size, width, height] of [['desktop', 1440, 900], ['mobile', 390, 844]]) {
     await page.setViewportSize({width, height});
+    await page.emulateMedia({colorScheme: 'light'});
+    await primer(size, 'light');
+    await page.emulateMedia({colorScheme: 'dark'});
+    await primer(size, 'dark');
     await page.emulateMedia({colorScheme: 'light'});
     // ---------------- viewer
     await test(`${size} viewer`, async () => {
