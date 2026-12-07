@@ -90,6 +90,75 @@ def relabel(obj, used, key=None, column=False):
     return obj
 
 
+DEPTHS = ("0", "¼", "½", "¾", "last")
+# one colour grammar in every figure of the entry that sets trained beside random weights: hue for the weights; the
+# comparison quantity (the end-of-prefix output) in grey. Colours are roles of js/live.js.
+SERIES_COLOUR = {"answer table, trained": "far", "answer table, random weights": "near", "answer table (this study)": "far",
+                 "end-of-prefix output, trained": "mute", "end-of-prefix output, random weights": "mute"}
+
+
+def recolour(obj):
+    for p in obj.get("panels", []) if isinstance(obj, dict) else []:
+        for x in p.get("series", []) if isinstance(p, dict) else []:
+            if x.get("name") in SERIES_COLOUR:
+                x["color"] = SERIES_COLOUR[x["name"]]
+    return obj
+
+
+def key_charts(charts):
+    """The entry's three lead figures: one quantity each, trained beside random weights, a panel per model. Every value
+    is taken from a chart of the pack (spectra_table, m7_document, m3b); nothing is computed here but the regrouping."""
+    def pair(trained, random):
+        return [dict(name="trained", short="trained", color="far", values=trained),
+                dict(name="random weights", short="random", color="near", marker="diamond", values=random or [None] * len(DEPTHS))]
+
+    def base(**kw):
+        return dict(categories=["first", *DEPTHS[1:]], cols=3, mobile_stack=True, interval=False, connect=True, dodge=7, direct=True, r=5,
+                    xname="depth ", xlabel="depth of the block in its model", **kw)
+
+    def sub(random):
+        return None if random else "random-weights run excluded"
+
+    # modes holding 90% of the variation, measured from the average prefix (spectra_table, fourth column)
+    table = charts["spectra_table"]
+    labels = [c["label"] + "|" + c.get("sub", "") for c in table["columns"]]
+    col = labels.index("modes for 90%|from the average prefix")
+    counts = {}
+    for row in table["rows"]:
+        name, block = row["cells"][0]["text"], row["cells"][1]["text"]
+        depth = block[block.index("(") + 1:block.index(")")]
+        counts.setdefault(name, {})[depth] = int(row["cells"][col]["text"].replace(",", ""))
+    models = [n for n in counts if not n.endswith(", random weights")]
+    panels = []
+    for m in models:
+        rnd = counts.get(m + ", random weights")
+        claim(set(counts[m]) == set(DEPTHS) and (rnd is None or set(rnd) == set(DEPTHS)), "the five depths of every model in the table of mode counts")
+        panels.append(dict(title=m, sub=sub(rnd), series=pair([counts[m][d] for d in DEPTHS], rnd and [rnd[d] for d in DEPTHS])))
+    out = {"key_modes": base(panels=panels, yscale="log", yrange=[10, 1600], yticks=[10, 30, 100, 300, 1000], fmt="int",
+                             ylabel="modes for 90%")}
+
+    # share of the variation between documents, answer table (m7_document, its first two series)
+    src = charts["m7_document"]
+    panels = []
+    for p in src["panels"]:
+        by = {x["name"]: x["values"] for x in p["series"]}
+        rnd = by["answer table, random weights"]
+        rnd = rnd if any(v is not None for v in rnd) else None
+        panels.append(dict(title=p["title"], sub=sub(rnd), series=pair(by["answer table, trained"], rnd),
+                           refline=dict(y=p["refline"]["y"], label=p["sub"].split(" · ")[0].replace("line: ", ""), above=True, align="end")))
+    claim([p["title"] for p in panels] == models and src["categories"] == list(DEPTHS), "the models and depths of the document-share figure")
+    out["key_docshare"] = base(panels=panels, yrange=[0, 1], fmt="pct", ylabel="share between documents")
+
+    # share of the variation between prefixes that depends on the probe (m3b, second panel)
+    src = charts["m3b"]
+    right = [p for p in src["panels"] if p["title"] == "Of the differences between prefixes"]
+    claim(len(right) == 1 and src["categories"] == list(DEPTHS), "the panel of probe dependence between prefixes")
+    by = {x["name"]: x["values"] for x in right[0]["series"]}
+    panels = [dict(title=m, sub=sub(by.get(m + ", random weights")), series=pair(by[m], by.get(m + ", random weights"))) for m in models]
+    out["key_probe"] = base(panels=panels, yrange=[0, 1], fmt="pct", ylabel="share that depends on the probe")
+    return out
+
+
 def run_hankel(hk: Path, out: Path):
     hk = Path(hk)
     charts = json.loads((hk / "charts.json").read_text(encoding="utf-8"))
@@ -97,8 +166,9 @@ def run_hankel(hk: Path, out: Path):
     v = lambda name: F[name]["value"]
     o = Out(ID, out)
     used = set()
-    for key, obj in charts.items():
-        o.chart(key, relabel(obj, used))
+    shown = {key: recolour(relabel(obj, used)) for key, obj in charts.items()}
+    for key, obj in {**shown, **key_charts(shown)}.items():
+        o.chart(key, obj)
     stale = [r for r in [old for old, _ in RELABEL] + list(RELABEL_COLUMN) if r not in used]
     if stale:
         raise ClaimError(f"H1: chart label rules that match nothing in charts.json: {stale}")

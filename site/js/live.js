@@ -99,7 +99,7 @@ export async function render(fig) {
       const grid = h("div", { class: `chart-panels${o.mobile_stack ? " mobile-stack" : ""}`, style: { "--cols": o.cols || Math.min(o.panels.length, 2) } });
       body.append(grid);
       const boxes = o.panels.map(p => { const b = h("div", { class: "chart-box" }); grid.append(h("div", { class: "chart-panel" }, p.title ? h("p", { class: "chart-title", text: p.title }) : null, p.sub ? h("p", { class: "chart-sub", text: p.sub }) : null, b)); return b; });
-      const shared = ["categories", "segments", "segcolors", "ylabel", "xlabel", "short", "maxAgreement", "yscale", "xticklabels", "xname", "fmt", "yrange", "zrange", "zlabel", "rowlabel", "collabel", "hollowText"];
+      const shared = ["categories", "segments", "segcolors", "ylabel", "xlabel", "short", "maxAgreement", "yscale", "xticklabels", "xname", "fmt", "yrange", "zrange", "zlabel", "rowlabel", "collabel", "hollowText", "connect", "dodge", "direct", "yticks", "r"];
       const reserveTop = o.panels.some(p => p.notes || p.zero_near);
       const draw = () => o.panels.forEach((p, i) => {
         const q = { ...p, reserveTop };

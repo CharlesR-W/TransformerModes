@@ -1,293 +1,400 @@
 <section class="experiment" id="x-h1-layer-states" data-group="Layer states">
-<h2>Which earlier texts does one layer of a language model tell apart?</h2>
+<h2>How does training change a layer's response to its next input?</h2>
 {{HK_WATERMARK}}
 
-<p class="x-answer"><strong>Prefixes (openings of documents) are compared by how one layer of a language model, here called a block, answers a test input (a probe) placed after them. Far more of the differences lie between documents than random grouping would give, and random-weights versions of two of the models put an even larger share there.</strong> In trained blocks the share between documents is also above the same share in what the block gives at the end of the prefix (the end-of-prefix output).</p>
-<ul class="x-brief">
-  <li>Only {{fact:x.hk.random.models}} have a random-weights version here (one random initialisation each). In all {{fact:x.hk.random.blocks}} blocks where both versions were measured, the random-weights share between documents is the larger one. A large share between documents therefore does not need training.</li>
-  <li>Compared with those versions, trained blocks spread the differences over more directions ({{fact:x.hk.m1r.trained_more}} of {{fact:x.hk.random.blocks}} blocks, many more after the first block). More of the differences between prefixes also depend on which probe is used ({{fact:x.hk.m3b.trained_above_random}} of {{fact:x.hk.random.blocks}}).</li>
-  <li>In a comparison added after the first results were seen, every pair of trained models arranges the same prefixes alike in the answer table, more than when one model's documents are re-paired at random. The two random-weights models do too, so exceeding that baseline does not need training.</li>
-</ul>
+<p class="x-answer"><strong>With random weights, most of the variation in a layer's response across text prefixes lies between documents, and past the first layer {{fact:x.hk.m1r.after_first.random.min}} to {{fact:x.hk.m1r.after_first.random.max}} modes hold 90% of it. With trained weights it takes {{fact:x.hk.m1r.after_first.trained.min}} to {{fact:x.hk.m1r.after_first.trained.max}} modes, and more of the variation depends on which next input is used.</strong> The comparison covers {{fact:x.hk.random.models}}. A large between-document share does not need training.</p>
 
-<h3>The idea</h3>
-<p>Two prefixes look the same to a block, one step ahead, if the block gives the same answer to every possible next input after them. Systems theory fixes the state of a system in this way, by its answers to all future inputs, arranged in a table with one row per past and one column per future (a Hankel matrix). This study fills in a small, one-step piece of that table for one block of a language model, using {{fact:x.hk.probes}} next inputs (the probes). Which prefixes count as different is then decided by the block's answers, and no similarity between texts is chosen by hand.</p>
-<p>Another way to compare prefixes is by the end-of-prefix output: what the block gives at the last token of each prefix when the model simply reads the text. In trained blocks the two ways arrange the prefixes differently (<a href="#x-h1-layer-states-q5">shown below</a>).</p>
-
-<h3>The measurement</h3>
-<ol class="xp-steps">
-  <li>
-    <svg class="xp-sketch" viewBox="0 0 160 96" role="img" aria-label="Sketch: a separator token and the first few tokens of a document form the prefix; the rest of the document is not read">
-      <g class="sk-cells"><rect class="sk-cur" x="12" y="36" width="17" height="17" rx="2"/><rect x="33" y="36" width="17" height="17" rx="2"/><rect x="54" y="36" width="17" height="17" rx="2"/><rect x="75" y="36" width="17" height="17" rx="2"/></g>
-      <path class="sk-ink" d="M98 27v35"/>
-      <path class="sk-mute sk-dash" d="M104 36h17v17h-17zM125 36h17v17h-17z"/>
-      <text x="52" y="27" text-anchor="middle">prefix</text><text x="123" y="27" text-anchor="middle">not read</text>
-      <text x="80" y="84" text-anchor="middle">separator, then t tokens</text>
-    </svg>
-    <strong>Take a prefix.</strong> A prefix is the opening of a document: a separator token (the model's end-of-text token) followed by the document's first $t$ tokens. The model reads the prefix as usual, and the activations that reach one of its blocks are recorded.
-  </li>
-  <li>
-    <svg class="xp-sketch" viewBox="0 0 160 96" role="img" aria-label="Sketch: the recorded inputs for the prefix, followed by one probe, go into the block, which gives one output vector">
-      <g class="sk-cells"><rect class="sk-cur" x="8" y="38" width="13" height="13" rx="2"/><rect x="24" y="38" width="13" height="13" rx="2"/><rect x="40" y="38" width="13" height="13" rx="2"/></g>
-      <rect class="sk-near" x="56" y="38" width="13" height="13" rx="2"/>
-      <path class="sk-mute" d="M73 44.5h11m-4-4 4 4-4 4"/>
-      <path class="sk-ink" d="M88 30h34v29h-34z"/>
-      <text x="105" y="48" text-anchor="middle">block</text>
-      <path class="sk-mute" d="M126 44.5h11m-4-4 4 4-4 4"/>
-      <rect class="sk-near" x="142" y="30" width="8" height="29" rx="2"/>
-      <text x="62" y="30" text-anchor="middle">probe</text>
-      <text x="80" y="84" text-anchor="middle">its answer to the probe</text>
-    </svg>
-    <strong>Add one probe and run the block alone.</strong> A probe is one more input placed after the prefix. It is an activation recorded at the same block from a different document, so it is a vector and not a token. The block is run by itself on the recorded inputs followed by the probe. Its output at that last position is its answer to the probe after this prefix.
-  </li>
-  <li>
-    <svg class="xp-sketch" viewBox="0 0 160 96" role="img" aria-label="Sketch: a table with one row per prefix and one column per probe, each entry a vector; one row is highlighted">
-      <g class="sk-cells">
-        <rect x="32" y="20" width="14" height="9"/><rect x="48" y="20" width="14" height="9"/><rect x="64" y="20" width="14" height="9"/><rect x="80" y="20" width="14" height="9"/><rect x="96" y="20" width="14" height="9"/><rect x="112" y="20" width="14" height="9"/>
-        <rect x="32" y="31" width="14" height="9"/><rect x="48" y="31" width="14" height="9"/><rect x="64" y="31" width="14" height="9"/><rect x="80" y="31" width="14" height="9"/><rect x="96" y="31" width="14" height="9"/><rect x="112" y="31" width="14" height="9"/>
-        <rect x="32" y="53" width="14" height="9"/><rect x="48" y="53" width="14" height="9"/><rect x="64" y="53" width="14" height="9"/><rect x="80" y="53" width="14" height="9"/><rect x="96" y="53" width="14" height="9"/><rect x="112" y="53" width="14" height="9"/>
-        <rect x="32" y="64" width="14" height="9"/><rect x="48" y="64" width="14" height="9"/><rect x="64" y="64" width="14" height="9"/><rect x="80" y="64" width="14" height="9"/><rect x="96" y="64" width="14" height="9"/><rect x="112" y="64" width="14" height="9"/>
-      </g>
-      <rect class="sk-near" x="32" y="42" width="14" height="9"/><rect class="sk-near" x="48" y="42" width="14" height="9"/><rect class="sk-near" x="64" y="42" width="14" height="9"/><rect class="sk-near" x="80" y="42" width="14" height="9"/><rect class="sk-near" x="96" y="42" width="14" height="9"/><rect class="sk-near" x="112" y="42" width="14" height="9"/>
-      <text x="79" y="13" text-anchor="middle">probes →</text>
-      <text x="80" y="88" text-anchor="middle">answer table: a row per prefix</text>
-    </svg>
-    <strong>Fill in the answer table.</strong> This is repeated for {{fact:x.hk.probes}} probes. From each answer, the block's answer to the same probe after the empty prefix (the separator token alone) is subtracted. Each prefix now has one row of the answer table, holding one vector per probe. The row says how that prefix changes the block's answers.
-  </li>
-  <li>
-    <svg class="xp-sketch" viewBox="0 0 160 96" role="img" aria-label="Sketch: prefixes drawn as dots on two axes, the first two modes (an illustration, not data)">
-      <path class="sk-line" d="M24 72h118M24 72V10"/>
-      <g class="sk-pts"><circle cx="46" cy="30" r="3"/><circle cx="56" cy="38" r="3"/><circle cx="50" cy="45" r="3"/><circle cx="64" cy="28" r="3"/><circle cx="104" cy="52" r="3"/><circle cx="116" cy="58" r="3"/><circle cx="110" cy="44" r="3"/><circle cx="124" cy="48" r="3"/><circle cx="84" cy="60" r="3"/></g>
-      <circle class="sk-near" cx="58" cy="20" r="3.4"/>
-      <text x="83" y="86" text-anchor="middle">mode 1</text><text x="14" y="42" text-anchor="middle" transform="rotate(-90 14 42)">mode 2</text>
-    </svg>
-    <strong>Compare the rows.</strong> Two prefixes are compared by the dot product of their rows, averaged over probes. The eigenvectors of that prefix-by-prefix comparison table are called modes here. They give every prefix coordinates, which the <a href="#layers">Layer states tab</a> plots for all three models side by side. Nothing is trained or fitted.
-  </li>
-</ol>
-
-<h3>Words used on this page</h3>
-<dl class="x-terms">
-  <dt>Prefix</dt>
-  <dd>A separator token followed by the first $t$ tokens of a document. The empty prefix is the separator token alone. (The Layer states tab calls a prefix's length its "cut" and the empty prefix the "separator-only state".)</dd>
-  <dt>Block</dt>
-  <dd>One layer of a model, run on its own. It is a whole transformer layer (attention and MLP) in {{fact:x.hk.model.pythia}} and {{fact:x.hk.model.olmo}}, and a recurrent mixer in {{fact:x.hk.model.mamba}}.</dd>
-  <dt>Probe</dt>
-  <dd>A test input: an activation taken from another document and placed right after a prefix. In interpretability "probe" usually means a trained classifier. Nothing is trained here.</dd>
-  <dt>Answer table</dt>
-  <dd>One row per prefix and one group of columns per probe. A group holds the block's answer to that probe after that prefix, minus its answer to the same probe after the empty prefix.</dd>
-  <dt>End-of-prefix output</dt>
-  <dd>What the block gives at the last token of the prefix when the model simply reads the text, with no probe. The answer table is compared with it throughout.</dd>
-  <dt>Mode</dt>
-  <dd>An eigenvector of the prefix-by-prefix comparison table. Modes are numbered from the one holding the most variation.</dd>
-  <dt>Measured from the average prefix</dt>
-  <dd>The average row of the table is subtracted first, so zero is the average prefix and the modes describe how prefixes differ from one another (as in PCA). "Measured from the empty prefix" means the rows are used as they are. Distances between prefixes are the same either way.</dd>
-  <dt>Random weights</dt>
-  <dd>The same model configuration, freshly initialised with seed 0 and run on the same text. Everything is recomputed with it: the inputs reaching the block, the probes and the block.</dd>
-</dl>
-
-<p class="x-scope"><b>Tested:</b> three small open language models, {{fact:x.hk.model.pythia}}, {{fact:x.hk.model.mamba}} and {{fact:x.hk.model.olmo}}, at five blocks each (the first, a quarter, half and three quarters of the way through, and the last). {{fact:x.hk.rows}} prefixes: {{fact:x.hk.documents}} Pile documents (numbered {{fact:x.hk.row_docs}}), each at {{fact:x.hk.cuts_per_document}} lengths from {{fact:x.hk.cut_first}} to {{fact:x.hk.cut_last}} tokens in steps of {{fact:x.hk.cut_step}}. {{fact:x.hk.probes}} probes in two sets of {{fact:x.hk.probes_per_bank}}, from documents {{fact:x.hk.bank_a_docs}} and {{fact:x.hk.bank_b_docs}}. Random-weights versions were measured for {{fact:x.hk.random.models}}. {{fact:x.hk.excluded.units}} failed a correctness check whose limits were set before the run, and is left out of every result (<a href="#x-h1-layer-states-run">the run and its checks</a>). This is the {{fact:x.hk.stage_word}} of an exploratory study. It describes these models and texts and tests no hypothesis.</p>
-
-<div class="x-numbers">
-  <div><b>{{fact:x.hk.m7.document.D_dot.min}}–{{fact:x.hk.m7.document.D_dot.max}}</b><span>of the variation among prefixes lies between documents, in trained blocks</span><small>random weights: {{fact:x.hk.m7r.document.D_dot.min}}–{{fact:x.hk.m7r.document.D_dot.max}} · random grouping, on average: {{fact:x.hk.m7.document.unstructured}}</small></div>
-  <div><b>{{fact:x.hk.m1r.after_first.trained.min}}–{{fact:x.hk.m1r.after_first.trained.max}}</b><span>modes needed for 90% of the variation, in trained blocks after the first ({{fact:x.hk.random.models}})</span><small>random weights, same blocks: {{fact:x.hk.m1r.after_first.random.min}}–{{fact:x.hk.m1r.after_first.random.max}}</small></div>
-  <div><b>{{fact:x.hk.m3b.trained_half}} of {{fact:x.hk.blocks_trained}}</b><span>trained blocks where averaging over probes removes at least half of the variation between prefixes</span><small>random-weights {{fact:x.hk.model.pythia}}: {{fact:x.hk.m3b.random.pythia.min}}–{{fact:x.hk.m3b.random.pythia.max}} removed</small></div>
-  <div><b>{{fact:x.hk.m8.D.TT.above}} of {{fact:x.hk.m8.D.TT.cells}}</b><span>comparisons of two trained models whose answer tables align above all {{fact:x.hk.m8.draws}} random re-pairings of documents</span><small>the two random-weights models: {{fact:x.hk.m8.D.RR.above}} of {{fact:x.hk.m8.D.RR.cells}} · added after the first results</small></div>
+<div class="hk-flow" role="group" aria-label="The measurement in three stages: ask one block, tabulate its answers, compare the rows">
+  <div class="hk-stage">
+    <p class="hk-step">1 · Ask one block</p>
+    <div class="hk-draw">
+      <svg viewBox="0 0 280 150" role="img" aria-label="Prefix activations, then one probe, enter one block; the block's output at the probe's position is the answer">
+        <rect class="d-block" x="14" y="62" width="186" height="34" rx="6"/>
+        <g class="d-in"><rect class="d-sep" x="22" y="118" width="20" height="20" rx="3"/><rect x="50" y="118" width="20" height="20" rx="3"/><rect x="78" y="118" width="20" height="20" rx="3"/><rect x="106" y="118" width="20" height="20" rx="3"/></g>
+        <rect class="d-probe" x="160" y="118" width="20" height="20" rx="3"/>
+        <path class="d-arrow" d="M32 116V100m-4 5 4-5 4 5M60 116V100m-4 5 4-5 4 5M88 116V100m-4 5 4-5 4 5M116 116V100m-4 5 4-5 4 5M170 116V100m-4 5 4-5 4 5"/>
+        <path class="d-arrow" d="M170 60V46m-4 5 4-5 4 5"/>
+        <g class="d-vec"><rect x="161" y="4" width="18" height="9"/><rect x="161" y="13" width="18" height="9"/><rect x="161" y="22" width="18" height="9"/><rect x="161" y="31" width="18" height="9"/></g>
+        <text x="107" y="83" text-anchor="middle" class="d-strong">one block</text>
+      </svg>
+      <span class="hk-l" style="left:27%;top:104%">prefix $p = (x_0,\dots,x_t)$</span>
+      <span class="hk-l" style="left:79%;top:86%">probe $a$</span>
+      <span class="hk-l" style="left:86%;top:15%">$R_{p,a}\in\mathbb{R}^d$</span>
+      <span class="hk-l hk-l-in" style="left:60%;top:53%">$F$</span>
+    </div>
+    <p class="hk-eq">$$R_{p,a} = F(x_0,\dots,x_t,\;a)$$</p>
+    <p class="hk-note">A prefix $p$ is the opening of a document: a separator $x_0$ and the first $t$ tokens, given as the activations that reach one block $F$. A probe $a$ is one more input, an activation recorded at the same block in another document. $R_{p,a}$ is the block's whole output at the probe ($d$: the model's width).</p>
+  </div>
+  <div class="hk-stage">
+    <p class="hk-step">2 · Tabulate the answers</p>
+    <div class="hk-draw">
+      <svg viewBox="0 0 280 150" role="img" aria-label="A table with a row per prefix and a column per probe; every entry is a vector; one row is highlighted">
+        <g class="d-grid">
+          <rect x="60" y="22" width="30" height="20"/><rect x="92" y="22" width="30" height="20"/><rect x="124" y="22" width="30" height="20"/><rect x="156" y="22" width="30" height="20"/><rect x="188" y="22" width="30" height="20"/><rect x="220" y="22" width="30" height="20"/>
+          <rect x="60" y="44" width="30" height="20"/><rect x="92" y="44" width="30" height="20"/><rect x="124" y="44" width="30" height="20"/><rect x="156" y="44" width="30" height="20"/><rect x="188" y="44" width="30" height="20"/><rect x="220" y="44" width="30" height="20"/>
+          <rect x="60" y="88" width="30" height="20"/><rect x="92" y="88" width="30" height="20"/><rect x="124" y="88" width="30" height="20"/><rect x="156" y="88" width="30" height="20"/><rect x="188" y="88" width="30" height="20"/><rect x="220" y="88" width="30" height="20"/>
+          <rect x="60" y="110" width="30" height="20"/><rect x="92" y="110" width="30" height="20"/><rect x="124" y="110" width="30" height="20"/><rect x="156" y="110" width="30" height="20"/><rect x="188" y="110" width="30" height="20"/><rect x="220" y="110" width="30" height="20"/>
+        </g>
+        <g class="d-row"><rect x="60" y="66" width="30" height="20"/><rect x="92" y="66" width="30" height="20"/><rect x="124" y="66" width="30" height="20"/><rect x="156" y="66" width="30" height="20"/><rect x="188" y="66" width="30" height="20"/><rect x="220" y="66" width="30" height="20"/></g>
+        <g class="d-vec d-vec-s"><rect x="134" y="68" width="10" height="4"/><rect x="134" y="72" width="10" height="4"/><rect x="134" y="76" width="10" height="4"/><rect x="134" y="80" width="10" height="4"/></g>
+        <text x="155" y="14" text-anchor="middle">{{fact:x.hk.probes}} probes →</text>
+        <text x="16" y="80" text-anchor="middle" transform="rotate(-90 16 80)">{{fact:x.hk.rows}} prefixes →</text>
+      </svg>
+      <span class="hk-l" style="left:11%;top:51%">$\delta_p$</span>
+      <span class="hk-l" style="left:50%;top:100%">each entry $\delta_{p,a}\in\mathbb{R}^d$</span>
+    </div>
+    <p class="hk-eq">$$\delta_{p,a} = R_{p,a} - \operatorname*{mean}_{q}\, R_{q,a}$$</p>
+    <p class="hk-note">The answer to probe $a$ after prefix $p$, minus the average over all prefixes $q$. Row $\delta_p$ says how this prefix differs from the average prefix in the block's answers.</p>
+  </div>
+  <div class="hk-stage">
+    <p class="hk-step">3 · Compare the rows</p>
+    <div class="hk-draw">
+      <svg viewBox="0 0 280 150" role="img" aria-label="A square table comparing every pair of prefixes, and beside it its eigenvalues in decreasing order">
+        <g class="d-grid">
+          <rect x="22" y="24" width="100" height="100"/>
+          <path d="M42 24v100M62 24v100M82 24v100M102 24v100M22 44h100M22 64h100M22 84h100M22 104h100"/>
+        </g>
+        <rect class="d-cell" x="82" y="44" width="20" height="20"/><rect class="d-cell" x="42" y="84" width="20" height="20"/>
+        <path class="d-arrow" d="M132 74h22m-5-4 5 4-5 4"/>
+        <g class="d-bars"><rect x="166" y="34" width="13" height="90"/><rect x="183" y="62" width="13" height="62"/><rect x="200" y="82" width="13" height="42"/><rect x="217" y="96" width="13" height="28"/><rect x="234" y="106" width="13" height="18"/><rect x="251" y="112" width="13" height="12"/></g>
+        <path class="d-axis" d="M162 124h106"/>
+      </svg>
+      <span class="hk-l" style="left:26%;top:6%">$K$, prefixes × prefixes</span>
+      <span class="hk-l" style="left:77%;top:12%">$\lambda_1\ge\lambda_2\ge\dots$</span>
+      <span class="hk-l" style="left:77%;top:94%">mode $k$</span>
+    </div>
+    <p class="hk-eq">$$K_{pq} = \operatorname*{mean}_{a}\; \delta_{p,a}\cdot\delta_{q,a}, \qquad K = U\Lambda U^{\top}$$</p>
+    <p class="hk-note">A plain dot product, averaged over the probes. Nothing is trained. $\lambda_k$ is the variation among prefixes along mode $k$, and $U\sqrt{\Lambda}$ gives the prefixes their coordinates (<a href="#layers">Layer states tab</a>).</p>
+  </div>
 </div>
 
-<h3 class="x-finding">A large share of the variation lies between documents, and a larger one with random weights</h3>
-<p>The {{fact:x.hk.rows}} prefixes come from {{fact:x.hk.documents}} documents. In the trained blocks, {{fact:x.hk.m7.document.D_dot.min}} to {{fact:x.hk.m7.document.D_dot.max}} of the variation among their answer-table rows lies between documents. Grouping the prefixes at random would give {{fact:x.hk.m7.document.unstructured}} on average. With random weights the share is {{fact:x.hk.m7r.document.D_dot.min}} to {{fact:x.hk.m7r.document.D_dot.max}}, and it is larger than in the trained block in {{fact:x.hk.m7.doc_random_above_trained}} of the {{fact:x.hk.random.blocks}} blocks where both versions were measured. The {{fact:x.hk.cuts_per_document}} prefixes of one document are nested, each containing the shorter ones, and the random-grouping level makes no allowance for that.</p>
+<p class="hk-lead">Three numbers describe this table for each block. The comparison with random weights exists for {{fact:x.hk.random.models}}: {{fact:x.hk.random.blocks}} paired blocks.</p>
 
-<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m7_document" data-height="260">
+<div class="x-numbers x-quant">
+  <div><b>How many dimensions?</b>
+    <span class="q-def">$n_{90} = \min\big\{\,n : \sum_{k\le n}\lambda_k \ge 0.9\,\operatorname{tr}K\big\}$</span>
+    <span class="q-vals"><span><i class="q-t"></i>trained <em>{{fact:x.hk.m1r.after_first.trained.min}}–{{fact:x.hk.m1r.after_first.trained.max}}</em></span><span><i class="q-r"></i>random <em>{{fact:x.hk.m1r.after_first.random.min}}–{{fact:x.hk.m1r.after_first.random.max}}</em></span></span>
+    <small>Modes holding 90% of the variation, in the paired blocks after the first. Trained needs more in {{fact:x.hk.m1r.trained_more}} of {{fact:x.hk.random.blocks}} paired blocks.</small></div>
+  <div><b>How much depends on the probe?</b>
+    <span class="q-def">$s_{\text{probe}} = 1 - \dfrac{\sum_p \lVert \operatorname{mean}_a\, \delta_{p,a} \rVert^2}{\sum_p \operatorname{mean}_a \lVert \delta_{p,a} \rVert^2}$</span>
+    <span class="q-vals"><span><i class="q-t"></i>trained <em>{{fact:x.hk.m3b.differences.min}}–{{fact:x.hk.m3b.differences.max}}</em></span><span><i class="q-r"></i>random, {{fact:x.hk.model.pythia}} <em>{{fact:x.hk.m3b.random.pythia.min}}–{{fact:x.hk.m3b.random.pythia.max}}</em></span><span><i class="q-r"></i>random, {{fact:x.hk.model.olmo}} <em>{{fact:x.hk.m3b.random.olmo.min}}–{{fact:x.hk.m3b.random.olmo.max}}</em></span></span>
+    <small>0 when $\delta_{p,a}$ is the same for every probe. Trained is higher in {{fact:x.hk.m3b.trained_above_random}} of {{fact:x.hk.random.blocks}} paired blocks.</small></div>
+  <div><b>How much is "which document"?</b>
+    <span class="q-def">$s_{\text{doc}} = \dfrac{\sum_p \lVert \operatorname{mean}_{q\in\operatorname{doc}(p)}\, \delta_q \rVert^2}{\sum_p \lVert \delta_p \rVert^2}$</span>
+    <span class="q-vals"><span><i class="q-t"></i>trained <em>{{fact:x.hk.m7.document.D_dot.min}}–{{fact:x.hk.m7.document.D_dot.max}}</em></span><span><i class="q-r"></i>random <em>{{fact:x.hk.m7r.document.D_dot.min}}–{{fact:x.hk.m7r.document.D_dot.max}}</em></span></span>
+    <small>The between-document share of the variation ({{fact:x.hk.documents}} documents). Random grouping gives {{fact:x.hk.m7.document.unstructured}} on average. Random weights are higher in {{fact:x.hk.m7.doc_random_above_trained}} of {{fact:x.hk.random.blocks}} paired blocks.</small></div>
+</div>
+
+<p class="x-scope"><b>Tested:</b> {{fact:x.hk.model.pythia}}, {{fact:x.hk.model.mamba}} and {{fact:x.hk.model.olmo}}, five blocks each (first, ¼, ½, ¾, last). {{fact:x.hk.rows}} prefixes: {{fact:x.hk.documents}} Pile documents at {{fact:x.hk.cuts_per_document}} lengths, {{fact:x.hk.cut_first}} to {{fact:x.hk.cut_last}} tokens. {{fact:x.hk.probes}} probes. Random weights: one fresh initialisation each of {{fact:x.hk.random.models}}. {{fact:x.hk.excluded.units}} failed a correctness check and is left out (<a href="#x-h1-layer-states-run">the run and its checks</a>). Exploratory, {{fact:x.hk.stage_word}}.</p>
+
+<h3 class="x-finding" id="x-h1-layer-states-q1">Past the first block, trained models need many more modes</h3>
+<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#key_modes" data-height="250">
+  <p class="x-figtitle">$n_{90}$: modes holding 90% of the variation among the {{fact:x.hk.rows}} prefixes, for every block measured</p>
   <div class="live-body"></div>
-  <figcaption><b>Plotted:</b> the share of the variation among prefixes that lies between documents (measured from the average prefix), by model and relative depth of the block, for the answer table and for the end-of-prefix output. Circles are trained weights and diamonds are random weights. The line is the share random grouping would give on average, (documents − 1)/(prefixes − 1). It is a reference level, and no significance test was run against it. {{fact:x.hk.model.mamba}} has no diamonds because its random-weights run is excluded.</figcaption>
+  <figcaption><b>Plotted:</b> one point per block, log scale. After the first block, {{fact:x.hk.random.models}} need {{fact:x.hk.m1r.after_first.random.min}} to {{fact:x.hk.m1r.after_first.random.max}} modes with random weights and {{fact:x.hk.m1r.after_first.trained.min}} to {{fact:x.hk.m1r.after_first.trained.max}} trained. In first blocks the ratio is smaller: {{fact:x.hk.m1r.first.pythia.trained}} against {{fact:x.hk.m1r.first.pythia.random}}, and {{fact:x.hk.m1r.first.olmo.trained}} against {{fact:x.hk.m1r.first.olmo.random}}.</figcaption>
 </figure>
-<p class="x-read">In every block the answer table's share is far above the line and above the share in the end-of-prefix output. For the answer table, the random-weights diamond is above the trained circle in all {{fact:x.hk.random.blocks}} blocks where both versions were measured.</p>
 <details class="x-more">
-  <summary>The ranges in full, what the block adds, and the share between prefix lengths <span class="x-count">(2 figures)</span></summary>
-  <p>In the {{fact:x.hk.blocks_trained}} trained blocks, {{fact:x.hk.m7.document.D_dot.min}} to {{fact:x.hk.m7.document.D_dot.max}} of the variation among prefixes lies between documents, compared with {{fact:x.hk.m7.document.unstructured}} under random grouping (the expected share if groups of the same sizes were assigned to prefixes at random, used as a reference level). The block's own output puts {{fact:x.hk.m7.document.out.min}} to {{fact:x.hk.m7.document.out.max}} between documents, less than the answer table in {{fact:x.hk.m7.doc_above_out}} of {{fact:x.hk.blocks_trained}} trained blocks. With random weights, {{fact:x.hk.m7r.document.D_dot.min}} to {{fact:x.hk.m7r.document.D_dot.max}} lies between documents, more than in the trained block in {{fact:x.hk.m7.doc_random_above_trained}} of the {{fact:x.hk.random.blocks}} blocks where both versions were measured. Each share is a fraction of that table's own total variation, and the {{fact:x.hk.cuts_per_document}} prefixes of a document are nested starts of the same text.</p>
-  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m7_document_views" data-height="240">
+  <summary>More on this: the spectra, every block's counts, other scalings</summary>
+  <p>Measured from the average prefix, the {{fact:x.hk.blocks_trained}} trained blocks need {{fact:x.hk.m1.average.modes_90.min}} to {{fact:x.hk.m1.average.modes_90.max}} modes to hold 90% of the variation among prefixes. Random-weights blocks need fewer in all {{fact:x.hk.random.blocks}} blocks where both versions were measured ({{fact:x.hk.random.models}}). After the first block the gap is wide: {{fact:x.hk.m1r.after_first.trained.min}} to {{fact:x.hk.m1r.after_first.trained.max}} modes with trained weights against {{fact:x.hk.m1r.after_first.random.min}} to {{fact:x.hk.m1r.after_first.random.max}} with random weights. In {{fact:x.hk.model.olmo}}'s first block it is narrow, {{fact:x.hk.m1r.first.olmo.trained}} against {{fact:x.hk.m1r.first.olmo.random}}.</p>
+  <figure class="live x-wide-fig" data-live="lines" data-src="assets/x/h1-layer-states.json#spectra_average" data-height="250">
     <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> trained weights only: the share of the variation between documents for the answer table, the end-of-prefix output, and what the block adds (its output minus its input) on the same prefixes.</figcaption>
+    <figcaption><b>Plotted:</b> the singular values of the answer table, measured from the average prefix, for the first 64 modes on a log scale. Each is divided by the block's largest, so the curves show $\sqrt{\lambda_k / \lambda_1}$, where $\lambda_k$ is the variation held by mode $k$. One line per block, labelled by depth in the key. Dashed lines are random weights.</figcaption>
   </figure>
-  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m7_cut" data-height="240">
-    <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> the share of the variation between prefix lengths for the answer table and the end-of-prefix output, trained (circles) and random weights (diamonds). The line is {{fact:x.hk.m7.cut.unstructured}}, the share random grouping would give on average with {{fact:x.hk.cuts_per_document}} prefix lengths.</figcaption>
-  </figure>
-  <p class="x-read">For the trained answer tables the share between prefix lengths is {{fact:x.hk.m7.cut.D_dot.min}} to {{fact:x.hk.m7.cut.D_dot.max}}, against a reference of {{fact:x.hk.m7.cut.unstructured}}. It is above the reference in every trained model's first block (at most {{fact:x.hk.m7.cut.first_over_unstructured}} times it) and below it in every trained model's last block ({{fact:x.hk.m7.cut.last.min}} to {{fact:x.hk.m7.cut.last.max}}).</p>
+  <p class="x-read">The mode counts in the text are the finding, and they come from the whole spectrum. The curves show only the first 64 modes, and the dashed random-weights curves do not all fall faster.</p>
+  <details class="x-more">
+    <summary>Mode counts for every block, the spectra measured from the empty prefix, and other scalings <span class="x-count">(1 figure, 2 tables)</span></summary>
+    <p>Trained blocks need more modes for 90% of the variation in {{fact:x.hk.m1r.trained_more}} of the {{fact:x.hk.random.blocks}} blocks where both versions were measured. In the first block, {{fact:x.hk.model.pythia}} needs {{fact:x.hk.m1r.first.pythia.trained}} modes trained against {{fact:x.hk.m1r.first.pythia.random}} random, and {{fact:x.hk.model.olmo}} {{fact:x.hk.m1r.first.olmo.trained}} against {{fact:x.hk.m1r.first.olmo.random}}. The counts can be at most {{fact:x.hk.m1.ceiling_average}} when measured from the average prefix with this many prefixes, so they describe this sample and not the block alone.</p>
+    <p>Measured from the empty prefix, a large share of the table lies along one common direction, the average answer row. Its squared length is {{fact:x.hk.m1.given.common.min}} to {{fact:x.hk.m1.given.common.max}} of the mean squared length of a row in the trained blocks.</p>
+    <figure class="live x-wide-fig" data-live="lines" data-src="assets/x/h1-layer-states.json#spectra_given" data-height="250">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> as the figure above, measured from the empty prefix. Mode 1 is then mostly the common direction.</figcaption>
+    </figure>
+    <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#spectra_table">
+      <div class="live-body"></div>
+      <figcaption>Per block: the number of modes holding 90% of the variation, the participation ratio ($(\sum \lambda)^2 / \sum \lambda^2$, an effective number of modes), and the share along the common direction when measured from the empty prefix.</figcaption>
+    </figure>
+    <p>The answer table could be measured from three reference points: the empty prefix, zero added (the answer equal to the probe itself), or zero (the raw output). Once the average row is subtracted, all three give the same count of modes in {{fact:x.hk.sens.same_average}} of {{fact:x.hk.sens.blocks}} blocks (trained and random), as they must: for each probe the three tables differ by one vector that is the same for every prefix, so the distances between prefixes are identical. The reference point does change the spectrum and the axes measured from it. One visible effect is the share along the common direction (the number of prefixes times the squared length of the average row, over the whole table's squared size). In the trained blocks it is {{fact:x.hk.m1.given.common.min}} to {{fact:x.hk.m1.given.common.max}} from the empty prefix, {{fact:x.hk.sens.common.W.min}} to {{fact:x.hk.sens.common.W.max}} from zero added, and {{fact:x.hk.sens.common.R.min}} to {{fact:x.hk.sens.common.R.max}} from the raw output. Two other scalings change the count of modes for 90% by modest factors over all {{fact:x.hk.sens.blocks}} blocks. Dividing each probe's part of the table by its typical size (probe-equalised, with {{fact:x.hk.sens.eq_dropped}} probes dropped) multiplies the count by {{fact:x.hk.sens.eq.ratio.min}} to {{fact:x.hk.sens.eq.ratio.max}}. Scaling each prefix's response to each probe to unit length (cosine) multiplies it by {{fact:x.hk.sens.cos.ratio.min}} to {{fact:x.hk.sens.cos.ratio.max}}.</p>
+    <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#sensitivity_table">
+      <div class="live-body"></div>
+      <figcaption>Per block: the number of modes holding 90% of the variation (measured from the average prefix) for the main table, the probe-equalised version and the cosine version, and the share along the common direction from each of the three reference points.</figcaption>
+    </figure>
+  </details>
 </details>
 
-<h3 class="x-finding" id="x-h1-layer-states-q1">Trained blocks spread the variation over more directions than random-weights blocks</h3>
-<p>Measured from the average prefix, the {{fact:x.hk.blocks_trained}} trained blocks need {{fact:x.hk.m1.average.modes_90.min}} to {{fact:x.hk.m1.average.modes_90.max}} modes to hold 90% of the variation among prefixes. Random-weights blocks need fewer in all {{fact:x.hk.random.blocks}} blocks where both versions were measured ({{fact:x.hk.random.models}}). After the first block the gap is wide: {{fact:x.hk.m1r.after_first.trained.min}} to {{fact:x.hk.m1r.after_first.trained.max}} modes with trained weights against {{fact:x.hk.m1r.after_first.random.min}} to {{fact:x.hk.m1r.after_first.random.max}} with random weights. In {{fact:x.hk.model.olmo}}'s first block it is narrow, {{fact:x.hk.m1r.first.olmo.trained}} against {{fact:x.hk.m1r.first.olmo.random}}.</p>
-<figure class="live x-wide-fig" data-live="lines" data-src="assets/x/h1-layer-states.json#spectra_average" data-height="250">
+<h3 class="x-finding" id="x-h1-layer-states-q4">With trained weights, differences between prefixes depend more on the probe</h3>
+<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#key_probe" data-height="250">
+  <p class="x-figtitle">$s_{\text{probe}}$: share of the variation among prefixes that averaging the answers over the {{fact:x.hk.probes}} probes would remove</p>
   <div class="live-body"></div>
-  <figcaption><b>Plotted:</b> the singular values of the answer table, measured from the average prefix, for the first 64 modes on a log scale. Each is divided by the block's largest, so the curves show $\sqrt{\lambda_k / \lambda_1}$, where $\lambda_k$ is the variation held by mode $k$. One line per block, labelled by depth in the key. Dashed lines are random weights.</figcaption>
+  <figcaption><b>Plotted:</b> one point per block. At 0% every probe would see the same differences between prefixes. The share is at least one half in {{fact:x.hk.m3b.trained_half}} of {{fact:x.hk.blocks_trained}} trained blocks, and lower with random weights in all {{fact:x.hk.random.blocks}} paired blocks.</figcaption>
 </figure>
-<p class="x-read">The mode counts in the text are the finding, and they come from the whole spectrum. The curves show only the first 64 modes, and the dashed random-weights curves do not all fall faster.</p>
 <details class="x-more">
-  <summary>Mode counts for every block, the spectra measured from the empty prefix, and other scalings <span class="x-count">(1 figure, 2 tables)</span></summary>
-  <p>Trained blocks need more modes for 90% of the variation in {{fact:x.hk.m1r.trained_more}} of the {{fact:x.hk.random.blocks}} blocks where both versions were measured. In the first block, {{fact:x.hk.model.pythia}} needs {{fact:x.hk.m1r.first.pythia.trained}} modes trained against {{fact:x.hk.m1r.first.pythia.random}} random, and {{fact:x.hk.model.olmo}} {{fact:x.hk.m1r.first.olmo.trained}} against {{fact:x.hk.m1r.first.olmo.random}}. The counts can be at most {{fact:x.hk.m1.ceiling_average}} when measured from the average prefix with this many prefixes, so they describe this sample and not the block alone.</p>
-  <p>Measured from the empty prefix, a large share of the table lies along one common direction, the average answer row. Its squared length is {{fact:x.hk.m1.given.common.min}} to {{fact:x.hk.m1.given.common.max}} of the mean squared length of a row in the trained blocks.</p>
-  <figure class="live x-wide-fig" data-live="lines" data-src="assets/x/h1-layer-states.json#spectra_given" data-height="250">
+  <summary>More on this: the full ranges, and whether two independent sets of probes agree</summary>
+  <p>Suppose a block's answers were averaged over the probes before prefixes were compared. In {{fact:x.hk.m3b.trained_half}} of {{fact:x.hk.blocks_trained}} trained blocks that would remove at least half of the variation between prefixes, so different probes separate the prefixes in different ways. With random weights less is removed in all {{fact:x.hk.random.blocks}} blocks where both versions were measured, and in random-weights {{fact:x.hk.model.pythia}} only {{fact:x.hk.m3b.random.pythia.min}} to {{fact:x.hk.m3b.random.pythia.max}}.</p>
+  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m3b" data-height="230">
     <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> as the figure above, measured from the empty prefix. Mode 1 is then mostly the common direction.</figcaption>
+    <figcaption><b>Plotted:</b> the share of variation that averaging the answers over probes would remove, by relative depth of the block. Right: of the variation between prefixes, the quantity discussed here. Left: of the change from the empty prefix. Circles are trained weights and diamonds are random weights.</figcaption>
   </figure>
-  <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#spectra_table">
-    <div class="live-body"></div>
-    <figcaption>Per block: the number of modes holding 90% of the variation, the participation ratio ($(\sum \lambda)^2 / \sum \lambda^2$, an effective number of modes), and the share along the common direction when measured from the empty prefix.</figcaption>
-  </figure>
-  <p>The answer table could be measured from three reference points: the empty prefix, zero added (the answer equal to the probe itself), or zero (the raw output). Once the average row is subtracted, all three give the same count of modes in {{fact:x.hk.sens.same_average}} of {{fact:x.hk.sens.blocks}} blocks (trained and random), as they must: for each probe the three tables differ by one vector that is the same for every prefix, so the distances between prefixes are identical. The reference point does change the spectrum and the axes measured from it. One visible effect is the share along the common direction (the number of prefixes times the squared length of the average row, over the whole table's squared size). In the trained blocks it is {{fact:x.hk.m1.given.common.min}} to {{fact:x.hk.m1.given.common.max}} from the empty prefix, {{fact:x.hk.sens.common.W.min}} to {{fact:x.hk.sens.common.W.max}} from zero added, and {{fact:x.hk.sens.common.R.min}} to {{fact:x.hk.sens.common.R.max}} from the raw output. Two other scalings change the count of modes for 90% by modest factors over all {{fact:x.hk.sens.blocks}} blocks. Dividing each probe's part of the table by its typical size (probe-equalised, with {{fact:x.hk.sens.eq_dropped}} probes dropped) multiplies the count by {{fact:x.hk.sens.eq.ratio.min}} to {{fact:x.hk.sens.eq.ratio.max}}. Scaling each prefix's response to each probe to unit length (cosine) multiplies it by {{fact:x.hk.sens.cos.ratio.min}} to {{fact:x.hk.sens.cos.ratio.max}}.</p>
-  <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#sensitivity_table">
-    <div class="live-body"></div>
-    <figcaption>Per block: the number of modes holding 90% of the variation (measured from the average prefix) for the main table, the probe-equalised version and the cosine version, and the share along the common direction from each of the three reference points.</figcaption>
-  </figure>
+  <p class="x-read">In the right panel most trained circles are above one half, and every random-weights diamond is below the trained circle at the same depth. The diamonds of random-weights {{fact:x.hk.model.pythia}} are near zero: there the differences between prefixes are nearly the same whichever probe is used.</p>
+  <details class="x-more">
+    <summary>The ranges in full, and whether the two sets of probes agree <span class="x-count">(1 figure)</span></summary>
+    <p>In the {{fact:x.hk.blocks_trained}} trained blocks, {{fact:x.hk.m3b.differences.min}} to {{fact:x.hk.m3b.differences.max}} of the variation between prefixes depends on the probe. The blocks below one half are {{fact:x.hk.m3b.trained_below_half_where}}. With random weights the share is {{fact:x.hk.m3b.random.pythia.min}} to {{fact:x.hk.m3b.random.pythia.max}} in {{fact:x.hk.model.pythia}} and {{fact:x.hk.m3b.random.olmo.min}} to {{fact:x.hk.m3b.random.olmo.max}} in {{fact:x.hk.model.olmo}} ({{fact:x.hk.m3b.random.olmo.after_first.min}} to {{fact:x.hk.m3b.random.olmo.after_first.max}} after its first block). It is below the trained block's share in {{fact:x.hk.m3b.trained_above_random}} of {{fact:x.hk.random.blocks}} blocks.</p>
+    <p>The probes come in two sets of {{fact:x.hk.probes_per_bank}}, drawn from different documents, so the comparison table can be built from each set and the two compared. <span class="x-tag">post hoc</span> Compared whole, with the alignment defined under <a href="#x-h1-layer-states-q6">agreement between models</a> (added after the first results were seen, and plotted in the <a href="#x-h1-layer-states-q5">details of the next finding</a>), the two sets' tables align at {{fact:x.hk.m8.bank.trained.min}} to {{fact:x.hk.m8.bank.trained.max}} in the trained blocks. The lowest is {{fact:x.hk.m8.bank.trained_lowest_where}} and the next lowest {{fact:x.hk.m8.bank.trained_second}}. With random weights they align at {{fact:x.hk.m8.bank.random.min}} to {{fact:x.hk.m8.bank.random.max}} (displayed values are rounded, so 1.000 means close to 1). This shows agreement for these two sampled sets. Independently redrawn sets of probes were not tried.</p>
+    <p>The comparison planned at the start was the overlap of the spaces spanned by the first {{fact:x.hk.rank}} modes from each set. That overlap cannot be read when modes $r$ and $r+1$ (here mode {{fact:x.hk.rank}} and the next) are within {{fact:x.hk.tie_pct}}% of each other in singular value, or when the last kept eigenvalue is numerically zero. Which directions fall inside the cutoff is then sensitive to small changes in the sample. With all {{fact:x.hk.probes_per_bank}} probes per set, {{fact:x.hk.m3.flagged}} of {{fact:x.hk.m3.total}} trained comparisons cannot be read. The {{fact:x.hk.m3.unflagged.n}} that can be read overlap at {{fact:x.hk.m3.unflagged.min}} to {{fact:x.hk.m3.unflagged.max}}. With random weights {{fact:x.hk.m3r.unflagged.n}} can be read, all in {{fact:x.hk.m3r.where}}, and each overlap is {{fact:x.hk.m3r.unflagged.min}} to three decimals. At rank 16 with all probes, {{fact:x.hk.m3.r16_unflagged}} of {{fact:x.hk.m3.total}} trained comparisons can be read. So this first-{{fact:x.hk.rank}}-mode comparison shows agreement for some blocks only, while the whole-table alignment above covers every block.</p>
+    <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m3" data-height="240">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> trained weights only: the overlap of the first {{fact:x.hk.rank}} modes from probe set A and from probe set B (measured from the average prefix), using the first 8, 16, 32 and all {{fact:x.hk.probes_per_bank}} probes of each set. Hollow points cannot be read under the rule above.</figcaption>
+    </figure>
+    <p class="x-read">With all {{fact:x.hk.probes_per_bank}} probes per set the overlaps that can be read are high. With only the first 8 probes per set they are {{fact:x.hk.m3.first8.unflagged.min}} to {{fact:x.hk.m3.first8.unflagged.max}}, in the {{fact:x.hk.m3.first8.unflagged.n}} comparisons that can then be read. {{fact:x.hk.m3.unflagged.n}} can be read with all {{fact:x.hk.probes_per_bank}}, and the two groups only partly coincide.</p>
+  </details>
 </details>
 
-<h3 class="x-finding" id="x-h1-layer-states-q4">In most trained blocks, the differences between prefixes depend on which probe is used</h3>
-<p>Suppose a block's answers were averaged over the probes before prefixes were compared. In {{fact:x.hk.m3b.trained_half}} of {{fact:x.hk.blocks_trained}} trained blocks that would remove at least half of the variation between prefixes, so different probes separate the prefixes in different ways. With random weights less is removed in all {{fact:x.hk.random.blocks}} blocks where both versions were measured, and in random-weights {{fact:x.hk.model.pythia}} only {{fact:x.hk.m3b.random.pythia.min}} to {{fact:x.hk.m3b.random.pythia.max}}.</p>
-<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m3b" data-height="230">
+<h3 class="x-finding">With random weights, most of the variation lies between documents</h3>
+<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#key_docshare" data-height="250">
+  <p class="x-figtitle">$s_{\text{doc}}$: share of the variation among prefixes that lies between the {{fact:x.hk.documents}} documents</p>
   <div class="live-body"></div>
-  <figcaption><b>Plotted:</b> the share of variation that averaging the answers over probes would remove, by relative depth of the block. Right: of the variation between prefixes, the quantity discussed here. Left: of the change from the empty prefix. Circles are trained weights and diamonds are random weights.</figcaption>
+  <figcaption><b>Plotted:</b> one point per block. Dashed: what grouping the prefixes at random gives on average. Random weights are above trained in all {{fact:x.hk.random.blocks}} paired blocks, so a large share here does not need training. Two cautions: a document's {{fact:x.hk.cuts_per_document}} prefixes are nested, which the dashed line does not allow for, and random weights also change the inputs and the probes.</figcaption>
 </figure>
-<p class="x-read">In the right panel most trained circles are above one half, and every random-weights diamond is below the trained circle at the same depth. The diamonds of random-weights {{fact:x.hk.model.pythia}} are near zero: there the differences between prefixes are nearly the same whichever probe is used.</p>
 <details class="x-more">
-  <summary>The ranges in full, and whether the two sets of probes agree <span class="x-count">(1 figure)</span></summary>
-  <p>In the {{fact:x.hk.blocks_trained}} trained blocks, {{fact:x.hk.m3b.differences.min}} to {{fact:x.hk.m3b.differences.max}} of the variation between prefixes depends on the probe. The blocks below one half are {{fact:x.hk.m3b.trained_below_half_where}}. With random weights the share is {{fact:x.hk.m3b.random.pythia.min}} to {{fact:x.hk.m3b.random.pythia.max}} in {{fact:x.hk.model.pythia}} and {{fact:x.hk.m3b.random.olmo.min}} to {{fact:x.hk.m3b.random.olmo.max}} in {{fact:x.hk.model.olmo}} ({{fact:x.hk.m3b.random.olmo.after_first.min}} to {{fact:x.hk.m3b.random.olmo.after_first.max}} after its first block). It is below the trained block's share in {{fact:x.hk.m3b.trained_above_random}} of {{fact:x.hk.random.blocks}} blocks.</p>
-  <p>The probes come in two sets of {{fact:x.hk.probes_per_bank}}, drawn from different documents, so the comparison table can be built from each set and the two compared. <span class="x-tag">post hoc</span> Compared whole, with the alignment defined under <a href="#x-h1-layer-states-q6">agreement between models</a> (added after the first results were seen, and plotted in the <a href="#x-h1-layer-states-q5">details of the next finding</a>), the two sets' tables align at {{fact:x.hk.m8.bank.trained.min}} to {{fact:x.hk.m8.bank.trained.max}} in the trained blocks. The lowest is {{fact:x.hk.m8.bank.trained_lowest_where}} and the next lowest {{fact:x.hk.m8.bank.trained_second}}. With random weights they align at {{fact:x.hk.m8.bank.random.min}} to {{fact:x.hk.m8.bank.random.max}} (displayed values are rounded, so 1.000 means close to 1). This shows agreement for these two sampled sets. Independently redrawn sets of probes were not tried.</p>
-  <p>The comparison planned at the start was the overlap of the spaces spanned by the first {{fact:x.hk.rank}} modes from each set. That overlap cannot be read when modes $r$ and $r+1$ (here mode {{fact:x.hk.rank}} and the next) are within {{fact:x.hk.tie_pct}}% of each other in singular value, or when the last kept eigenvalue is numerically zero. Which directions fall inside the cutoff is then sensitive to small changes in the sample. With all {{fact:x.hk.probes_per_bank}} probes per set, {{fact:x.hk.m3.flagged}} of {{fact:x.hk.m3.total}} trained comparisons cannot be read. The {{fact:x.hk.m3.unflagged.n}} that can be read overlap at {{fact:x.hk.m3.unflagged.min}} to {{fact:x.hk.m3.unflagged.max}}. With random weights {{fact:x.hk.m3r.unflagged.n}} can be read, all in {{fact:x.hk.m3r.where}}, and each overlap is {{fact:x.hk.m3r.unflagged.min}} to three decimals. At rank 16 with all probes, {{fact:x.hk.m3.r16_unflagged}} of {{fact:x.hk.m3.total}} trained comparisons can be read. So this first-{{fact:x.hk.rank}}-mode comparison shows agreement for some blocks only, while the whole-table alignment above covers every block.</p>
-  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m3" data-height="240">
+  <summary>More on this: against the end-of-prefix output, and the share between prefix lengths</summary>
+  <p>The {{fact:x.hk.rows}} prefixes come from {{fact:x.hk.documents}} documents. In the trained blocks, {{fact:x.hk.m7.document.D_dot.min}} to {{fact:x.hk.m7.document.D_dot.max}} of the variation among their answer-table rows lies between documents. Grouping the prefixes at random would give {{fact:x.hk.m7.document.unstructured}} on average. With random weights the share is {{fact:x.hk.m7r.document.D_dot.min}} to {{fact:x.hk.m7r.document.D_dot.max}}, and it is larger than in the trained block in {{fact:x.hk.m7.doc_random_above_trained}} of the {{fact:x.hk.random.blocks}} blocks where both versions were measured. The {{fact:x.hk.cuts_per_document}} prefixes of one document are nested, each containing the shorter ones, and the random-grouping level makes no allowance for that.</p>
+
+  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m7_document" data-height="260">
     <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> trained weights only: the overlap of the first {{fact:x.hk.rank}} modes from probe set A and from probe set B (measured from the average prefix), using the first 8, 16, 32 and all {{fact:x.hk.probes_per_bank}} probes of each set. Hollow points cannot be read under the rule above.</figcaption>
+    <figcaption><b>Plotted:</b> the share of the variation among prefixes that lies between documents (measured from the average prefix), by model and relative depth of the block, for the answer table and for the end-of-prefix output. Circles are trained weights and diamonds are random weights. The line is the share random grouping would give on average, (documents − 1)/(prefixes − 1). It is a reference level, and no significance test was run against it. {{fact:x.hk.model.mamba}} has no diamonds because its random-weights run is excluded.</figcaption>
   </figure>
-  <p class="x-read">With all {{fact:x.hk.probes_per_bank}} probes per set the overlaps that can be read are high. With only the first 8 probes per set they are {{fact:x.hk.m3.first8.unflagged.min}} to {{fact:x.hk.m3.first8.unflagged.max}}, in the {{fact:x.hk.m3.first8.unflagged.n}} comparisons that can then be read. {{fact:x.hk.m3.unflagged.n}} can be read with all {{fact:x.hk.probes_per_bank}}, and the two groups only partly coincide.</p>
+  <p class="x-read">In every block the answer table's share is far above the line and above the share in the end-of-prefix output. For the answer table, the random-weights diamond is above the trained circle in all {{fact:x.hk.random.blocks}} blocks where both versions were measured.</p>
+  <details class="x-more">
+    <summary>The ranges in full, what the block adds, and the share between prefix lengths <span class="x-count">(2 figures)</span></summary>
+    <p>In the {{fact:x.hk.blocks_trained}} trained blocks, {{fact:x.hk.m7.document.D_dot.min}} to {{fact:x.hk.m7.document.D_dot.max}} of the variation among prefixes lies between documents, compared with {{fact:x.hk.m7.document.unstructured}} under random grouping (the expected share if groups of the same sizes were assigned to prefixes at random, used as a reference level). The block's own output puts {{fact:x.hk.m7.document.out.min}} to {{fact:x.hk.m7.document.out.max}} between documents, less than the answer table in {{fact:x.hk.m7.doc_above_out}} of {{fact:x.hk.blocks_trained}} trained blocks. With random weights, {{fact:x.hk.m7r.document.D_dot.min}} to {{fact:x.hk.m7r.document.D_dot.max}} lies between documents, more than in the trained block in {{fact:x.hk.m7.doc_random_above_trained}} of the {{fact:x.hk.random.blocks}} blocks where both versions were measured. Each share is a fraction of that table's own total variation, and the {{fact:x.hk.cuts_per_document}} prefixes of a document are nested starts of the same text.</p>
+    <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m7_document_views" data-height="240">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> trained weights only: the share of the variation between documents for the answer table, the end-of-prefix output, and what the block adds (its output minus its input) on the same prefixes.</figcaption>
+    </figure>
+    <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m7_cut" data-height="240">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> the share of the variation between prefix lengths for the answer table and the end-of-prefix output, trained (circles) and random weights (diamonds). The line is {{fact:x.hk.m7.cut.unstructured}}, the share random grouping would give on average with {{fact:x.hk.cuts_per_document}} prefix lengths.</figcaption>
+    </figure>
+    <p class="x-read">For the trained answer tables the share between prefix lengths is {{fact:x.hk.m7.cut.D_dot.min}} to {{fact:x.hk.m7.cut.D_dot.max}}, against a reference of {{fact:x.hk.m7.cut.unstructured}}. It is above the reference in every trained model's first block (at most {{fact:x.hk.m7.cut.first_over_unstructured}} times it) and below it in every trained model's last block ({{fact:x.hk.m7.cut.last.min}} to {{fact:x.hk.m7.cut.last.max}}).</p>
+  </details>
 </details>
 
-<h3 class="x-finding" id="x-h1-layer-states-q5">In trained blocks, the answer table arranges prefixes differently from the end-of-prefix output</h3>
-<p>The end-of-prefix output is what the block gives at the last token of a prefix when the model simply reads the text. In trained blocks, the distances between prefixes in the answer table are only weakly correlated with their distances in the end-of-prefix output: the correlation over all pairs of prefixes is {{fact:x.hk.m5.distcorr.min}} to {{fact:x.hk.m5.distcorr.max}}. With random weights the two are strongly correlated in {{fact:x.hk.model.olmo}} and weakly in {{fact:x.hk.model.pythia}}.</p>
-<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m5" data-height="230">
-  <div class="live-body"></div>
-  <figcaption><b>Plotted:</b> right, the correlation between all pairwise distances of prefixes in the answer table and in the end-of-prefix output. Left, the overlap of the first {{fact:x.hk.rank}} modes of the two (measured from the average prefix), where hollow points cannot be read. Circles are trained weights and diamonds are random weights.</figcaption>
-</figure>
-<p class="x-read">The right panel is the result. Most points in the left panel are hollow and are not read.</p>
-<details class="x-more">
-  <summary>Random weights, the whole-table alignment, and every block <span class="x-count">(1 figure, 1 table)</span></summary>
-  <p>With random weights the correlation is {{fact:x.hk.m5.random.olmo.distcorr.min}} to {{fact:x.hk.m5.random.olmo.distcorr.max}} in {{fact:x.hk.model.olmo}} and {{fact:x.hk.m5.random.pythia.distcorr.min}} to {{fact:x.hk.m5.random.pythia.distcorr.max}} in {{fact:x.hk.model.pythia}}. The overlap of the first {{fact:x.hk.rank}} modes cannot be read in {{fact:x.hk.m5.flagged}} of {{fact:x.hk.blocks_trained}} trained blocks and {{fact:x.hk.m5r.flagged}} of {{fact:x.hk.m5r.cells}} random-weights blocks, so the few readable overlaps are not summarised.</p>
-  <p><span class="x-tag">post hoc</span> Compared whole instead (the alignment defined under <a href="#x-h1-layer-states-q6">agreement between models</a>, added after the first results were seen), the answer table and the end-of-prefix output align at {{fact:x.hk.m8.out.trained.min}} to {{fact:x.hk.m8.out.trained.max}} in the trained blocks, and at {{fact:x.hk.m8.out.olmo_middle.min}} to {{fact:x.hk.m8.out.olmo_middle.max}} in trained {{fact:x.hk.model.olmo}}'s blocks {{fact:x.hk.m8.olmo_middle.blocks}}. With random weights they align at {{fact:x.hk.m8.out.random.olmo.min}} to {{fact:x.hk.m8.out.random.olmo.max}} in {{fact:x.hk.model.olmo}} and {{fact:x.hk.m8.out.random.pythia.min}} to {{fact:x.hk.m8.out.random.pythia.max}} in {{fact:x.hk.model.pythia}}, the same order as the distance correlations.</p>
-  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_units" data-height="230">
+<h3>Also measured</h3>
+<details class="x-more" id="x-h1-layer-states-q6">
+  <summary>Agreement between models (CKA of $K$): every trained pair beats its best document shuffle, {{fact:x.hk.m8.D.TT.above}} of {{fact:x.hk.m8.D.TT.cells}} comparisons. So does the random-weights pair, {{fact:x.hk.m8.D.RR.above}} of {{fact:x.hk.m8.D.RR.cells}} <span class="x-tag" title="added after the first results were seen">post hoc</span></summary>
+  <p><span class="x-tag">post hoc</span> This comparison was added after the first results were seen, which is what the tag marks. Two models are compared through their prefix-by-prefix comparison tables for the same prefixes, at the same relative depth. The measure is alignment (linear CKA): the cosine between the two tables read as long vectors, measured from the average prefix, where 1 means the same table up to scale. The baseline is a re-pairing. One model's documents are reassigned at random, each document's whole sequence of prefixes moving together to another document's place (a draw may leave some documents where they were). {{fact:x.hk.m8.draws}} re-pairings were drawn.</p>
+  <p>Every pair of trained models at every depth gives {{fact:x.hk.m8.D.TT.cells}} comparisons, and {{fact:x.hk.m8.D.TT.above}} of them align above the largest of their re-pairings: {{fact:x.hk.m8.D.TT.obs.min}} to {{fact:x.hk.m8.D.TT.obs.max}} against largest re-pairings of {{fact:x.hk.m8.D.TT.null_max.min}} to {{fact:x.hk.m8.D.TT.null_max.max}}. The one random-weights pair ({{fact:x.hk.m8.D.RR.models}}) does the same at {{fact:x.hk.m8.D.RR.above}} of {{fact:x.hk.m8.D.RR.cells}} depths, at {{fact:x.hk.m8.D.RR.obs.min}} to {{fact:x.hk.m8.D.RR.obs.max}} against {{fact:x.hk.m8.D.RR.null_max.min}} to {{fact:x.hk.m8.D.RR.null_max.max}}. Exceeding this baseline therefore does not need training. Whether training changes the amount of agreement is not settled by these runs.</p>
+  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_cross_D" data-height="250">
     <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> the whole-table alignment (measured from the average prefix, all modes, added after the first results were seen). Left: probe set A's comparison table against probe set B's. Right: the answer table against the end-of-prefix output. Circles are trained weights and diamonds are random weights.</figcaption>
+    <figcaption><b>Plotted:</b> the alignment of two models' answer-table comparison tables at the same relative depth (measured from the average prefix, all modes), for each pair of trained models and for the random-weights pair (last panel). Orange dots are the two models on the same prefixes. Diamonds are the average and the largest alignment over {{fact:x.hk.m8.draws}} re-pairings.</figcaption>
   </figure>
-  <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m8_units_table">
+  <p class="x-read">Every orange dot is above the diamond for the largest re-pairing at the same depth, in the trained pairs and in the random-weights pair. In the random-weights pair the re-pairings themselves already align highly.</p>
+  <details class="x-more">
+    <summary>Every number, a second measure (Procrustes cosine), trained with random-weights models, and the end-of-prefix output <span class="x-count">(2 figures, 2 tables)</span></summary>
+    <p>The whole-table alignment (<code>SPEC_HANKEL.md</code> section 10, formula under <a href="#x-h1-layer-states-what">definitions and formulas</a>) was added because the comparison planned at the start, the overlap of the first few modes, could not be read in most cases (see the last collapsed section of this finding). The alignment uses the whole table, so no modes are picked. A direction the two tables share counts with the product of its two eigenvalues as weight. Large modes therefore count more one by one, and a high value alone does not show agreement in every direction.</p>
+    <p>The {{fact:x.hk.m8.draws}} re-pairings are a fresh set of draws of the same kind as in the earlier comparison. Each keeps the prefix lengths and each document's sequence of prefixes intact, which is why re-pairings can already align highly. The margin above the largest re-pairing is a comparison with a reference. It does not divide the alignment into a part due to documents and a part due to something else. The counts are of comparisons that reuse the same documents, depths and draws, so they are not independent tests.</p>
+    <p>For the answer table at the same relative depth, the trained pairs align at {{fact:x.hk.m8.D.TT.obs.min}} to {{fact:x.hk.m8.D.TT.obs.max}}, against re-pairing averages of {{fact:x.hk.m8.D.TT.null_mean.min}} to {{fact:x.hk.m8.D.TT.null_mean.max}} and largest values of {{fact:x.hk.m8.D.TT.null_max.min}} to {{fact:x.hk.m8.D.TT.null_max.max}}. The margin above the largest re-pairing is {{fact:x.hk.m8.D.TT.first.excess.min}} to {{fact:x.hk.m8.D.TT.first.excess.max}} in the first block and {{fact:x.hk.m8.D.TT.after.excess.min}} to {{fact:x.hk.m8.D.TT.after.excess.max}} after it. The random-weights pair aligns at {{fact:x.hk.m8.D.RR.obs.min}} to {{fact:x.hk.m8.D.RR.obs.max}}, against averages of {{fact:x.hk.m8.D.RR.null_mean.min}} to {{fact:x.hk.m8.D.RR.null_mean.max}} and largest values of {{fact:x.hk.m8.D.RR.null_max.min}} to {{fact:x.hk.m8.D.RR.null_max.max}} (margin {{fact:x.hk.m8.D.RR.excess.min}} to {{fact:x.hk.m8.D.RR.excess.max}}).</p>
+    <p>{{fact:x.hk.model.pythia}} with {{fact:x.hk.model.olmo}} is the one pair that exists both trained and with random weights. The random-weights pair aligns higher than the trained pair at {{fact:x.hk.m8.D.same.pythia_olmo.random_higher}} of {{fact:x.hk.m8.D.same.pythia_olmo.depths}} depths, yet the trained pair is further above its own largest re-pairing at {{fact:x.hk.m8.D.same.pythia_olmo.trained_further}} of {{fact:x.hk.m8.D.same.pythia_olmo.depths}}. The trained pair's re-pairings sit lower, so it has more room above them. A pair whose re-pairings already sit high has less, and the same raw difference means something different in the two cases. For these models and one random seed, this leaves open whether training changes the amount of agreement.</p>
+    <p>A trained model can also be compared with a random-weights one. There are {{fact:x.hk.m8.D.TR.cells}} such comparisons, including {{fact:x.hk.model.pythia}} and {{fact:x.hk.model.olmo}} each with its own random-weights version. In the first block, {{fact:x.hk.m8.D.TR.first.above}} of {{fact:x.hk.m8.D.TR.first.cells}} are above the largest re-pairing (margin {{fact:x.hk.m8.D.TR.first.excess.min}} to {{fact:x.hk.m8.D.TR.first.excess.max}}). After it, {{fact:x.hk.m8.D.TR.after.above}} of {{fact:x.hk.m8.D.TR.after.cells}} are. Across those {{fact:x.hk.m8.D.TR.after.cells}}, the alignment minus the largest re-pairing is only {{fact:x.hk.m8.D.TR.after.gap.min}} to {{fact:x.hk.m8.D.TR.after.gap.max}}.</p>
+    <p>The Procrustes cosine is a second measure: how well one model's prefix coordinates can be rotated onto the other's. Its re-pairings were computed only on each table's leading {{fact:x.hk.m8.modes}} modes, which hold {{fact:x.hk.m8.energy.D.min}} to {{fact:x.hk.m8.energy.D.max}} of the answer table's variation (rounded, and never all of it), so they are compared with the cosine on those same modes. That cosine is above its largest re-pairing in {{fact:x.hk.m8.D.TT.procrustes_above}} of {{fact:x.hk.m8.D.TT.cells}} trained-pair comparisons and {{fact:x.hk.m8.D.RR.procrustes_above}} of {{fact:x.hk.m8.D.RR.cells}} for the random-weights pair, as the alignment is. For a trained model with a random-weights one it is above in {{fact:x.hk.m8.D.TR.procrustes_above}} of {{fact:x.hk.m8.D.TR.cells}}, against {{fact:x.hk.m8.D.TR.above}} of {{fact:x.hk.m8.D.TR.cells}} for the alignment. Over all modes, with no re-pairing computed, the Procrustes cosine is {{fact:x.hk.m8.D.TT.procrustes.min}} to {{fact:x.hk.m8.D.TT.procrustes.max}} for trained pairs and {{fact:x.hk.m8.D.RR.procrustes.min}} to {{fact:x.hk.m8.D.RR.procrustes.max}} for the random-weights pair.</p>
+    <p>With the end-of-prefix output in place of the answer table, the alignment behaves erratically. This is an observation, and its cause is not established. Trained {{fact:x.hk.model.olmo}}'s blocks {{fact:x.hk.m8.olmo_middle.blocks}} align only {{fact:x.hk.m8.out_x.olmo_mid_others.min}} to {{fact:x.hk.m8.out_x.olmo_mid_others.max}} with {{fact:x.hk.m8.out_x.olmo_mid_others.names}} at the same depths. These are the blocks where its own answer table and output align near zero. With trained {{fact:x.hk.model.pythia}} at those depths ({{fact:x.hk.m8.out_x.olmo_pythia.depths}}) the alignment is {{fact:x.hk.m8.out_x.olmo_pythia.obs.min}} to {{fact:x.hk.m8.out_x.olmo_pythia.obs.max}}, and the largest of the {{fact:x.hk.m8.draws}} re-pairings matches it to two decimals at all three, although the re-pairings average only {{fact:x.hk.m8.out_x.olmo_pythia.null_mean.min}} to {{fact:x.hk.m8.out_x.olmo_pythia.null_mean.max}}. {{fact:x.hk.m8.out_x.olmo_pythia.reach}} re-pairings respectively reach the observed value. A high alignment need not describe most prefixes, and where this one comes from was not examined. Over all comparisons of the end-of-prefix output at the same relative depth, trained pairs are above the largest re-pairing in {{fact:x.hk.m8.out.TT.above}} of {{fact:x.hk.m8.out.TT.cells}} and the random-weights pair in {{fact:x.hk.m8.out.RR.above}} of {{fact:x.hk.m8.out.RR.cells}}. The Procrustes cosine on the leading {{fact:x.hk.m8.modes}} modes (which hold {{fact:x.hk.m8.energy.out.min}} to {{fact:x.hk.m8.energy.out.max}} of the output's variation) is above its largest re-pairing in {{fact:x.hk.m8.out.TT.procrustes_above}} of {{fact:x.hk.m8.out.TT.cells}} trained-pair comparisons.</p>
+    <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m8_summary">
+      <div class="live-body"></div>
+      <figcaption>Every whole-table comparison at the same relative depth, by what is compared (the answer table or the end-of-prefix output) and kind of pair: how many are above the largest of the {{fact:x.hk.m8.draws}} re-pairings (for the alignment, and for the Procrustes cosine on the leading {{fact:x.hk.m8.modes}} modes), the ranges of the alignment and of the re-pairings' average and largest values, and the margin where above.</figcaption>
+    </figure>
+    <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_cross_D_TR" data-height="240">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> as the figure above, for each trained model with each random-weights model ({{fact:x.hk.model.pythia}} and {{fact:x.hk.model.olmo}} each also with its own random-weights version).</figcaption>
+    </figure>
+    <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_cross_out" data-height="240">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> as the figure above with the end-of-prefix output in place of the answer table, for every pair: the trained pairs, the random-weights pair, then trained with random-weights models.</figcaption>
+    </figure>
+    <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m8_cells_table">
+      <div class="live-body"></div>
+      <figcaption>Every pair of models and relative depth, for the answer table and for the end-of-prefix output: the alignment with its re-pairings, the Procrustes cosine on the leading {{fact:x.hk.m8.modes}} modes with its own re-pairings, and the Procrustes cosine over all modes, which has no re-pairings.</figcaption>
+    </figure>
+  </details>
+  <details class="x-more">
+    <summary>The comparison planned at the start: overlap of the first few modes, which mostly cannot be read <span class="x-count">(5 figures, 1 table)</span></summary>
+    <p>The study first specified a different comparison between models: the overlap of the spaces spanned by the first {{fact:x.hk.m6s.ranks}} modes, against {{fact:x.hk.null_draws}} re-pairings of documents. It cuts the same comparison tables at a fixed number of modes, so it is a second look at the same data and adds no separate evidence. An overlap cannot be read when the modes on either side of the cutoff are nearly equal (the rule is given under the finding on probes). At the same relative depth and measured from the average prefix, {{fact:x.hk.m6s.TT.average.unflagged}} of {{fact:x.hk.m6s.TT.average.cells}} comparisons of trained pairs can be read, and all {{fact:x.hk.m6s.TT.average.above_max}} are above the largest re-pairing (overlap {{fact:x.hk.m6s.TT.average.overlap.min}} to {{fact:x.hk.m6s.TT.average.overlap.max}}, against largest re-pairings of {{fact:x.hk.m6s.TT.average.null_max.min}} to {{fact:x.hk.m6s.TT.average.null_max.max}}). For a trained with a random-weights model, {{fact:x.hk.m6s.TR.average.unflagged}} of {{fact:x.hk.m6s.TR.average.cells}} can be read and {{fact:x.hk.m6s.TR.average.above_max}} are above it. For the two random-weights models, none of {{fact:x.hk.m6s.RR.average.cells}} can be read. Measured from the empty prefix, the random-weights pair has {{fact:x.hk.m6s.RR.given.unflagged}} readable comparisons, each above its own largest re-pairing: {{fact:x.hk.m6s.RR.given.readable_list}}. Over every pair of blocks (not only the same relative depth), both reference points and the three numbers of modes, the readable comparisons above the largest re-pairing are {{fact:x.hk.m6g.TT.above_max}} of {{fact:x.hk.m6g.TT.unflagged}} for trained pairs (of {{fact:x.hk.m6g.TT.cells}} comparisons in all), {{fact:x.hk.m6g.TR.above_max}} of {{fact:x.hk.m6g.TR.unflagged}} for a trained with a random-weights model (of {{fact:x.hk.m6g.TR.cells}}), and {{fact:x.hk.m6g.RR.above_max}} of {{fact:x.hk.m6g.RR.unflagged}} for the random-weights pair (of {{fact:x.hk.m6g.RR.cells}}).</p>
+    <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_D_dot_average_trained" data-height="250">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> for each pair of trained models at the same relative depth: the overlap of the first {{fact:x.hk.rank}} modes on the same prefixes (orange, hollow where it cannot be read), beside the average and the largest overlap over {{fact:x.hk.null_draws}} re-pairings of documents (diamonds) and the average after shuffling prefixes freely.</figcaption>
+    </figure>
+    <p class="x-read">Only the filled orange dots are read, and each is above the diamond for the largest re-pairing at the same depth. The re-pairings stay far above freely shuffled prefixes because each keeps whole documents together.</p>
+    <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m6_summary">
+      <div class="live-body"></div>
+      <figcaption>Every comparison at the same relative depth, by kind of pair, reference point and number of modes: how many can be read, and how many of those are above the largest of the {{fact:x.hk.null_draws}} re-pairings.</figcaption>
+    </figure>
+    <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_twin" data-height="240">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> as the figure above, for {{fact:x.hk.model.pythia}} and {{fact:x.hk.model.olmo}}, each trained model with its own random-weights version.</figcaption>
+    </figure>
+    <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_D_dot_average_init" data-height="240">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> as the figure above, for the two random-weights models, measured from the average prefix. Every comparison is hollow, so none is read.</figcaption>
+    </figure>
+    <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_D_dot_given_init" data-height="240">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> the same, measured from the empty prefix.</figcaption>
+    </figure>
+    <figure class="live x-wide-fig" data-live="heatmap" data-src="assets/x/h1-layer-states.json#m6grid_trained">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> the overlap of the first {{fact:x.hk.rank}} modes for every pair of blocks of two trained models (measured from the average prefix). A cross marks a cell that cannot be read. Hovering gives the largest re-paired value.</figcaption>
+    </figure>
+    <p class="x-read">The heatmap is for reference. One further result is not shown in it. The average answer at each prefix length, averaged over documents, traces a path that is alike in every pair of models and weights. Comparing the first four modes of those {{fact:x.hk.cuts_per_document}} averages (measured from the empty prefix, at the same relative depth), {{fact:x.hk.m6.cut_average.n}} of {{fact:x.hk.m6.cut_average.cells}} comparisons can be read, every one of the {{fact:x.hk.m6.cut_average.pairs}} pairs has some, and the overlaps are {{fact:x.hk.m6.cut_average.min}} to {{fact:x.hk.m6.cut_average.max}}.</p>
+  </details>
+</details>
+<details class="x-more" id="x-h1-layer-states-q5">
+  <summary>Against the block's end-of-prefix output: in trained blocks, distances between prefixes correlate at only {{fact:x.hk.m5.distcorr.min}} to {{fact:x.hk.m5.distcorr.max}}</summary>
+  <p>The end-of-prefix output is what the block gives at the last token of a prefix when the model simply reads the text. In trained blocks, the distances between prefixes in the answer table are only weakly correlated with their distances in the end-of-prefix output: the correlation over all pairs of prefixes is {{fact:x.hk.m5.distcorr.min}} to {{fact:x.hk.m5.distcorr.max}}. With random weights the two are strongly correlated in {{fact:x.hk.model.olmo}} and weakly in {{fact:x.hk.model.pythia}}.</p>
+  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m5" data-height="230">
     <div class="live-body"></div>
-    <figcaption>Per block: the alignment and the Procrustes cosine of the two probe sets and of the answer table against the end-of-prefix output, and the share of each table's variation held by its leading {{fact:x.hk.m8.modes}} modes (the part the Procrustes re-pairings between models use).</figcaption>
+    <figcaption><b>Plotted:</b> right, the correlation between all pairwise distances of prefixes in the answer table and in the end-of-prefix output. Left, the overlap of the first {{fact:x.hk.rank}} modes of the two (measured from the average prefix), where hollow points cannot be read. Circles are trained weights and diamonds are random weights.</figcaption>
   </figure>
+  <p class="x-read">The right panel is the result. Most points in the left panel are hollow and are not read.</p>
+  <details class="x-more">
+    <summary>Random weights, the whole-table alignment, and every block <span class="x-count">(1 figure, 1 table)</span></summary>
+    <p>With random weights the correlation is {{fact:x.hk.m5.random.olmo.distcorr.min}} to {{fact:x.hk.m5.random.olmo.distcorr.max}} in {{fact:x.hk.model.olmo}} and {{fact:x.hk.m5.random.pythia.distcorr.min}} to {{fact:x.hk.m5.random.pythia.distcorr.max}} in {{fact:x.hk.model.pythia}}. The overlap of the first {{fact:x.hk.rank}} modes cannot be read in {{fact:x.hk.m5.flagged}} of {{fact:x.hk.blocks_trained}} trained blocks and {{fact:x.hk.m5r.flagged}} of {{fact:x.hk.m5r.cells}} random-weights blocks, so the few readable overlaps are not summarised.</p>
+    <p><span class="x-tag">post hoc</span> Compared whole instead (the alignment defined under <a href="#x-h1-layer-states-q6">agreement between models</a>, added after the first results were seen), the answer table and the end-of-prefix output align at {{fact:x.hk.m8.out.trained.min}} to {{fact:x.hk.m8.out.trained.max}} in the trained blocks, and at {{fact:x.hk.m8.out.olmo_middle.min}} to {{fact:x.hk.m8.out.olmo_middle.max}} in trained {{fact:x.hk.model.olmo}}'s blocks {{fact:x.hk.m8.olmo_middle.blocks}}. With random weights they align at {{fact:x.hk.m8.out.random.olmo.min}} to {{fact:x.hk.m8.out.random.olmo.max}} in {{fact:x.hk.model.olmo}} and {{fact:x.hk.m8.out.random.pythia.min}} to {{fact:x.hk.m8.out.random.pythia.max}} in {{fact:x.hk.model.pythia}}, the same order as the distance correlations.</p>
+    <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_units" data-height="230">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> the whole-table alignment (measured from the average prefix, all modes, added after the first results were seen). Left: probe set A's comparison table against probe set B's. Right: the answer table against the end-of-prefix output. Circles are trained weights and diamonds are random weights.</figcaption>
+    </figure>
+    <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m8_units_table">
+      <div class="live-body"></div>
+      <figcaption>Per block: the alignment and the Procrustes cosine of the two probe sets and of the answer table against the end-of-prefix output, and the share of each table's variation held by its leading {{fact:x.hk.m8.modes}} modes (the part the Procrustes re-pairings between models use).</figcaption>
+    </figure>
+  </details>
+</details>
+<details class="x-more" id="x-h1-layer-states-q2">
+  <summary>Of the squared size of what a trained block adds, {{fact:x.hk.m2.share.min}} to {{fact:x.hk.m2.share.max}} varies between prefixes</summary>
+  <p>What a block adds for a probe is its output minus that input. In the trained blocks, {{fact:x.hk.m2.share.min}} to {{fact:x.hk.m2.share.max}} of what is added differs between prefixes, and the rest is the same for every prefix. The share is under 1% in the last blocks of {{fact:x.hk.model.pythia}} and {{fact:x.hk.model.mamba}}.</p>
+  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m2" data-height="240">
+    <div class="live-body"></div>
+    <figcaption><b>Plotted:</b> the share of what the block adds that differs between two prefixes drawn at random, by relative depth of the block (one colour per model, circles trained, diamonds random weights). Left: over all prefixes. Right: only between prefixes of the same length.</figcaption>
+  </figure>
+  <p class="x-read">In some blocks the prefix changes a large part of what the block adds. In {{fact:x.hk.m2.below_1pct}} it changes almost none ({{fact:x.hk.m2.below_1pct_where}}), although the small part that does change still separates documents, as the answer-table series in the first finding's figure shows.</p>
+  <details class="x-more">
+    <summary>The largest share in each model, and random weights</summary>
+    <p>The share is one ratio per block, taken over all probes and prefixes. What does not differ between prefixes is the probe's average over these prefixes. The share is under 1% in {{fact:x.hk.m2.below_1pct}} trained blocks. The largest per model are {{fact:x.hk.m2.pythia.max}} in {{fact:x.hk.model.pythia}} (block {{fact:x.hk.m2.pythia.max_block}}), {{fact:x.hk.m2.mamba.max}} in {{fact:x.hk.model.mamba}} (block {{fact:x.hk.m2.mamba.max_block}}) and {{fact:x.hk.m2.olmo.max}} in {{fact:x.hk.model.olmo}} (block {{fact:x.hk.m2.olmo.max_block}}). With random weights it is {{fact:x.hk.m2.random.pythia.min}} to {{fact:x.hk.m2.random.pythia.max}} in {{fact:x.hk.model.pythia}} and {{fact:x.hk.m2.random.olmo.min}} to {{fact:x.hk.m2.random.olmo.max}} in {{fact:x.hk.model.olmo}}.</p>
+  </details>
+</details>
+<details class="x-more" id="x-h1-layer-states-q3">
+  <summary>Nearby prefixes have similar answer directions on average (two documents, every length up to {{fact:x.hk.dense_max}})</summary>
+  <p>The first two documents were measured at every length up to {{fact:x.hk.dense_max}} tokens. In the trained blocks, the answer rows of two prefixes one token apart have an average cosine of {{fact:x.hk.m4.within_1.min}} to {{fact:x.hk.m4.within_1.max}} (measured from the empty prefix). Two prefixes of the same document are more alike on average than prefixes of the two documents at the same two lengths, in all {{fact:x.hk.m4.comparisons}} combinations of block and distance.</p>
+  <figure class="live x-wide-fig" data-live="lines" data-src="assets/x/h1-layer-states.json#m4" data-height="240">
+    <div class="live-body"></div>
+    <figcaption><b>Plotted:</b> trained weights, the first two documents: the average cosine between the answer rows of two prefixes, against the number of tokens between their lengths, at three depths. Solid lines with dots compare two prefixes of the same document. Dotted lines compare one prefix from each document, at the same two lengths.</figcaption>
+  </figure>
+  <p class="x-read">The gap to the dotted line is how much more alike two prefixes of one text are than prefixes of two texts at the same lengths. Two prefixes of one text share their opening words, content and history, and nothing was removed to correct for that.</p>
+  <details class="x-more">
+    <summary>The ranges in full, random weights, and how much of this was checked <span class="x-count">(1 figure)</span></summary>
+    <p>These cosines are measured from the empty prefix, so the large common direction can raise them. At {{fact:x.hk.m4.offset_max}} tokens apart, the average cosine within a document is {{fact:x.hk.m4.within_max.min}} to {{fact:x.hk.m4.within_max.max}} in the trained blocks, against {{fact:x.hk.m4.other_max.min}} to {{fact:x.hk.m4.other_max.max}} for the other document at the same two lengths. The same document is the more alike on average in {{fact:x.hk.m4.within_above_other}} of {{fact:x.hk.m4.comparisons}} combinations of block and distance. With random weights the same document is also the more alike ({{fact:x.hk.m4r.within_above_other}} of {{fact:x.hk.m4r.comparisons}}), and the average cosine along a document is higher than in the trained block in {{fact:x.hk.m4r.above_trained}} of {{fact:x.hk.m4r.comparisons}} combinations ({{fact:x.hk.m4r.within_max.min}} to {{fact:x.hk.m4r.within_max.max}} at {{fact:x.hk.m4.offset_max}} tokens apart).</p>
+    <figure class="live x-wide-fig" data-live="lines" data-src="assets/x/h1-layer-states.json#m4_init" data-height="240">
+      <div class="live-body"></div>
+      <figcaption><b>Plotted:</b> as the figure above, for {{fact:x.hk.random.models}} with random weights.</figcaption>
+    </figure>
+    <p class="x-read">In these two documents the random-weights answers mostly stay more alike along the text than the trained ones (a higher average cosine in {{fact:x.hk.m4r.above_trained}} of {{fact:x.hk.m4r.comparisons}} combinations).</p>
+    <p>This finding was checked less than the rest. The run's correctness checks are samples (<a href="#x-h1-layer-states-run">the run and its checks</a>). Of the extra prefix lengths this figure uses, none was in the next-step check's sample, and one was in the whole-model check's sample: length {{fact:x.hk.checks.g2_locality_cuts}} of document {{fact:x.hk.checks.g2_document}} (<code>SPEC_HANKEL.md</code>, section 9).</p>
+  </details>
 </details>
 
-<h3 class="x-finding" id="x-h1-layer-states-q6">Two models arrange the same prefixes alike, beyond a shuffled-documents baseline, and so do two random-weights models</h3>
-<p><span class="x-tag">post hoc</span> This comparison was added after the first results were seen, which is what the tag marks. Two models are compared through their prefix-by-prefix comparison tables for the same prefixes, at the same relative depth. The measure is alignment (linear CKA): the cosine between the two tables read as long vectors, measured from the average prefix, where 1 means the same table up to scale. The baseline is a re-pairing. One model's documents are reassigned at random, each document's whole sequence of prefixes moving together to another document's place (a draw may leave some documents where they were). {{fact:x.hk.m8.draws}} re-pairings were drawn.</p>
-<p>Every pair of trained models at every depth gives {{fact:x.hk.m8.D.TT.cells}} comparisons, and {{fact:x.hk.m8.D.TT.above}} of them align above the largest of their re-pairings: {{fact:x.hk.m8.D.TT.obs.min}} to {{fact:x.hk.m8.D.TT.obs.max}} against largest re-pairings of {{fact:x.hk.m8.D.TT.null_max.min}} to {{fact:x.hk.m8.D.TT.null_max.max}}. The one random-weights pair ({{fact:x.hk.m8.D.RR.models}}) does the same at {{fact:x.hk.m8.D.RR.above}} of {{fact:x.hk.m8.D.RR.cells}} depths, at {{fact:x.hk.m8.D.RR.obs.min}} to {{fact:x.hk.m8.D.RR.obs.max}} against {{fact:x.hk.m8.D.RR.null_max.min}} to {{fact:x.hk.m8.D.RR.null_max.max}}. Exceeding this baseline therefore does not need training. Whether training changes the amount of agreement is not settled by these runs.</p>
-<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_cross_D" data-height="250">
-  <div class="live-body"></div>
-  <figcaption><b>Plotted:</b> the alignment of two models' answer-table comparison tables at the same relative depth (measured from the average prefix, all modes), for each pair of trained models and for the random-weights pair (last panel). Orange dots are the two models on the same prefixes. Diamonds are the average and the largest alignment over {{fact:x.hk.m8.draws}} re-pairings.</figcaption>
-</figure>
-<p class="x-read">Every orange dot is above the diamond for the largest re-pairing at the same depth, in the trained pairs and in the random-weights pair. In the random-weights pair the re-pairings themselves already align highly.</p>
-<details class="x-more">
-  <summary>Every number, a second measure (Procrustes cosine), trained with random-weights models, and the end-of-prefix output <span class="x-count">(2 figures, 2 tables)</span></summary>
-  <p>The whole-table alignment (<code>SPEC_HANKEL.md</code> section 10, formula under <a href="#x-h1-layer-states-what">definitions and formulas</a>) was added because the comparison planned at the start, the overlap of the first few modes, could not be read in most cases (see the last collapsed section of this finding). The alignment uses the whole table, so no modes are picked. A direction the two tables share counts with the product of its two eigenvalues as weight. Large modes therefore count more one by one, and a high value alone does not show agreement in every direction.</p>
-  <p>The {{fact:x.hk.m8.draws}} re-pairings are a fresh set of draws of the same kind as in the earlier comparison. Each keeps the prefix lengths and each document's sequence of prefixes intact, which is why re-pairings can already align highly. The margin above the largest re-pairing is a comparison with a reference. It does not divide the alignment into a part due to documents and a part due to something else. The counts are of comparisons that reuse the same documents, depths and draws, so they are not independent tests.</p>
-  <p>For the answer table at the same relative depth, the trained pairs align at {{fact:x.hk.m8.D.TT.obs.min}} to {{fact:x.hk.m8.D.TT.obs.max}}, against re-pairing averages of {{fact:x.hk.m8.D.TT.null_mean.min}} to {{fact:x.hk.m8.D.TT.null_mean.max}} and largest values of {{fact:x.hk.m8.D.TT.null_max.min}} to {{fact:x.hk.m8.D.TT.null_max.max}}. The margin above the largest re-pairing is {{fact:x.hk.m8.D.TT.first.excess.min}} to {{fact:x.hk.m8.D.TT.first.excess.max}} in the first block and {{fact:x.hk.m8.D.TT.after.excess.min}} to {{fact:x.hk.m8.D.TT.after.excess.max}} after it. The random-weights pair aligns at {{fact:x.hk.m8.D.RR.obs.min}} to {{fact:x.hk.m8.D.RR.obs.max}}, against averages of {{fact:x.hk.m8.D.RR.null_mean.min}} to {{fact:x.hk.m8.D.RR.null_mean.max}} and largest values of {{fact:x.hk.m8.D.RR.null_max.min}} to {{fact:x.hk.m8.D.RR.null_max.max}} (margin {{fact:x.hk.m8.D.RR.excess.min}} to {{fact:x.hk.m8.D.RR.excess.max}}).</p>
-  <p>{{fact:x.hk.model.pythia}} with {{fact:x.hk.model.olmo}} is the one pair that exists both trained and with random weights. The random-weights pair aligns higher than the trained pair at {{fact:x.hk.m8.D.same.pythia_olmo.random_higher}} of {{fact:x.hk.m8.D.same.pythia_olmo.depths}} depths, yet the trained pair is further above its own largest re-pairing at {{fact:x.hk.m8.D.same.pythia_olmo.trained_further}} of {{fact:x.hk.m8.D.same.pythia_olmo.depths}}. The trained pair's re-pairings sit lower, so it has more room above them. A pair whose re-pairings already sit high has less, and the same raw difference means something different in the two cases. For these models and one random seed, this leaves open whether training changes the amount of agreement.</p>
-  <p>A trained model can also be compared with a random-weights one. There are {{fact:x.hk.m8.D.TR.cells}} such comparisons, including {{fact:x.hk.model.pythia}} and {{fact:x.hk.model.olmo}} each with its own random-weights version. In the first block, {{fact:x.hk.m8.D.TR.first.above}} of {{fact:x.hk.m8.D.TR.first.cells}} are above the largest re-pairing (margin {{fact:x.hk.m8.D.TR.first.excess.min}} to {{fact:x.hk.m8.D.TR.first.excess.max}}). After it, {{fact:x.hk.m8.D.TR.after.above}} of {{fact:x.hk.m8.D.TR.after.cells}} are. Across those {{fact:x.hk.m8.D.TR.after.cells}}, the alignment minus the largest re-pairing is only {{fact:x.hk.m8.D.TR.after.gap.min}} to {{fact:x.hk.m8.D.TR.after.gap.max}}.</p>
-  <p>The Procrustes cosine is a second measure: how well one model's prefix coordinates can be rotated onto the other's. Its re-pairings were computed only on each table's leading {{fact:x.hk.m8.modes}} modes, which hold {{fact:x.hk.m8.energy.D.min}} to {{fact:x.hk.m8.energy.D.max}} of the answer table's variation (rounded, and never all of it), so they are compared with the cosine on those same modes. That cosine is above its largest re-pairing in {{fact:x.hk.m8.D.TT.procrustes_above}} of {{fact:x.hk.m8.D.TT.cells}} trained-pair comparisons and {{fact:x.hk.m8.D.RR.procrustes_above}} of {{fact:x.hk.m8.D.RR.cells}} for the random-weights pair, as the alignment is. For a trained model with a random-weights one it is above in {{fact:x.hk.m8.D.TR.procrustes_above}} of {{fact:x.hk.m8.D.TR.cells}}, against {{fact:x.hk.m8.D.TR.above}} of {{fact:x.hk.m8.D.TR.cells}} for the alignment. Over all modes, with no re-pairing computed, the Procrustes cosine is {{fact:x.hk.m8.D.TT.procrustes.min}} to {{fact:x.hk.m8.D.TT.procrustes.max}} for trained pairs and {{fact:x.hk.m8.D.RR.procrustes.min}} to {{fact:x.hk.m8.D.RR.procrustes.max}} for the random-weights pair.</p>
-  <p>With the end-of-prefix output in place of the answer table, the alignment behaves erratically. This is an observation, and its cause is not established. Trained {{fact:x.hk.model.olmo}}'s blocks {{fact:x.hk.m8.olmo_middle.blocks}} align only {{fact:x.hk.m8.out_x.olmo_mid_others.min}} to {{fact:x.hk.m8.out_x.olmo_mid_others.max}} with {{fact:x.hk.m8.out_x.olmo_mid_others.names}} at the same depths. These are the blocks where its own answer table and output align near zero. With trained {{fact:x.hk.model.pythia}} at those depths ({{fact:x.hk.m8.out_x.olmo_pythia.depths}}) the alignment is {{fact:x.hk.m8.out_x.olmo_pythia.obs.min}} to {{fact:x.hk.m8.out_x.olmo_pythia.obs.max}}, and the largest of the {{fact:x.hk.m8.draws}} re-pairings matches it to two decimals at all three, although the re-pairings average only {{fact:x.hk.m8.out_x.olmo_pythia.null_mean.min}} to {{fact:x.hk.m8.out_x.olmo_pythia.null_mean.max}}. {{fact:x.hk.m8.out_x.olmo_pythia.reach}} re-pairings respectively reach the observed value. A high alignment need not describe most prefixes, and where this one comes from was not examined. Over all comparisons of the end-of-prefix output at the same relative depth, trained pairs are above the largest re-pairing in {{fact:x.hk.m8.out.TT.above}} of {{fact:x.hk.m8.out.TT.cells}} and the random-weights pair in {{fact:x.hk.m8.out.RR.above}} of {{fact:x.hk.m8.out.RR.cells}}. The Procrustes cosine on the leading {{fact:x.hk.m8.modes}} modes (which hold {{fact:x.hk.m8.energy.out.min}} to {{fact:x.hk.m8.energy.out.max}} of the output's variation) is above its largest re-pairing in {{fact:x.hk.m8.out.TT.procrustes_above}} of {{fact:x.hk.m8.out.TT.cells}} trained-pair comparisons.</p>
-  <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m8_summary">
-    <div class="live-body"></div>
-    <figcaption>Every whole-table comparison at the same relative depth, by what is compared (the answer table or the end-of-prefix output) and kind of pair: how many are above the largest of the {{fact:x.hk.m8.draws}} re-pairings (for the alignment, and for the Procrustes cosine on the leading {{fact:x.hk.m8.modes}} modes), the ranges of the alignment and of the re-pairings' average and largest values, and the margin where above.</figcaption>
-  </figure>
-  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_cross_D_TR" data-height="240">
-    <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> as the figure above, for each trained model with each random-weights model ({{fact:x.hk.model.pythia}} and {{fact:x.hk.model.olmo}} each also with its own random-weights version).</figcaption>
-  </figure>
-  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m8_cross_out" data-height="240">
-    <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> as the figure above with the end-of-prefix output in place of the answer table, for every pair: the trained pairs, the random-weights pair, then trained with random-weights models.</figcaption>
-  </figure>
-  <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m8_cells_table">
-    <div class="live-body"></div>
-    <figcaption>Every pair of models and relative depth, for the answer table and for the end-of-prefix output: the alignment with its re-pairings, the Procrustes cosine on the leading {{fact:x.hk.m8.modes}} modes with its own re-pairings, and the Procrustes cosine over all modes, which has no re-pairings.</figcaption>
-  </figure>
-</details>
-<details class="x-more">
-  <summary>The comparison planned at the start: overlap of the first few modes, which mostly cannot be read <span class="x-count">(5 figures, 1 table)</span></summary>
-  <p>The study first specified a different comparison between models: the overlap of the spaces spanned by the first {{fact:x.hk.m6s.ranks}} modes, against {{fact:x.hk.null_draws}} re-pairings of documents. It cuts the same comparison tables at a fixed number of modes, so it is a second look at the same data and adds no separate evidence. An overlap cannot be read when the modes on either side of the cutoff are nearly equal (the rule is given under the finding on probes). At the same relative depth and measured from the average prefix, {{fact:x.hk.m6s.TT.average.unflagged}} of {{fact:x.hk.m6s.TT.average.cells}} comparisons of trained pairs can be read, and all {{fact:x.hk.m6s.TT.average.above_max}} are above the largest re-pairing (overlap {{fact:x.hk.m6s.TT.average.overlap.min}} to {{fact:x.hk.m6s.TT.average.overlap.max}}, against largest re-pairings of {{fact:x.hk.m6s.TT.average.null_max.min}} to {{fact:x.hk.m6s.TT.average.null_max.max}}). For a trained with a random-weights model, {{fact:x.hk.m6s.TR.average.unflagged}} of {{fact:x.hk.m6s.TR.average.cells}} can be read and {{fact:x.hk.m6s.TR.average.above_max}} are above it. For the two random-weights models, none of {{fact:x.hk.m6s.RR.average.cells}} can be read. Measured from the empty prefix, the random-weights pair has {{fact:x.hk.m6s.RR.given.unflagged}} readable comparisons, each above its own largest re-pairing: {{fact:x.hk.m6s.RR.given.readable_list}}. Over every pair of blocks (not only the same relative depth), both reference points and the three numbers of modes, the readable comparisons above the largest re-pairing are {{fact:x.hk.m6g.TT.above_max}} of {{fact:x.hk.m6g.TT.unflagged}} for trained pairs (of {{fact:x.hk.m6g.TT.cells}} comparisons in all), {{fact:x.hk.m6g.TR.above_max}} of {{fact:x.hk.m6g.TR.unflagged}} for a trained with a random-weights model (of {{fact:x.hk.m6g.TR.cells}}), and {{fact:x.hk.m6g.RR.above_max}} of {{fact:x.hk.m6g.RR.unflagged}} for the random-weights pair (of {{fact:x.hk.m6g.RR.cells}}).</p>
-  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_D_dot_average_trained" data-height="250">
-    <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> for each pair of trained models at the same relative depth: the overlap of the first {{fact:x.hk.rank}} modes on the same prefixes (orange, hollow where it cannot be read), beside the average and the largest overlap over {{fact:x.hk.null_draws}} re-pairings of documents (diamonds) and the average after shuffling prefixes freely.</figcaption>
-  </figure>
-  <p class="x-read">Only the filled orange dots are read, and each is above the diamond for the largest re-pairing at the same depth. The re-pairings stay far above freely shuffled prefixes because each keeps whole documents together.</p>
-  <figure class="live x-table" data-live="table" data-src="assets/x/h1-layer-states.json#m6_summary">
-    <div class="live-body"></div>
-    <figcaption>Every comparison at the same relative depth, by kind of pair, reference point and number of modes: how many can be read, and how many of those are above the largest of the {{fact:x.hk.null_draws}} re-pairings.</figcaption>
-  </figure>
-  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_twin" data-height="240">
-    <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> as the figure above, for {{fact:x.hk.model.pythia}} and {{fact:x.hk.model.olmo}}, each trained model with its own random-weights version.</figcaption>
-  </figure>
-  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_D_dot_average_init" data-height="240">
-    <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> as the figure above, for the two random-weights models, measured from the average prefix. Every comparison is hollow, so none is read.</figcaption>
-  </figure>
-  <figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m6_D_dot_given_init" data-height="240">
-    <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> the same, measured from the empty prefix.</figcaption>
-  </figure>
-  <figure class="live x-wide-fig" data-live="heatmap" data-src="assets/x/h1-layer-states.json#m6grid_trained">
-    <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> the overlap of the first {{fact:x.hk.rank}} modes for every pair of blocks of two trained models (measured from the average prefix). A cross marks a cell that cannot be read. Hovering gives the largest re-paired value.</figcaption>
-  </figure>
-  <p class="x-read">The heatmap is for reference. One further result is not shown in it. The average answer at each prefix length, averaged over documents, traces a path that is alike in every pair of models and weights. Comparing the first four modes of those {{fact:x.hk.cuts_per_document}} averages (measured from the empty prefix, at the same relative depth), {{fact:x.hk.m6.cut_average.n}} of {{fact:x.hk.m6.cut_average.cells}} comparisons can be read, every one of the {{fact:x.hk.m6.cut_average.pairs}} pairs has some, and the overlaps are {{fact:x.hk.m6.cut_average.min}} to {{fact:x.hk.m6.cut_average.max}}.</p>
-</details>
-
-<h3 class="x-finding" id="x-h1-layer-states-q2">How much of what a block adds depends on the prefix: from almost nothing to more than half</h3>
-<p>What a block adds for a probe is its output minus that input. In the trained blocks, {{fact:x.hk.m2.share.min}} to {{fact:x.hk.m2.share.max}} of what is added differs between prefixes, and the rest is the same for every prefix. The share is under 1% in the last blocks of {{fact:x.hk.model.pythia}} and {{fact:x.hk.model.mamba}}.</p>
-<figure class="live x-wide-fig" data-live="points" data-src="assets/x/h1-layer-states.json#m2" data-height="240">
-  <div class="live-body"></div>
-  <figcaption><b>Plotted:</b> the share of what the block adds that differs between two prefixes drawn at random, by relative depth of the block (one colour per model, circles trained, diamonds random weights). Left: over all prefixes. Right: only between prefixes of the same length.</figcaption>
-</figure>
-<p class="x-read">In some blocks the prefix changes a large part of what the block adds. In {{fact:x.hk.m2.below_1pct}} it changes almost none ({{fact:x.hk.m2.below_1pct_where}}), although the small part that does change still separates documents, as the answer-table series in the first finding's figure shows.</p>
-<details class="x-more">
-  <summary>The largest share in each model, and random weights</summary>
-  <p>The share is one ratio per block, taken over all probes and prefixes. What does not differ between prefixes is the probe's average over these prefixes. The share is under 1% in {{fact:x.hk.m2.below_1pct}} trained blocks. The largest per model are {{fact:x.hk.m2.pythia.max}} in {{fact:x.hk.model.pythia}} (block {{fact:x.hk.m2.pythia.max_block}}), {{fact:x.hk.m2.mamba.max}} in {{fact:x.hk.model.mamba}} (block {{fact:x.hk.m2.mamba.max_block}}) and {{fact:x.hk.m2.olmo.max}} in {{fact:x.hk.model.olmo}} (block {{fact:x.hk.m2.olmo.max_block}}). With random weights it is {{fact:x.hk.m2.random.pythia.min}} to {{fact:x.hk.m2.random.pythia.max}} in {{fact:x.hk.model.pythia}} and {{fact:x.hk.m2.random.olmo.min}} to {{fact:x.hk.m2.random.olmo.max}} in {{fact:x.hk.model.olmo}}.</p>
-</details>
-
-<h3 class="x-finding" id="x-h1-layer-states-q3">Prefixes a few tokens apart get similar answers, in two documents looked at closely</h3>
-<p>The first two documents were measured at every length up to {{fact:x.hk.dense_max}} tokens. In the trained blocks, the answer rows of two prefixes one token apart have an average cosine of {{fact:x.hk.m4.within_1.min}} to {{fact:x.hk.m4.within_1.max}} (measured from the empty prefix). Two prefixes of the same document are more alike on average than prefixes of the two documents at the same two lengths, in all {{fact:x.hk.m4.comparisons}} combinations of block and distance.</p>
-<figure class="live x-wide-fig" data-live="lines" data-src="assets/x/h1-layer-states.json#m4" data-height="240">
-  <div class="live-body"></div>
-  <figcaption><b>Plotted:</b> trained weights, the first two documents: the average cosine between the answer rows of two prefixes, against the number of tokens between their lengths, at three depths. Solid lines with dots compare two prefixes of the same document. Dotted lines compare one prefix from each document, at the same two lengths.</figcaption>
-</figure>
-<p class="x-read">The gap to the dotted line is how much more alike two prefixes of one text are than prefixes of two texts at the same lengths. Two prefixes of one text share their opening words, content and history, and nothing was removed to correct for that.</p>
-<details class="x-more">
-  <summary>The ranges in full, random weights, and how much of this was checked <span class="x-count">(1 figure)</span></summary>
-  <p>These cosines are measured from the empty prefix, so the large common direction can raise them. At {{fact:x.hk.m4.offset_max}} tokens apart, the average cosine within a document is {{fact:x.hk.m4.within_max.min}} to {{fact:x.hk.m4.within_max.max}} in the trained blocks, against {{fact:x.hk.m4.other_max.min}} to {{fact:x.hk.m4.other_max.max}} for the other document at the same two lengths. The same document is the more alike on average in {{fact:x.hk.m4.within_above_other}} of {{fact:x.hk.m4.comparisons}} combinations of block and distance. With random weights the same document is also the more alike ({{fact:x.hk.m4r.within_above_other}} of {{fact:x.hk.m4r.comparisons}}), and the average cosine along a document is higher than in the trained block in {{fact:x.hk.m4r.above_trained}} of {{fact:x.hk.m4r.comparisons}} combinations ({{fact:x.hk.m4r.within_max.min}} to {{fact:x.hk.m4r.within_max.max}} at {{fact:x.hk.m4.offset_max}} tokens apart).</p>
-  <figure class="live x-wide-fig" data-live="lines" data-src="assets/x/h1-layer-states.json#m4_init" data-height="240">
-    <div class="live-body"></div>
-    <figcaption><b>Plotted:</b> as the figure above, for {{fact:x.hk.random.models}} with random weights.</figcaption>
-  </figure>
-  <p class="x-read">In these two documents the random-weights answers mostly stay more alike along the text than the trained ones (a higher average cosine in {{fact:x.hk.m4r.above_trained}} of {{fact:x.hk.m4r.comparisons}} combinations).</p>
-  <p>This finding was checked less than the rest. The run's correctness checks are samples (<a href="#x-h1-layer-states-run">the run and its checks</a>). Of the extra prefix lengths this figure uses, none was in the next-step check's sample, and one was in the whole-model check's sample: length {{fact:x.hk.checks.g2_locality_cuts}} of document {{fact:x.hk.checks.g2_document}} (<code>SPEC_HANKEL.md</code>, section 9).</p>
-</details>
-
-<h3 id="x-h1-layer-states-not">What this does not show</h3>
+<h3 id="x-h1-layer-states-not">Limits</h3>
 <ul class="x-caveats">
-  <li>Only one step ahead is tested. Each probe is a single next input, an activation from another document placed after the prefix, and natural continuations were not tried. The mode counts describe this table of one-step answers. They do not measure how much a block remembers, and whatever affects only later steps is invisible here.</li>
-  <li>The sample is small: {{fact:x.hk.documents}} documents and {{fact:x.hk.probes}} probes, in two sets. The number of modes needed for 90% is bounded by the number of prefixes. The correctness checks covered samples of prefixes. Of the extra prefixes used in the two-document finding, one was in the whole-model check's sample and none in the next-step check's.</li>
-  <li>The three models differ in width, size, training data and kind of block (attention in {{fact:x.hk.model.pythia}} and {{fact:x.hk.model.olmo}}, a recurrent mixer in {{fact:x.hk.model.mamba}}). A difference between them cannot be put down to any one of these.</li>
-  <li>Random weights are one seed of each configuration, and they change the inputs to the block, the probes and the block at once. A comparison of trained with random weights is a comparison with this seed, and the effect of training one block alone was not measured. There is no random-weights {{fact:x.hk.model.mamba}}. Why random weights put a larger share of the variation between documents is not known. A related observation: in the two documents looked at closely, the random-weights answers mostly stay more alike along the text than the trained ones.</li>
-  <li>When two neighbouring modes hold almost the same variation, which directions count as the first few can change with small changes in the sample. An overlap of the first few modes cut at such a point is not read (hollow points in the figures), and most are of this kind. The comparisons planned at the start therefore rest on the readable minority.</li>
-  <li>The whole-table comparisons (alignment and Procrustes cosine) were added after the first results were seen, because of that. Large modes count more in them one by one, so a high value does not show agreement in every direction. With the end-of-prefix output in place of the answer table, the alignment behaves erratically between models, for reasons not established. Their counts reuse the same documents, depths and random draws, so they are not independent tests.</li>
+  <li>Random weights are one seed per model, and they change the inputs, the probes and the block at once. The comparison is with that seed, in {{fact:x.hk.random.models}} only.</li>
+  <li>One step ahead, with {{fact:x.hk.probes}} imposed activations as probes. $n_{90}$ describes this sampled table and is capped by the number of prefixes. It does not measure how much a block remembers, and no noise floor was measured for it.</li>
+  <li>{{fact:x.hk.documents}} documents, and three models that differ in size, training data and kind of block at once.</li>
+  <li>Why random weights put more of the variation between documents is not known.</li>
 </ul>
 
 <h3>Reference</h3>
-
+<details class="x-more">
+  <summary>The measurement in words, and the idea behind it</summary>
+  <p>Two prefixes look the same to a block, one step ahead, if the block gives the same answer to every possible next input after them. Systems theory fixes the state of a system in this way, by its answers to all future inputs, arranged in a table with one row per past and one column per future (a Hankel matrix). This study fills in a small, one-step piece of that table for one block of a language model, using {{fact:x.hk.probes}} next inputs (the probes). Which prefixes count as different is then decided by the block's answers, and no similarity between texts is chosen by hand.</p>
+  <p>Another way to compare prefixes is by the end-of-prefix output: what the block gives at the last token of each prefix when the model simply reads the text. In trained blocks the two ways arrange the prefixes differently (<a href="#x-h1-layer-states-q5">shown below</a>).</p>
+  <ol class="xp-steps">
+    <li>
+      <svg class="xp-sketch" viewBox="0 0 160 96" role="img" aria-label="Sketch: a separator token and the first few tokens of a document form the prefix; the rest of the document is not read">
+        <g class="sk-cells"><rect class="sk-cur" x="12" y="36" width="17" height="17" rx="2"/><rect x="33" y="36" width="17" height="17" rx="2"/><rect x="54" y="36" width="17" height="17" rx="2"/><rect x="75" y="36" width="17" height="17" rx="2"/></g>
+        <path class="sk-ink" d="M98 27v35"/>
+        <path class="sk-mute sk-dash" d="M104 36h17v17h-17zM125 36h17v17h-17z"/>
+        <text x="52" y="27" text-anchor="middle">prefix</text><text x="123" y="27" text-anchor="middle">not read</text>
+        <text x="80" y="84" text-anchor="middle">separator, then t tokens</text>
+      </svg>
+      <strong>Take a prefix.</strong> A prefix is the opening of a document: a separator token (the model's end-of-text token) followed by the document's first $t$ tokens. The model reads the prefix as usual, and the activations that reach one of its blocks are recorded.
+    </li>
+    <li>
+      <svg class="xp-sketch" viewBox="0 0 160 96" role="img" aria-label="Sketch: the recorded inputs for the prefix, followed by one probe, go into the block, which gives one output vector">
+        <g class="sk-cells"><rect class="sk-cur" x="8" y="38" width="13" height="13" rx="2"/><rect x="24" y="38" width="13" height="13" rx="2"/><rect x="40" y="38" width="13" height="13" rx="2"/></g>
+        <rect class="sk-near" x="56" y="38" width="13" height="13" rx="2"/>
+        <path class="sk-mute" d="M73 44.5h11m-4-4 4 4-4 4"/>
+        <path class="sk-ink" d="M88 30h34v29h-34z"/>
+        <text x="105" y="48" text-anchor="middle">block</text>
+        <path class="sk-mute" d="M126 44.5h11m-4-4 4 4-4 4"/>
+        <rect class="sk-near" x="142" y="30" width="8" height="29" rx="2"/>
+        <text x="62" y="30" text-anchor="middle">probe</text>
+        <text x="80" y="84" text-anchor="middle">its answer to the probe</text>
+      </svg>
+      <strong>Add one probe and run the block alone.</strong> A probe is one more input placed after the prefix. It is an activation recorded at the same block from a different document, so it is a vector and not a token. The block is run by itself on the recorded inputs followed by the probe. Its output at that last position is its answer to the probe after this prefix.
+    </li>
+    <li>
+      <svg class="xp-sketch" viewBox="0 0 160 96" role="img" aria-label="Sketch: a table with one row per prefix and one column per probe, each entry a vector; one row is highlighted">
+        <g class="sk-cells">
+          <rect x="32" y="20" width="14" height="9"/><rect x="48" y="20" width="14" height="9"/><rect x="64" y="20" width="14" height="9"/><rect x="80" y="20" width="14" height="9"/><rect x="96" y="20" width="14" height="9"/><rect x="112" y="20" width="14" height="9"/>
+          <rect x="32" y="31" width="14" height="9"/><rect x="48" y="31" width="14" height="9"/><rect x="64" y="31" width="14" height="9"/><rect x="80" y="31" width="14" height="9"/><rect x="96" y="31" width="14" height="9"/><rect x="112" y="31" width="14" height="9"/>
+          <rect x="32" y="53" width="14" height="9"/><rect x="48" y="53" width="14" height="9"/><rect x="64" y="53" width="14" height="9"/><rect x="80" y="53" width="14" height="9"/><rect x="96" y="53" width="14" height="9"/><rect x="112" y="53" width="14" height="9"/>
+          <rect x="32" y="64" width="14" height="9"/><rect x="48" y="64" width="14" height="9"/><rect x="64" y="64" width="14" height="9"/><rect x="80" y="64" width="14" height="9"/><rect x="96" y="64" width="14" height="9"/><rect x="112" y="64" width="14" height="9"/>
+        </g>
+        <rect class="sk-near" x="32" y="42" width="14" height="9"/><rect class="sk-near" x="48" y="42" width="14" height="9"/><rect class="sk-near" x="64" y="42" width="14" height="9"/><rect class="sk-near" x="80" y="42" width="14" height="9"/><rect class="sk-near" x="96" y="42" width="14" height="9"/><rect class="sk-near" x="112" y="42" width="14" height="9"/>
+        <text x="79" y="13" text-anchor="middle">probes →</text>
+        <text x="80" y="88" text-anchor="middle">answer table: a row per prefix</text>
+      </svg>
+      <strong>Fill in the answer table.</strong> This is repeated for {{fact:x.hk.probes}} probes. From each answer, the block's answer to the same probe after the empty prefix (the separator token alone) is subtracted. Each prefix now has one row of the answer table, holding one vector per probe. The row says how that prefix changes the block's answers.
+    </li>
+    <li>
+      <svg class="xp-sketch" viewBox="0 0 160 96" role="img" aria-label="Sketch: prefixes drawn as dots on two axes, the first two modes (an illustration, not data)">
+        <path class="sk-line" d="M24 72h118M24 72V10"/>
+        <g class="sk-pts"><circle cx="46" cy="30" r="3"/><circle cx="56" cy="38" r="3"/><circle cx="50" cy="45" r="3"/><circle cx="64" cy="28" r="3"/><circle cx="104" cy="52" r="3"/><circle cx="116" cy="58" r="3"/><circle cx="110" cy="44" r="3"/><circle cx="124" cy="48" r="3"/><circle cx="84" cy="60" r="3"/></g>
+        <circle class="sk-near" cx="58" cy="20" r="3.4"/>
+        <text x="83" y="86" text-anchor="middle">mode 1</text><text x="14" y="42" text-anchor="middle" transform="rotate(-90 14 42)">mode 2</text>
+      </svg>
+      <strong>Compare the rows.</strong> Two prefixes are compared by the dot product of their rows, averaged over probes. The eigenvectors of that prefix-by-prefix comparison table are called modes here. They give every prefix coordinates, which the <a href="#layers">Layer states tab</a> plots for all three models side by side. Nothing is trained or fitted.
+    </li>
+  </ol>
+</details>
+<details class="x-more">
+  <summary>Terms</summary>
+  <dl class="x-terms">
+    <dt>Prefix</dt>
+    <dd>A separator token followed by the first $t$ tokens of a document. The empty prefix is the separator token alone. (The Layer states tab calls a prefix's length its "cut" and the empty prefix the "separator-only state".)</dd>
+    <dt>Block</dt>
+    <dd>One layer of a model, run on its own. It is a whole transformer layer (attention and MLP) in {{fact:x.hk.model.pythia}} and {{fact:x.hk.model.olmo}}, and a recurrent mixer in {{fact:x.hk.model.mamba}}.</dd>
+    <dt>Probe</dt>
+    <dd>A test input: an activation taken from another document and placed right after a prefix. In interpretability "probe" usually means a trained classifier. Nothing is trained here.</dd>
+    <dt>Answer table</dt>
+    <dd>One row per prefix and one group of columns per probe. A group holds the block's answer to that probe after that prefix, minus its answer to the same probe after the empty prefix.</dd>
+    <dt>End-of-prefix output</dt>
+    <dd>What the block gives at the last token of the prefix when the model simply reads the text, with no probe. The answer table is compared with it throughout.</dd>
+    <dt>Mode</dt>
+    <dd>An eigenvector of the prefix-by-prefix comparison table. Modes are numbered from the one holding the most variation.</dd>
+    <dt>Measured from the average prefix</dt>
+    <dd>The average row of the table is subtracted first, so zero is the average prefix and the modes describe how prefixes differ from one another (as in PCA). "Measured from the empty prefix" means the rows are used as they are. Distances between prefixes are the same either way.</dd>
+    <dt>Random weights</dt>
+    <dd>The same model configuration, freshly initialised with seed 0 and run on the same text. Everything is recomputed with it: the inputs reaching the block, the probes and the block.</dd>
+  </dl>
+</details>
+<details class="x-more">
+  <summary>All caveats</summary>
+  <ul>
+    <li>Only one step ahead is tested. Each probe is a single next input, an activation from another document placed after the prefix, and natural continuations were not tried. The mode counts describe this table of one-step answers. They do not measure how much a block remembers, and whatever affects only later steps is invisible here.</li>
+    <li>The sample is small: {{fact:x.hk.documents}} documents and {{fact:x.hk.probes}} probes, in two sets. The number of modes needed for 90% is bounded by the number of prefixes. The correctness checks covered samples of prefixes. Of the extra prefixes used in the two-document finding, one was in the whole-model check's sample and none in the next-step check's.</li>
+    <li>The three models differ in width, size, training data and kind of block (attention in {{fact:x.hk.model.pythia}} and {{fact:x.hk.model.olmo}}, a recurrent mixer in {{fact:x.hk.model.mamba}}). A difference between them cannot be put down to any one of these.</li>
+    <li>Random weights are one seed of each configuration, and they change the inputs to the block, the probes and the block at once. A comparison of trained with random weights is a comparison with this seed, and the effect of training one block alone was not measured. There is no random-weights {{fact:x.hk.model.mamba}}. Why random weights put a larger share of the variation between documents is not known. A related observation: in the two documents looked at closely, the random-weights answers mostly stay more alike along the text than the trained ones.</li>
+    <li>When two neighbouring modes hold almost the same variation, which directions count as the first few can change with small changes in the sample. An overlap of the first few modes cut at such a point is not read (hollow points in the figures), and most are of this kind. The comparisons planned at the start therefore rest on the readable minority.</li>
+    <li>The whole-table comparisons (alignment and Procrustes cosine) were added after the first results were seen, because of that. Large modes count more in them one by one, so a high value does not show agreement in every direction. With the end-of-prefix output in place of the answer table, the alignment behaves erratically between models, for reasons not established. Their counts reuse the same documents, depths and random draws, so they are not independent tests.</li>
+  </ul>
+</details>
 <details class="x-more" id="x-h1-layer-states-what">
   <summary>Definitions and formulas</summary>
   <div class="x-tablewrap">
@@ -297,6 +404,7 @@
     <tr><td>Answer</td><td>$R_{p,a} = F(x_0, \dots, x_t, a)$</td><td>$F$: one block, run on the activations $x_0 \dots x_t$ that reach it for prefix $p$ (the first $t$ tokens of a document, with $x_0$ the separator token), then on the probe $a$ as one more input. $R_{p,a}$ is its output at that last position, a vector of the model's width. Probes are activations recorded at the same block from other documents.</td><td>exp1/hankel.py: OneBlock, response_table</td></tr>
     <tr><td>Answer table</td><td>$D_{p,a} = R_{p,a} - R_{\varnothing,a}$</td><td>$R_{\varnothing,a}$: the answer to the same probe after the empty prefix (the separator token alone). Subtracting it changes no distance between prefixes. It only puts zero at the empty prefix.</td><td>exp1/hankel.py: response_table</td></tr>
     <tr><td>Comparison table</td><td>$K(p,p') = \frac{1}{P} \sum_a D_{p,a} \cdot D_{p',a}$</td><td>$P$ = {{fact:x.hk.probes}} probes. A plain dot product, with nothing learned. The code and the spec call this table a kernel.</td><td>exp1/hankel.py: grams</td></tr>
+    <tr><td>Notation at the top of the page</td><td>$\delta_{p,a}$, $K$</td><td>The top of the page writes $\delta_{p,a}$ for $D_{p,a}$ minus its average over prefixes, and $K$ for the centred table called $K^c$ below. Subtracting the answer after the empty prefix (the next row but one) makes no difference once the average is removed.</td><td></td></tr>
     <tr><td>Modes and coordinates</td><td>$K = U \Lambda U^\top$, and coordinate $k$ of prefix $p$ is $U_{pk}\sqrt{\lambda_k}$</td><td>$\lambda_1 \ge \lambda_2 \ge \dots$ are the eigenvalues. Mode $k$ is column $k$ of $U$, and a prefix's coordinate on it is scaled by $\sqrt{\lambda_k}$. Measured from the average prefix: the same with $K$ centred, so that zero is the average prefix.</td><td>exp1/hankel_analyze.py: eig, centre</td></tr>
     <tr><td>Share between documents (or lengths)</td><td>variation of the group averages (one per document, or one per prefix length) ÷ all variation</td><td>Measured from the average prefix. Random grouping into groups of the same sizes gives (groups − 1)/(prefixes − 1) on average.</td><td>exp1/hankel_analyze.py: unit_measures</td></tr>
     <tr><td>Overlap of two spaces</td><td>$\lVert U_r^\top U'^{}_r \rVert_F^2 / r$</td><td>The first $r$ modes of two comparison tables on the same prefixes. 1 means the same space, and unrelated spaces give about $r$/prefixes. It is not read (hollow marks, crosses; "flagged" in the code) when, in either table, modes $r$ and $r+1$ are within {{fact:x.hk.tie_pct}}% of each other in singular value, or $\lambda_r$ is numerically zero. The space a group of near-equal modes spans together can be stable, but which directions in it count as the first $r$ is sensitive to small changes.</td><td>exp1/hankel_analyze.py: overlap, degenerate</td></tr>

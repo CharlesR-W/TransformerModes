@@ -554,42 +554,59 @@ export function pairedChart(container, o) {
 
 // ---------- points with whiskers over categories (vertical), several series offset within each category
 // o: categories, series [{name, values, lo, hi, hollow [bool], color, marker}], refline {y, label}, ylabel, xlabel, fmt, yrange
+// o: categories, series [{name, short, color, values, marker ("diamond"), hollow[], lo[], hi[]}], yrange, ylabel, xlabel, fmt, refline {y,label},
+//    and, for charts read at a glance: yscale "log" (with yticks), connect (join a series' points), dodge false (no sideways
+//    offset between series; a number sets the offset in px), direct (name each series at its last point, from s.short or s.name), r (marker radius)
 export function pointChart(container, o) {
   const { wrap, W, H } = frame(container, o, 230);
-  const titled = o.ylabel && yTitleFits(o.ylabel, H);
-  const m = { l: titled ? 62 : 46, r: 8, t: 16, b: o.xlabel ? 36 : 22 };
+  const titled = o.ylabel && yTitleFits(o.ylabel, H), log = o.yscale === "log";
+  const names = o.direct ? o.series.map(s => s.short || s.name || "") : [];
+  const m = { l: titled ? 62 : 46, r: o.direct ? Math.min(110, 14 + 6.2 * Math.max(0, ...names.map(n => n.length))) : 8, t: 16, b: o.xlabel ? 36 : 22 };
   const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": o.title || o.ylabel || "points" }, wrap);
   const all = o.series.flatMap(s => [...s.values, ...(s.lo || []), ...(s.hi || [])]).concat(o.refline ? [o.refline.y] : []).filter(Number.isFinite);
   let [lo, hi] = o.yrange || (all.length ? [Math.min(...all), Math.max(...all)] : [-.1, .1]);
   if (!o.yrange) { const pad = (hi - lo) * .08 || .02; lo -= pad; hi += pad; }
-  const Y = scale("linear", lo, hi, H - m.b, m.t), vf = fmtOf(o.fmt);
-  yAxis(svg, m, W, H, Y, lo, hi, tickFmt(o.fmt), titled ? o.ylabel : null);
+  const Y = scale(log ? "log" : "linear", lo, hi, H - m.b, m.t), vf = fmtOf(o.fmt);
+  if (log) {
+    const g = el("g", { class: "grid" }, svg), yt = (o.yticks || [1, 10, 100, 1000, 10000]).filter(v => v >= lo && v <= hi);
+    for (const v of yt) { el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v) }, g); el("text", { x: m.l - 6, y: Y(v) + 3.5, "text-anchor": "end" }, svg).textContent = tickFmt(o.fmt)(v); }
+    if (titled) el("text", { x: 0, y: 0, "text-anchor": "middle", class: "ttl", transform: `translate(12,${(m.t + H - m.b) / 2}) rotate(-90)` }, svg).textContent = o.ylabel;
+  } else yAxis(svg, m, W, H, Y, lo, hi, tickFmt(o.fmt), titled ? o.ylabel : null);
   if (o.refline && o.refline.y >= lo && o.refline.y <= hi) {
     el("line", { x1: m.l, x2: W - m.r, y1: Y(o.refline.y), y2: Y(o.refline.y), class: "ref" }, svg);
-    if (o.refline.label) el("text", { x: m.l + 3, y: Y(o.refline.y) + 12, "text-anchor": "start", class: "reflab" }, svg).textContent = o.refline.label;
+    if (o.refline.label) el("text", { x: o.refline.align === "end" ? W - m.r - 3 : m.l + 3, y: Y(o.refline.y) + (o.refline.above ? -5 : 12), "text-anchor": o.refline.align === "end" ? "end" : "start", class: "reflab" }, svg).textContent = o.refline.label;
   }
-  const nc = o.categories.length, ns = o.series.length, band = (W - m.l - m.r) / nc, step = Math.min(12, band * .7 / Math.max(1, ns));
+  const nc = o.categories.length, ns = o.series.length, band = (W - m.l - m.r) / nc, step = o.dodge === false ? 0 : typeof o.dodge === "number" ? o.dodge : Math.min(12, band * .7 / Math.max(1, ns));
   o.categories.forEach((c, i) => el("text", { x: m.l + (i + .5) * band, y: H - m.b + 14, "text-anchor": "middle" }, svg).textContent = c);
   if (o.xlabel) el("text", { x: (m.l + W - m.r) / 2, y: H - 3, "text-anchor": "middle", class: "ttl" }, svg).textContent = o.xlabel;
-  const surf = css("--surface", "#fff");
+  const surf = css("--surface", "#fff"), R = o.r || 4.2, ends = [];
+  const X = (si, i) => m.l + (i + .5) * band + (si - (ns - 1) / 2) * step;
+  if (o.connect) o.series.forEach((s, si) => {
+    const pts = s.values.map((v, i) => Number.isFinite(v) ? `${X(si, i)},${Y(v)}` : null).filter(Boolean);
+    if (pts.length > 1) el("polyline", { points: pts.join(" "), fill: "none", stroke: s.color, "stroke-width": 1.8, "stroke-linejoin": "round", opacity: .75 }, svg);
+  });
   o.series.forEach((s, si) => {
     const g = el("g", {}, svg);
     s.values.forEach((v, i) => {
-      const cx = m.l + (i + .5) * band + (si - (ns - 1) / 2) * step;
+      const cx = X(si, i);
       if (!Number.isFinite(v)) return;
       if (s.lo && Number.isFinite(s.lo[i])) el("line", { x1: cx, x2: cx, y1: Y(s.lo[i]), y2: Y(s.hi[i]), stroke: s.color, "stroke-width": 1.4, opacity: .8 }, g);
-      const hollow = s.hollow && s.hollow[i], r = 4.2, cy = Y(v);
+      const hollow = s.hollow && s.hollow[i], r = R, cy = Y(v);
       const st = hollow ? { fill: surf, stroke: s.color, "stroke-width": 1.7 } : { fill: s.color, stroke: surf, "stroke-width": 1.2 };
       const shape = s.marker === "diamond" ? el("path", { d: `M${cx},${cy - r * 1.3}L${cx + r * 1.15},${cy}L${cx},${cy + r * 1.3}L${cx - r * 1.15},${cy}Z`, ...st }, g) : el("circle", { cx, cy, r, ...st }, g);
       shape.addEventListener("pointermove", ev => showTip(ev.clientX, ev.clientY, tipRows(`${o.xname || "memory "}${c(i)}`, [{ name: s.name, value: vf(v) + (s.lo && Number.isFinite(s.lo[i]) ? ` (5–95%: ${vf(s.lo[i])} to ${vf(s.hi[i])})` : "") + (hollow ? ` · ${o.hollowText || "ineligible"}` : ""), color: s.color }])));
       shape.addEventListener("pointerleave", hideTip);
+      if (o.direct) ends[si] = { x: cx, y: cy };
     });
   });
+  if (o.direct) {   // names at the last points, pushed apart so they do not overlap
+    const lab = ends.map((e, si) => e && names[si] ? { ...e, si, ty: e.y } : null).filter(Boolean).sort((a, b) => a.ty - b.ty);
+    for (let k = 1; k < lab.length; k++) if (lab[k].ty - lab[k - 1].ty < 13) lab[k].ty = lab[k - 1].ty + 13;
+    for (const l of lab) el("text", { x: l.x + R + 5, y: l.ty + 3.5, "text-anchor": "start", class: "direct" }, svg).textContent = names[l.si];
+  }
   function c(i) { return o.categories[i]; }
   return { svg };
 }
-
-// ---------- a plain table from data: columns [{label, sub}], rows [{cells: [{text, small, strong, muted, note, good, bad, tag}], cls, detail}]
 export function tableChart(container, o) {
   container.replaceChildren();
   const wrap = h("div", { class: "x-tablewrap" }), t = h("table", { class: "x-datatable" });

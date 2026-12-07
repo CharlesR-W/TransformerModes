@@ -319,3 +319,4 @@ table.x-decisions.x-groups tbody > tr > :nth-child(n+2) { font-weight: 400; }
 .xp p.x-read { font: 14px/1.5 var(--sans); color: var(--ink-2); margin: -4px 0 18px; }
 .xp p.x-read b { font-weight: 620; color: var(--fg); }
 .xp .xp-lede-depth { margin-top: 26px; }
+.chart-wrap text.direct { font-size: 11.5px; font-weight: 600; fill: var(--ink-2); }
