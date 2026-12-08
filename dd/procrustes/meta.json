@@ -1,0 +1,17 @@
+{
+ "schema": "depth-procrustes-v1",
+ "release_sha256": "3498d1dd9117b3d3c52733219c57627d1f6e8435f66f92afc478e94e7ef28874",
+ "depth_pack_meta_sha256": "0330646d9fcf76ab2f353068a880f60a6b35b7573adffd95566170ec33816803",
+ "code_sha256": "b66eb462ba5c2d73d791a419b3162b6ad14f34e582383284e1f578a6bfa6c915",
+ "spec_sha256": "d2fee592ab74b6251d1013dc1dd74ce307863a3b9b651205c05b0f8c307b4a6e",
+ "files": {
+  "facts.json": {
+   "bytes": 29151,
+   "sha256": "bc8480e6839e13fa4fcb6a82d6a2a63dcfae8f6f7e76b4ed50286a00712c9dbf"
+  },
+  "procrustes.json": {
+   "bytes": 818405,
+   "sha256": "b81a83b07b1d634c7f72c54370770e7f21a98b4152d25111e7cca2e1f3e1bd9e"
+  }
+ }
+}

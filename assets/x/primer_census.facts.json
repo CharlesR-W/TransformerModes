@@ -1,0 +1,197 @@
+{
+ "chance.own": {
+  "value": 0.031233106046073655,
+  "text": "3%",
+  "source": "analysis/geometry/pythia/cosine_C.json (d/ figures/e1) input site08, mask none, 1 − chance_origin[0]: share of a token's neighbours in its own text if they were drawn at random from the 57,343 other tokens of the 57,344"
+ },
+ "chance.own_1dp": {
+  "value": 0.031233106046073655,
+  "text": "3.1%",
+  "source": "analysis/geometry/pythia/cosine_C.json (d/ figures/e1) input site08, mask none, 1 − chance_origin[0]"
+ },
+ "chance.near": {
+  "value": 0.0021916985757384757,
+  "text": "0.2%",
+  "source": "analysis/geometry/pythia/cosine_C.json (d/ figures/e1) input site08, mask none, chance_origin[2]"
+ },
+ "own_over_chance": {
+  "value": 18.74518887745835,
+  "text": "19",
+  "source": "analysis/geometry/pythia/cosine_C.json (d/ figures/e1) input site08, mask none, memory none: (origin[1] + origin[2]) / (1 − chance_origin[0])"
+ },
+ "all.mem_none.far": {
+  "value": 0.45546259198869976,
+  "text": "46%",
+  "source": "analysis/geometry/pythia/cosine_C.json (d/ figures/e1) input site08, mask none, memory none, origin[1]"
+ },
+ "all.mem_2.far": {
+  "value": 0.493403570992606,
+  "text": "49%",
+  "source": "analysis/geometry/pythia/cosine_C.json (d/ figures/e1) input site08, mask none, memory 2, origin[1]"
+ },
+ "all.mem_8.far": {
+  "value": 0.5592441558837891,
+  "text": "56%",
+  "source": "analysis/geometry/pythia/cosine_C.json (d/ figures/e1) input site08, mask none, memory 8, origin[1]"
+ },
+ "all.mem_64.far": {
+  "value": 0.46784727913992746,
+  "text": "47%",
+  "source": "analysis/geometry/pythia/cosine_C.json (d/ figures/e1) input site08, mask none, memory 64, origin[1]"
+ },
+ "all.mem_whole.far": {
+  "value": 0.06839861188616071,
+  "text": "7%",
+  "source": "analysis/geometry/pythia/cosine_C.json (d/ figures/e1) input site08, mask none, memory whole, origin[1]"
+ },
+ "own_by_text.min": {
+  "value": 0.322021484375,
+  "text": "32%",
+  "source": "analysis/geometry/pythia/cosine_C.json (d/ figures/e1) input site08, mask none, memory none, origin_by_document: min over texts of (share_sums[1] + share_sums[2]) / queries"
+ },
+ "own_by_text.max": {
+  "value": 0.9875052315848214,
+  "text": "99%",
+  "source": "analysis/geometry/pythia/cosine_C.json (d/ figures/e1) input site08, mask none, memory none, origin_by_document: max over texts"
+ },
+ "passage.text": {
+  "value": 15,
+  "text": "15",
+  "source": "gen_primer_census.py PASSAGE_TEXT"
+ },
+ "passage.subset": {
+  "value": "Wikipedia (en)",
+  "text": "Wikipedia (en)",
+  "source": "d/ texts/c15 subset"
+ },
+ "passage.first": {
+  "value": 1230,
+  "text": "1,230",
+  "source": "gen_primer_census.py PASSAGE_FIRST"
+ },
+ "passage.last": {
+  "value": 1358,
+  "text": "1,358",
+  "source": "gen_primer_census.py PASSAGE_LAST"
+ },
+ "passage.tokens": {
+  "value": 129,
+  "text": "129",
+  "source": "PASSAGE_LAST − PASSAGE_FIRST + 1"
+ },
+ "passage.mem_none.other": {
+  "value": 0.390625,
+  "text": "39%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/none_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_none.far": {
+  "value": 0.48716085271317827,
+  "text": "49%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/none_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_none.near": {
+  "value": 0.1222141472868217,
+  "text": "12%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/none_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_none.own": {
+  "value": 0.609375,
+  "text": "61%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/none_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_2.other": {
+  "value": 0.27894864341085274,
+  "text": "28%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/2_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_2.far": {
+  "value": 0.5482073643410853,
+  "text": "55%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/2_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_2.near": {
+  "value": 0.17284399224806202,
+  "text": "17%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/2_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_2.own": {
+  "value": 0.7210513565891473,
+  "text": "72%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/2_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_8.other": {
+  "value": 0.06661821705426356,
+  "text": "7%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/8_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_8.far": {
+  "value": 0.6246366279069767,
+  "text": "62%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/8_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_8.near": {
+  "value": 0.3087451550387597,
+  "text": "31%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/8_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_8.own": {
+  "value": 0.9333817829457365,
+  "text": "93%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/8_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_64.other": {
+  "value": 0.0,
+  "text": "0%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/64_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_64.far": {
+  "value": 0.500484496124031,
+  "text": "50%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/64_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_64.near": {
+  "value": 0.499515503875969,
+  "text": "50%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/64_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_64.own": {
+  "value": 1.0,
+  "text": "100%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/64_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_whole.other": {
+  "value": 0.0,
+  "text": "0%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/whole_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_whole.far": {
+  "value": 0.0,
+  "text": "0%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/whole_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_whole.near": {
+  "value": 1.0,
+  "text": "100%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/whole_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "passage.mem_whole.own": {
+  "value": 1.0,
+  "text": "100%",
+  "source": "d/ neighbours/pythia/c15/cosine_C/site08/whole_none: mean over the passage's tokens of origin_counts / their sum"
+ },
+ "knn": {
+  "value": 64,
+  "text": "64",
+  "source": "d/ neighbours: the sum of a token's origin_counts (the same for every token of the passage at every memory)"
+ },
+ "near": {
+  "value": 64,
+  "text": "64",
+  "source": "gen_primer_census.py NEAR: the census's definition of 'near' in positions (SPEC.md), the cutoff between origins same_text_near and same_text_far"
+ },
+ "asset_kb": {
+  "value": 147,
+  "text": "147",
+  "source": "size of assets/primer/census/census.json"
+ }
+}

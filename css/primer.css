@@ -1,0 +1,244 @@
+/* Primer tab layout, scoped separately from the Viewer’s folded primer. */
+
+#primer-root {
+  --p-w: 1100px;          /* widest figures */
+  --p-text: 680px;        /* headlines and spoken comment */
+  --p-figure: 760px;    /* standard figures */
+  --p-gap: clamp(16px, 4vw, 24px);
+  max-width: calc(var(--p-w) + 2 * var(--p-gap));
+  margin: 0 auto;
+  padding: 0 var(--p-gap);
+  color: var(--fg);
+  font: 17px/1.6 var(--sans);
+  font-feature-settings: "cv11", "ss01";
+  overflow-wrap: break-word;
+}
+body[data-tab="primer"] .tabs-inner { max-width: calc(1100px + 48px); }
+body[data-tab="primer"] .foot { max-width: 1100px; }
+
+/* ---------- slides ---------- */
+#primer-root .pslide {
+  min-height: calc(100vh - var(--tabs-h));
+  min-height: calc(100svh - var(--tabs-h));
+  display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(48px, 9vh, 96px) 0;
+  border-top: 1px solid var(--line);
+}
+#primer-root .pslide.p-hero { border-top: 0; padding-top: clamp(16px, 3vh, 36px); justify-content: flex-start; }
+#primer-root .pslide > * { margin-top: 0; margin-bottom: 0; }
+#primer-root .pslide > h1, #primer-root .pslide > h2 { margin-bottom: 18px; }
+#primer-root .pslide > h1 { margin-bottom: 16px; }
+
+#primer-root .p-kicker {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+  font: 600 12.5px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--mute);
+  margin-bottom: 14px;
+}
+#primer-root .p-num { color: var(--mute-2); font-variant-numeric: tabular-nums; letter-spacing: .04em; margin-left: auto; font-weight: 500; }
+#primer-root .p-step { display: inline-flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+#primer-root .p-stepn { color: var(--accent); }
+
+/* steps of the argument: a heavier divider where a step begins, a dashed one between slides of the same step */
+#primer-root .pslide.p-stepstart { border-top: 2px solid color-mix(in srgb, var(--fg) 26%, transparent); }
+#primer-root .pslide.p-stepcont { border-top: 1px dashed var(--line); }
+#primer-root .pslide.p-stepcont .p-step { opacity: .75; }
+
+#primer-root h1, #primer-root h2 {
+  font-family: var(--serif); font-weight: 600; letter-spacing: -.012em; text-wrap: balance;
+  max-width: 24em; margin: 0 0 16px;
+}
+#primer-root h1 { font-size: clamp(30px, 4.6vw, 48px); line-height: 1.1; font-variation-settings: "opsz" 60; max-width: 19em; }
+#primer-root h2 { font-size: clamp(25px, 3.4vw, 36px); line-height: 1.18; font-variation-settings: "opsz" 48; }
+
+#primer-root .p-lede {
+  font: 400 clamp(19px, 2.2vw, 23px)/1.45 var(--serif); color: var(--ink-2); max-width: 34em;
+  margin-bottom: 28px; text-wrap: pretty;
+}
+#primer-root .p-talk {
+  max-width: var(--p-text); color: var(--ink-2); font-size: 18px; line-height: 1.6; text-wrap: pretty;
+  margin-bottom: 8px;
+}
+#primer-root .p-talk.p-after { margin-top: 18px; }
+#primer-root i { font-style: italic; }
+#primer-root b { font-weight: 640; color: var(--fg); }
+#primer-root a { text-underline-offset: 3px; }
+
+/* ---------- figures (the page owns .pfig and its caption; the script owns .pfig-body) ---------- */
+#primer-root .pfig { margin: 26px 0 0; width: 100%; max-width: var(--p-figure); min-width: 0; }
+#primer-root .pfig.p-wide { max-width: none; }
+#primer-root .pfig > figcaption {
+  margin-top: 12px; max-width: 74ch; color: var(--mute); font-size: 14px; line-height: 1.55; text-wrap: pretty;
+}
+#primer-root .pfig > figcaption b { color: var(--fg); }
+
+/* ---------- equations ---------- */
+#primer-root .p-eq { margin: 22px 0 6px; max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+#primer-root .p-eq .katex-display { margin: 0; padding: 6px 0; text-align: left; }
+#primer-root .p-eq .katex-display > .katex { text-align: left; font-size: 1.32em; }
+#primer-root .p-eq.p-eq-sm .katex-display > .katex { font-size: 1.08em; }
+#primer-root .p-eqkey { max-width: var(--p-text); font-size: 14.5px; color: var(--mute); margin-bottom: 18px; }
+#primer-root .p-eqkey .katex { font-size: 1.05em; color: var(--fg); }
+#primer-root .katex { font-size: 1.04em; }
+
+/* ---------- collapsed technical footnotes ---------- */
+#primer-root .p-note {
+  margin-top: 28px; max-width: 760px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface);
+}
+#primer-root .p-note > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px;
+  min-height: 48px; padding: 10px 16px; font: 560 15.5px/1.35 var(--sans); color: var(--fg); border-radius: var(--radius);
+}
+#primer-root .p-note > summary::-webkit-details-marker { display: none; }
+#primer-root .p-note > summary::before {
+  content: "+"; flex: none; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 99px;
+  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); color: var(--accent); font: 600 16px/1 var(--sans);
+}
+#primer-root .p-note[open] > summary::before { content: "\2212"; }
+#primer-root .p-note > summary::after {
+  content: "Footnote"; margin-left: auto; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--mute-2);
+}
+#primer-root .p-note > summary:hover { color: var(--accent); }
+#primer-root .p-note-body { padding: 4px 20px 18px 52px; font-size: 15.5px; line-height: 1.62; color: var(--ink-2); }
+#primer-root .p-note-body > p { margin: 0 0 12px; max-width: 66ch; }
+#primer-root .p-note-body > p:last-child { margin-bottom: 0; }
+#primer-root .p-cite { color: var(--mute); text-decoration-color: color-mix(in srgb, var(--mute) 45%, transparent); }
+#primer-root .p-cite:hover { color: var(--accent); }
+#primer-root .p-note .p-eq { margin: 8px 0 12px; }
+
+#primer-root .p-table { border-collapse: collapse; font-size: 14px; margin: 4px 0 14px; font-variant-numeric: tabular-nums; width: 100%; max-width: 560px; }
+#primer-root .p-table th, #primer-root .p-table td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; }
+#primer-root .p-table th:first-child { text-align: left; font-weight: 500; color: var(--ink-2); }
+#primer-root .p-table thead th { font-weight: 600; color: var(--fg); font-size: 13px; }
+
+/* ---------- hero and onward links ---------- */
+#primer-root .p-hero .pfig { margin-top: 4px; }
+#primer-root .p-hero .p-lede { margin-bottom: 18px; }
+#primer-root .p-next { margin-top: 22px !important; font-size: 16px; color: var(--mute); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+#primer-root .p-next a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--fg); font-weight: 560; }
+#primer-root .p-next a span { color: var(--accent); }
+#primer-root .p-next .p-or { color: var(--mute); }
+#primer-root .p-next a + .p-or + a { color: var(--mute); font-weight: 450; }
+
+/* ---------- references ---------- */
+#primer-root .p-refs { border-top: 1px solid var(--line); padding: 48px 0 24px; }
+#primer-root .p-refs h2 { font-size: 22px; margin-bottom: 14px; }
+#primer-root .p-refs ol { margin: 0; padding-left: 1.6em; display: grid; gap: 6px; max-width: 820px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+#primer-root .p-refs li::marker { color: var(--mute); font-variant-numeric: tabular-nums; }
+#primer-root .p-refs a { color: var(--mute); }
+
+/* ---------- progress rail: a quiet list of slides in the left margin on wide screens ---------- */
+#primer-root .p-rail { display: none; }
+@media (min-width: 1240px) {
+  #primer-root .p-rail {
+    display: block; position: fixed; top: calc(var(--tabs-h) / 2 + 50%); transform: translateY(-50%); z-index: 5;
+    left: calc((100vw - 1100px) / 2 - 46px); width: 28px;
+  }
+  #primer-root .p-rail ol { list-style: none; margin: 0; padding: 0; }
+  #primer-root .p-rail li.p-rail-step { margin-top: 12px; }
+  #primer-root .p-rail a {
+    display: flex; align-items: center; gap: 12px; min-height: 26px; color: var(--mute-2); font-size: 12.5px; line-height: 1.2;
+    text-decoration: none; transition: color .15s;
+  }
+  #primer-root .p-rail a::before {
+    content: ""; flex: none; width: 8px; height: 8px; margin-left: 10px; border-radius: 99px; background: var(--line);
+    transition: background .15s, transform .15s;
+  }
+  #primer-root .p-rail a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #primer-root .p-rail a:hover { color: var(--fg); }
+  #primer-root .p-rail a:hover::before { background: var(--mute); }
+  #primer-root .p-rail a[aria-current="step"] { color: var(--fg); }
+  #primer-root .p-rail a[aria-current="step"]::before { background: var(--accent); transform: scale(1.35); }
+}
+@media (min-width: 1560px) {
+  #primer-root .p-rail { left: calc((100vw - 1100px) / 2 - 210px); width: 180px; }
+  #primer-root .p-rail a span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+}
+/* ---------- hero legend: four short columns under the hero ---------- */
+#primer-root .pfig > figcaption.p-legend-cap { max-width: none; margin-top: 14px; }
+#primer-root .p-legend {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 22px;
+}
+#primer-root .p-legend li {
+  padding: 2px 0 2px 12px; border-left: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  font-size: 13.5px; line-height: 1.45; color: var(--mute);
+}
+#primer-root .p-legend b { color: var(--fg); font-weight: 600; }
+
+/* ---------- a finding: one short note beside its technique, the same weight whether it is good news or not ---------- */
+#primer-root .p-found {
+  margin-top: 22px; max-width: var(--p-text); padding: 2px 0 2px 16px;
+  border-left: 3px solid color-mix(in srgb, var(--fg) 30%, transparent);
+  font-size: 16px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty;
+}
+#primer-root .p-found-k {
+  display: block; margin-bottom: 2px;
+  font: 600 11.5px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--mute);
+}
+#primer-root .pfig + .p-eq { margin-top: 26px; }
+
+/* ---------- closing slide: three tab cards, the thumbnails, the label bridge ---------- */
+#primer-root .p-tabguide { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 22px; margin-top: 10px; }
+#primer-root .p-tabguide article {
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 14px 18px 16px;
+  font-size: 15px; line-height: 1.5; color: var(--ink-2);
+}
+#primer-root .p-tabguide h3 { margin: 0 0 8px; font: 600 19px/1.25 var(--serif); }
+#primer-root .p-tabguide h3 a { color: var(--fg); text-decoration: none; display: inline-flex; gap: 8px; min-height: 32px; align-items: center; }
+#primer-root .p-tabguide h3 a span { color: var(--accent); }
+#primer-root .p-tabguide h3 a:hover { color: var(--accent); }
+#primer-root .p-tabguide p { margin: 0 0 6px; }
+#primer-root .p-tabguide p.p-try { margin: 10px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); }
+#primer-root .p-tabguide + .pfig { margin-top: 22px; }
+
+#primer-root .p-bridge {
+  margin: 26px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 22px;
+  font-size: 14px; line-height: 1.45; color: var(--mute);
+}
+#primer-root .p-bridge::before {
+  content: "Labels the tabs use"; grid-column: 1 / -1;
+  font: 600 11.5px/1.3 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--mute);
+}
+#primer-root .p-bridge > div { padding-left: 12px; border-left: 2px solid var(--line); }
+#primer-root .p-bridge dt { color: var(--fg); font-weight: 600; }
+#primer-root .p-bridge dd { margin: 0; }
+
+#primer-root .p-caveat-list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 10px; max-width: var(--p-text); }
+#primer-root .p-caveat-list li { font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+#primer-root .p-caveat-list b { color: var(--fg); }
+#primer-root .p-cta-row { margin-top: 18px !important; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; }
+#primer-root .p-cta-2 { display: inline-flex; align-items: center; min-height: 44px; color: var(--mute); font-size: 15px; }
+#primer-root .p-cta-2:hover { color: var(--accent); }
+
+@media (max-width: 1000px) {
+  #primer-root .p-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #primer-root .p-tabguide { grid-template-columns: minmax(0, 1fr); }
+  #primer-root .p-bridge { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  #primer-root .p-legend, #primer-root .p-bridge { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #primer-root .p-found { font-size: 15.5px; }
+}
+
+/* ---------- narrower screens ---------- */
+@media (max-width: 600px) {
+  #primer-root { font-size: 16px; }
+  #primer-root .pslide { min-height: 0; padding: 48px 0 56px; }
+  #primer-root .pslide.p-hero { padding-top: 24px; }
+  #primer-root .p-talk { font-size: 16.5px; }
+  #primer-root .p-next { flex-direction: column; align-items: flex-start; gap: 0; }
+  #primer-root .p-next .p-or { display: none; }
+  #primer-root .p-next a { display: inline; padding: 10px 0; }
+  #primer-root .p-eq .katex-display > .katex { font-size: 1.08em; }
+  #primer-root .p-note-body { padding: 2px 16px 16px; }
+  #primer-root .p-note > summary { padding: 10px 12px; }
+  #primer-root .p-note > summary::after { display: none; }
+  #primer-root .p-table th, #primer-root .p-table td { padding: 6px 5px; }
+  #primer-root .p-table { font-size: 13px; }
+}
+
+@media (max-width: 640px) {
+  .tabs-inner .tablist a { padding-inline: 6px; }
+  .tabs-inner .tablist { max-width: 100%; overflow-x: auto; }
+}

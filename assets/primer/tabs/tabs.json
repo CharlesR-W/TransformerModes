@@ -1,0 +1,235 @@
+{
+ "made_by": "site/primer/export_tabs.py",
+ "date": "2026-12-07",
+ "viewport": {
+  "width": 1440,
+  "height": 1000
+ },
+ "tabs": {
+  "depth": {
+   "state_hash": "#depth?m=both&s=d08&t=tstar&x=1&y=2&c=text&o=none&fix=1&sq=0&lim=all&l=16.00&fit=pythia&fk=16",
+   "link": "#depth/dp-what?m=both&s=d08&t=tstar&x=1&y=2&c=text&o=none&fix=1&sq=0&lim=all&l=16.00&fit=pythia&fk=16",
+   "width": 1380,
+   "height": 774,
+   "images": {
+    "light": "depth-light.webp",
+    "dark": "depth-dark.webp"
+   },
+   "boxes": {
+    "plot": {
+     "x": 0.0196,
+     "y": 0.4311,
+     "w": 0.3623,
+     "h": 0.5617,
+     "clipped": false
+    },
+    "play": {
+     "x": 0.0196,
+     "y": 0.0512,
+     "w": 0.0667,
+     "h": 0.0468,
+     "clipped": false
+    },
+    "track": {
+     "x": 0.2297,
+     "y": 0.0265,
+     "w": 0.5217,
+     "h": 0.0963,
+     "clipped": false
+    },
+    "model": {
+     "x": 0.7833,
+     "y": 0.0914,
+     "w": 0.1957,
+     "h": 0.0371,
+     "clipped": false
+    },
+    "fit": {
+     "x": 0.7833,
+     "y": 0.3286,
+     "w": 0.1957,
+     "h": 0.0833,
+     "clipped": false
+    },
+    "set": {
+     "x": 0.7833,
+     "y": 0.167,
+     "w": 0.1957,
+     "h": 0.0356,
+     "clipped": false
+    }
+   },
+   "labels": {
+    "layer": "Layer 16",
+    "layer_sub": "output of block 16 of 16",
+    "model": "Both",
+    "set": "d08 · 8 texts, 2,048 tokens",
+    "set_hint": "256 tokens from each of 8 texts (c00–c07), 2,048 in all.",
+    "fit": "onto Pythia-1b",
+    "fit_modes": "first 16 modes",
+    "strength": "t*",
+    "x": "1",
+    "y": "2",
+    "colour": "text (document or sequence)",
+    "placed": "none (construction set only)",
+    "limits": "fit every token, each axis to its own mode"
+   }
+  },
+  "viewer": {
+   "state_hash": "#viewer?text=15&model=pythia&layer=8&memory=none&acc=C-none&pos=1336",
+   "link": "#viewer?text=15&model=pythia&layer=8&memory=none&acc=C-none&pos=1336",
+   "width": 1380,
+   "height": 951,
+   "images": {
+    "light": "viewer-light.webp",
+    "dark": "viewer-dark.webp"
+   },
+   "boxes": {
+    "token": {
+     "x": 0.4862,
+     "y": 0.5671,
+     "w": 0.047,
+     "h": 0.021,
+     "clipped": false
+    },
+    "key": {
+     "x": 0.671,
+     "y": 0.0978,
+     "w": 0.3188,
+     "h": 0.2408,
+     "clipped": false
+    },
+    "memory": {
+     "x": 0.5246,
+     "y": 0.0084,
+     "w": 0.2012,
+     "h": 0.0302,
+     "clipped": false
+    },
+    "card": {
+     "x": 0.671,
+     "y": 0.3491,
+     "w": 0.3188,
+     "h": 0.6509,
+     "clipped": true
+    }
+   },
+   "labels": {
+    "text": "15 · Wikipedia (en) · “Gödel's incompleteness theorems Gödel's inco…”",
+    "model": "Pythia-1b",
+    "layer": "8",
+    "memory": "none",
+    "memories": [
+     "none",
+     "2",
+     "8",
+     "64",
+     "whole"
+    ],
+    "settings": "One average removed",
+    "token": "Neumann",
+    "position": 1336,
+    "corners": [
+     "other texts",
+     "own text, far",
+     "own text, near"
+    ],
+    "card_counts": "Its 64 nearest neighbours: 3 in the same text within 64 positions, 28 in the same text further away, 33 in other texts."
+   }
+  },
+  "layers": {
+   "state_hash": "#layers?b=2&w=trained&o=average&x=1&y=2&c=cut&p=",
+   "link": "#layers/hk-controls?b=2&w=trained&o=average&x=1&y=2&c=cut&p=",
+   "width": 1380,
+   "height": 835,
+   "images": {
+    "light": "layers-light.webp",
+    "dark": "layers-dark.webp"
+   },
+   "boxes": {
+    "plot": {
+     "x": 0.0304,
+     "y": 0.486,
+     "w": 0.3072,
+     "h": 0.5078,
+     "clipped": false
+    },
+    "track": {
+     "x": 0.3197,
+     "y": 0.2593,
+     "w": 0.6484,
+     "h": 0.0389,
+     "clipped": false
+    },
+    "weights": {
+     "x": 0.0196,
+     "y": 0.0444,
+     "w": 0.1357,
+     "h": 0.0344,
+     "clipped": false
+    },
+    "colour": {
+     "x": 0.4844,
+     "y": 0.0444,
+     "w": 0.1307,
+     "h": 0.0344,
+     "clipped": false
+    }
+   },
+   "labels": {
+    "depth": "Depth ½: half way",
+    "blocks": "Pythia-160m block 6 · Mamba-130m block 12 · OLMo-1B block 8",
+    "weights": [
+     {
+      "v": "trained",
+      "label": "trained",
+      "on": true
+     },
+     {
+      "v": "init",
+      "label": "random weights",
+      "on": false
+     }
+    ],
+    "origin": [
+     {
+      "v": "given",
+      "label": "separator-only state",
+      "on": false
+     },
+     {
+      "v": "average",
+      "label": "average prefix",
+      "on": true
+     }
+    ],
+    "colour": [
+     {
+      "v": "doc",
+      "label": "document",
+      "on": false
+     },
+     {
+      "v": "cut",
+      "label": "cut position",
+      "on": true
+     }
+    ],
+    "x": "1",
+    "y": "2",
+    "plots": [
+     "Pythia-160m",
+     "Mamba-130m",
+     "OLMo-1B"
+    ],
+    "ticks": [
+     "0",
+     "¼",
+     "½",
+     "¾",
+     "last"
+    ]
+   }
+  }
+ }
+}

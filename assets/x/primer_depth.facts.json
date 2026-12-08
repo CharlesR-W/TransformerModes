@@ -1,0 +1,192 @@
+{
+ "hero.set": {
+  "text": "d08",
+  "value": "d08",
+  "source": "gen_primer_depth.py SET (the construction set drawn)"
+ },
+ "hero.tokens": {
+  "text": "2,048",
+  "value": 2048,
+  "source": "dd/meta.json sets[d08].n"
+ },
+ "hero.texts": {
+  "text": "8",
+  "value": 8,
+  "source": "dd/meta.json sets[d08].contexts, count"
+ },
+ "hero.tokens_per_text": {
+  "text": "256",
+  "value": 256,
+  "source": "dd/meta.json sets[d08].n / number of texts"
+ },
+ "hero.layers": {
+  "text": "17",
+  "value": 17,
+  "source": "dd/meta.json layers"
+ },
+ "hero.blocks": {
+  "text": "16",
+  "value": 16,
+  "source": "dd/meta.json layers - 1"
+ },
+ "hero.fit_k": {
+  "text": "16",
+  "value": 16,
+  "source": "gen_primer_depth.py FIT_K (the tab's default)"
+ },
+ "hero.axis_x": {
+  "text": "1",
+  "value": 1,
+  "source": "gen_primer_depth.py AXES"
+ },
+ "hero.axis_y": {
+  "text": "2",
+  "value": 2,
+  "source": "gen_primer_depth.py AXES"
+ },
+ "hero.default_layer": {
+  "text": "16",
+  "value": 16,
+  "source": "gen_primer_depth.py DEFAULT_LAYER"
+ },
+ "hero.fit.residual": {
+  "text": "0.48",
+  "value": 0.4769771174989497,
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].in_sample.ref_pythia.stacked (0 = identical coordinates, 2 = unrelated)"
+ },
+ "hero.fit.held_out": {
+  "text": "0.48",
+  "value": 0.48009062014347575,
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].held_out.ref_pythia.stacked"
+ },
+ "hero.fit.random": {
+  "text": "2.00",
+  "value": 1.9998438253599233,
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].random_matching.ref_pythia.mean.stacked (tokens matched at random, mean of 20 draws; the held-out protocol, so compare it with hero.fit.held_out, not with hero.fit.residual)"
+ },
+ "hero.fit.residual_layer0": {
+  "text": "1.03",
+  "value": 1.0251559322693804,
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].in_sample.ref_pythia.layers[0]"
+ },
+ "hero.fit.residual_default_layer": {
+  "text": "0.32",
+  "value": 0.32140712887021194,
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].in_sample.ref_pythia.layers[16]"
+ },
+ "hero.fit.residual_min": {
+  "text": "0.31",
+  "value": 0.30756246878701005,
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].in_sample.ref_pythia.layers, minimum"
+ },
+ "hero.fit.residual_min_layer": {
+  "text": "14",
+  "value": 14,
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].in_sample.ref_pythia.layers, layer of the minimum"
+ },
+ "hero.fit.weak_directions": {
+  "text": "1",
+  "value": 1,
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].n_weak_directions"
+ },
+ "hero.fit.flags": {
+  "text": "weak",
+  "value": "weak",
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].weak and .cuts_band_any"
+ },
+ "hero.fit.smallest_cosine": {
+  "text": "0.01",
+  "value": 0.010162254117879884,
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].singular_values[-1]"
+ },
+ "hero.fit.second_smallest_cosine": {
+  "text": "0.32",
+  "value": 0.319293965429752,
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].singular_values[-2]"
+ },
+ "hero.fit.largest_cosine": {
+  "text": "0.98",
+  "value": 0.9807350302666018,
+  "source": "procrustes.json records[set=d08, strength=tstar, k=16].singular_values[0]"
+ },
+ "overlap.lead.matched": {
+  "text": "0.65",
+  "value": 0.650467389569825,
+  "source": "dd/aggregates.json permutations.records[set=d08, panel=construction, cohort=in_set, strength=tstar].scores.16.matched.stacked"
+ },
+ "overlap.lead.same_piece": {
+  "text": "0.42",
+  "value": 0.41884925694880115,
+  "source": "dd/aggregates.json permutations.records[set=d08, panel=construction, cohort=in_set, strength=tstar].scores.16.within_id_and_cohort.mean[-1] (all layers stacked; mean of 20 draws)"
+ },
+ "overlap.lead.same_piece_min": {
+  "text": "0.41",
+  "value": 0.41053388376800914,
+  "source": "dd/aggregates.json permutations.records[set=d08, panel=construction, cohort=in_set, strength=tstar].scores.16.within_id_and_cohort.minimum[-1]"
+ },
+ "overlap.lead.same_piece_max": {
+  "text": "0.43",
+  "value": 0.43233577409939195,
+  "source": "dd/aggregates.json permutations.records[set=d08, panel=construction, cohort=in_set, strength=tstar].scores.16.within_id_and_cohort.maximum[-1]"
+ },
+ "overlap.lead.random": {
+  "text": "0.004",
+  "value": 0.004125967058104378,
+  "source": "dd/aggregates.json permutations.records[set=d08, panel=construction, cohort=in_set, strength=tstar].scores.16.free.mean[-1] (mean of 20 draws)"
+ },
+ "overlap.lead.in_place": {
+  "text": "39%",
+  "value": 0.39404296875,
+  "source": "rows.json sets.d08 with texts.json ids: distinct word pieces / tokens (the expected share a reordering within word pieces leaves in place; entry D1's q3.fixed derivation)"
+ },
+ "overlap.lead.can_move": {
+  "text": "73%",
+  "value": 0.732421875,
+  "source": "dd/aggregates.json permutations.records[set=d08, panel=construction, cohort=in_set, strength=tstar].movable_share (tokens whose word piece occurs more than once)"
+ },
+ "overlap.draws": {
+  "text": "20",
+  "value": 20,
+  "source": "dd/aggregates.json permutations.n_draws"
+ },
+ "overlap.sets_shown": {
+  "text": "9",
+  "value": 9,
+  "source": "document sets whose 16-mode cutoff is not flagged (scores.16.matched.cuts_band false)"
+ },
+ "overlap.flagged_sets": {
+  "text": "doc00",
+  "value": "doc00",
+  "source": "sets with scores.16.matched.cuts_band true"
+ },
+ "overlap.shown.matched_min": {
+  "text": "0.62",
+  "value": 0.6209310584840506,
+  "source": "matched.stacked, minimum over the document sets shown"
+ },
+ "overlap.shown.matched_max": {
+  "text": "0.72",
+  "value": 0.7192775591983054,
+  "source": "matched.stacked, maximum over the document sets shown"
+ },
+ "overlap.shown.same_piece_min": {
+  "text": "0.37",
+  "value": 0.36531428278133127,
+  "source": "within_id_and_cohort.mean[-1], minimum over the document sets shown"
+ },
+ "overlap.shown.same_piece_max": {
+  "text": "0.54",
+  "value": 0.5393547849842572,
+  "source": "within_id_and_cohort.mean[-1], maximum over the document sets shown"
+ },
+ "overlap.shown.in_place_min": {
+  "text": "25%",
+  "value": 0.24523693209574987,
+  "source": "distinct word pieces / tokens, minimum over the document sets shown"
+ },
+ "overlap.shown.in_place_max": {
+  "text": "52%",
+  "value": 0.51611328125,
+  "source": "distinct word pieces / tokens, maximum over the document sets shown"
+ }
+}

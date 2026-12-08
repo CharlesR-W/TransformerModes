@@ -1,0 +1,32 @@
+/* Primer figure internals. Page layout and captions live in primer.css. */
+#primer-root .pfig-body {
+  --pf-height: clamp(170px, 24vw, 276px);
+  position: relative;
+  min-height: var(--pf-height);
+  font: 14px/1.45 var(--sans);
+  color: var(--fg);
+}
+#primer-root .pfig[data-playback] .pfig-body { min-height: calc(var(--pf-height) + 52px); }
+#primer-root .pfig-body:not(:has(*)) {
+  display: grid; place-items: center; color: var(--mute);
+  border: 1px dashed var(--line); border-radius: var(--radius);
+}
+#primer-root .pf-plot {
+  display: block; width: 100%; height: var(--pf-height);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+}
+#primer-root .pf-guide { stroke: var(--line); }
+#primer-root .pf-point { fill: var(--accent); stroke: var(--surface); stroke-width: 2; cursor: pointer; }
+#primer-root .pf-point[data-active] { stroke: var(--fg); stroke-width: 3; }
+#primer-root .pf-readout {
+  position: absolute; left: 12px; bottom: 8px; margin: 0; color: var(--ink-2); pointer-events: none;
+}
+
+#primer-root .pf-bar { display: flex; align-items: center; gap: 14px; margin: 0 0 12px; }
+#primer-root .pf-btn {
+  font: 600 13.5px var(--sans); min-height: 40px; min-width: 84px; padding: 0 16px;
+  border-radius: 99px; border: 1px solid var(--accent); background: var(--accent); color: var(--bg);
+  cursor: pointer; white-space: nowrap;
+}
+#primer-root .pf-btn:hover { background: color-mix(in srgb, var(--accent) 86%, var(--fg)); }
+#primer-root .pf-range { flex: 1; min-width: 0; margin: 0; height: 28px; accent-color: var(--accent); cursor: pointer; }
