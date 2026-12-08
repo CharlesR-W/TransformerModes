@@ -320,12 +320,8 @@ async function hero(figure, body) {
   const readout = tokenReadout(data);
   const legend = textLegend(data, state, () => paint());
   const note = el("p", "pd-note");
-  const caveats = [fit.weak ? `${fit.weak_directions} of the ${fit.k} fitted directions ${fit.weak_directions === 1 ? "has" : "have"} almost no counterpart in the other model, so that part of the rotation is poorly determined` : "",
-    fit.cuts_band ? `the first ${fit.k} modes cut a group of near-tied modes, so the rotation is not stable` : ""].filter(Boolean);
   note.textContent = `The ring is the same token in both maps; the line is its path from layer 0 (the open square). `
-    + `Point at or tap any dot to follow that token (keyboard: arrow keys on a map). `
-    + `What the rotation leaves on tokens held out from its fit: ${num(fit.held_out)}, where 0 would be identical maps and tokens matched at random give ${num(fit.random)}${caveats.length ? `; ${caveats.join("; ")}` : ""}. `
-    + `Between layers the dots slide in straight lines, for the eye only.`;
+    + `Point at or tap any dot to follow that token (keyboard: arrow keys on a map). Between layers the dots slide in straight lines, for the eye only.`;
   body.append(bar, legend, plots, readout.node, note);
 
   let palette = readPalette(body), frame = 0, timer = 0, untouched = true;

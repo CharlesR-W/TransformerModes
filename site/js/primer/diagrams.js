@@ -463,7 +463,7 @@ async function lags(figure, body) {
   const root = el("div", "dg dg-lags"); body.append(root);
   root.append(el("p", "dg-title", rich(`Two passages, lined up at their last tokens. Tokens the same number of steps back (the same lag $s$) are compared by the dot product of their vectors $y$, and the memory setting decides how fast a comparison’s weight fades with the lag.`)));
   const bar = el("div", "dg-ctl"); bar.append(el("span", "dg-ctlname", "Memory $m$".replace("$m$", tex("m")))); root.append(bar);
-  segmented(bar, mems.map(m => m === "none" ? "none" : m === "whole" ? "whole past" : m), i => { pick = i; update(); }, pick, "Memory");
+  segmented(bar, mems.map(m => m === "none" ? "none" : m === "whole" ? "whole past" : `about ${m}`), i => { pick = i; update(); }, pick, "Memory");
   const st = stage(root);
   const sum = el("p", "dg-sum"); root.append(sum);
   const out = el("p", "dg-readout"); out.setAttribute("aria-live", "polite"); root.append(out);

@@ -215,5 +215,10 @@ def run(out: Path, xdir: Path, assets: Path):
         src = f"d/ neighbours/{MODEL}/c{PASSAGE_TEXT:02d}/cosine_{CENTRING}/site{SITE:02d}/{mem}_{MASK}: mean over the passage's tokens of origin_counts / their sum"
         for name, x in (("other", v[0]), ("far", v[1]), ("near", v[2]), ("own", v[1] + v[2])):
             fact(f"passage.mem_{mem}.{name}", float(x), src, pct=True)
+    ks = {int(k) for mem in MEMORIES for k in np.asarray(per_memory[mem]["counts"]).sum(1)}
+    if len(ks) != 1:
+        raise ValueError(f"tokens of the passage have different numbers of counted neighbours: {sorted(ks)}")
+    fact("knn", ks.pop(), "d/ neighbours: the sum of a token's origin_counts (the same for every token of the passage at every memory)")
+    fact("near", NEAR, "gen_primer_census.py NEAR: the census's definition of 'near' in positions (SPEC.md), the cutoff between origins same_text_near and same_text_far")
     fact("asset_kb", round(path.stat().st_size / 1024), "size of assets/primer/census/census.json")
     (xdir / "primer_census.facts.json").write_text(json.dumps(facts, indent=1, ensure_ascii=False))

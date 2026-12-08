@@ -1,1 +1,83 @@
 /* Primer figures: tabs (js/primer/tabs.js). Colours come from css/tokens.css. */
+#primer-root .pfig[data-fig="tabs"] .pfig-body { min-height: 0; }
+#primer-root .tb { container-type: inline-size; display: grid; gap: 34px; }
+
+#primer-root .tb-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px 26px; align-items: start; }
+@container (min-width: 820px) {
+  #primer-root .tb-row { grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); grid-template-areas: "head head" "shot side"; }
+  #primer-root .tb-head { grid-area: head; }
+  #primer-root .tb-shot { grid-area: shot; }
+  #primer-root .tb-side { grid-area: side; }
+}
+#primer-root .tb-row + .tb-row { border-top: 1px solid var(--line); padding-top: 26px; }
+
+#primer-root .tb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+#primer-root .tb-name { margin: 0; font: 650 17px/1.3 var(--sans); color: var(--fg); }
+#primer-root .tb-mark { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+#primer-root .tb-mark b { color: var(--fg); }
+
+/* the screenshot, framed so a light page's capture or a dark one sits on either theme */
+#primer-root .tb-shot {
+  position: relative; border: 1px solid var(--line-2, var(--line)); border-radius: var(--radius); overflow: hidden;
+  background: var(--surface); line-height: 0; box-shadow: 0 1px 0 var(--line), 0 6px 18px -12px rgba(0, 0, 0, .35);
+}
+#primer-root .tb-shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#primer-root .tb-over { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#primer-root .tb-dim { fill: var(--bg); opacity: 0; transition: opacity .18s; }
+#primer-root .tb-row[data-active] .tb-dim { opacity: .55; }
+#primer-root .tb-rings rect { fill: none; stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
+
+#primer-root .tb-pin {
+  position: absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--accent); color: var(--bg); font: 700 13.5px/26px var(--sans); text-align: center; cursor: pointer;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bg) 85%, transparent), 0 2px 8px rgba(0, 0, 0, .35);
+  transition: transform .15s;
+}
+#primer-root .tb-pin[data-on] { transform: translate(-50%, -50%) scale(1.18); }
+#primer-root .tb-pin:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 3px; }
+
+#primer-root .tb-side { min-width: 0; }
+#primer-root .tb-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+#primer-root .tb-list li {
+  position: relative; padding: 3px 6px 3px 36px; margin-left: -6px; border-radius: 6px; font-size: 14px; line-height: 1.5;
+  color: var(--ink-2); cursor: default;
+}
+#primer-root .tb-list li::before {
+  content: attr(data-n); position: absolute; left: 6px; top: 3px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; background: var(--accent); color: var(--bg); font: 700 12px/1 var(--sans);
+}
+#primer-root .tb-list li b { color: var(--fg); }
+#primer-root .tb-list li[data-on] { background: var(--wash); }
+#primer-root .tb-list li:focus-visible { outline: 2px solid var(--focus, var(--accent)); outline-offset: 1px; }
+
+#primer-root .tb-gloss { margin: 14px 0 0; padding: 8px 12px; border-left: 2px solid var(--line-2, var(--line)); font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+#primer-root .tb-gloss-h { display: block; font: 600 11.5px/1.6 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+#primer-root .tb-gloss b { color: var(--fg); }
+#primer-root .tb-state { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--mute); }
+#primer-root .tb-open { margin: 10px 0 0; }
+#primer-root .tb-open a { font-weight: 600; }
+
+@container (max-width: 560px) {
+  #primer-root .tb-pin { width: 20px; height: 20px; font-size: 11px; line-height: 20px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--bg) 85%, transparent); }
+  #primer-root .tb-list li { font-size: 14.5px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #primer-root .tb-dim, #primer-root .tb-pin { transition: none; }
+}
+
+/* the outlined controls at the screenshot's own pixel size */
+#primer-root .tb-zoom {
+  position: absolute; z-index: 2; pointer-events: none; background-repeat: no-repeat; background-color: var(--surface);
+  border: 2px solid var(--accent); border-radius: 7px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bg) 80%, transparent), 0 8px 22px -6px rgba(0, 0, 0, .45);
+}
+#primer-root .tb-zoom[hidden] { display: none; }
+#primer-root .tb-pin { z-index: 3; }
+#primer-root .tb-detail { grid-column: 1 / -1; display: grid; place-items: center; min-width: 0; }
+#primer-root .tb-detail[hidden] { display: none; }
+#primer-root .tb-lens {
+  max-width: 100%; background-repeat: no-repeat; background-color: var(--surface);
+  border: 2px solid var(--accent); border-radius: 7px;
+}
+#primer-root .tb-lens[hidden], #primer-root .tb-hint[hidden] { display: none; }
+#primer-root .tb-hint { margin: 0; font-size: 12.5px; color: var(--mute); text-align: center; }

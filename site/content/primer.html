@@ -1,153 +1,422 @@
-<!-- Primer tab: SKELETON. Slide ids, order and figure mounts follow the storyboard; all text here is draft and will be
-     rewritten against the finished figures. Keep slide ids in sync with the rail. Figures are drawn by js/primer/*.js
-     into .pfig-body, by data-fig name. -->
+<!-- Primer tab. A scrolling page of "slides" in four steps: the shared setting, then one self-contained step per
+     technique (Depth embedding, the neighbour census, Layer states), then a hand-over to the tabs. Each slide: a
+     kicker (step, n / N), a headline that states the step or claim, a line or two of spoken comment, its figure(s),
+     and at most one collapsed footnote, which may be technical. A step can be expanded or dropped without touching
+     the others; keep the rail, the slide ids and the kicker numbers in step. Figures are drawn by js/primer/*.js into
+     .pfig-body, by data-fig name; the figures carry their own titles, keys and readouts, so captions here are short.
+     Every number is a build-time fact placeholder. -->
 <nav class="p-rail" aria-label="Primer slides">
   <ol>
     <li><a href="#primer/p-hero" title="Start"><span>Start</span></a></li>
-    <li class="p-rail-step"><a href="#primer/p-network" title="1 · One recording, three pictures"><span>1 · One recording, three pictures</span></a></li>
-    <li><a href="#primer/p-three" title="Three pictures are made from that record"><span>Three pictures are made from that record</span></a></li>
-    <li class="p-rail-step"><a href="#primer/p-neighbours" title="2 · Depth embedding"><span>2 · Depth embedding</span></a></li>
-    <li><a href="#primer/p-through-depth" title="Across layers: tie every token to itself"><span>Across layers: tie every token to itself</span></a></li>
-    <li><a href="#primer/p-two-models" title="Comparing two models: do their first 16 "><span>Comparing two models: do their first 16 </span></a></li>
-    <li class="p-rail-step"><a href="#primer/p-census" title="3 · The neighbour census"><span>3 · The neighbour census</span></a></li>
-    <li><a href="#primer/p-memory" title="To let the past count, compare two pasts"><span>To let the past count, compare two pasts</span></a></li>
-    <li class="p-rail-step"><a href="#primer/p-probes" title="4 · Layer states"><span>4 · Layer states</span></a></li>
-    <li><a href="#primer/p-prefixes" title="In the resulting map, a dot is a prefix."><span>In the resulting map, a dot is a prefix.</span></a></li>
-    <li><a href="#primer/p-random" title="Comparing with freshly sampled weights: "><span>Comparing with freshly sampled weights: </span></a></li>
-    <li class="p-rail-step"><a href="#primer/p-tabs" title="5 · Reading the three tabs"><span>5 · Reading the three tabs</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-network" title="1 · Vectors at every layer"><span>1 · Vectors at every layer</span></a></li>
+    <li><a href="#primer/p-three" title="Three ways to compare places"><span>Three ways to compare places</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-neighbours" title="2 · Depth embedding: neighbour graph"><span>2 · Depth embedding</span></a></li>
+    <li><a href="#primer/p-through-depth" title="Tie the layers: a token becomes a path"><span>A token becomes a path</span></a></li>
+    <li><a href="#primer/p-two-models" title="Comparing two models"><span>Comparing two models</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-census" title="3 · Neighbour census"><span>3 · Neighbour census</span></a></li>
+    <li><a href="#primer/p-memory" title="Letting the past count"><span>Letting the past count</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-probes" title="4 · Layer states: test inputs"><span>4 · Layer states</span></a></li>
+    <li><a href="#primer/p-prefixes" title="A dot is a prefix"><span>A dot is a prefix</span></a></li>
+    <li><a href="#primer/p-random" title="Trained against random weights"><span>Trained against random</span></a></li>
+    <li class="p-rail-step"><a href="#primer/p-tabs" title="Reading the three tabs"><span>Reading the tabs</span></a></li>
   </ol>
 </nav>
+
+<!-- ============================================================ hero -->
 <section class="pslide p-hero" id="p-hero">
   <p class="p-kicker">Primer</p>
   <h1>A map of what a language model does to a text, built from the model alone.</h1>
-  <p class="p-lede">Draft lede.</p>
+  <p class="p-lede">Two models, Pythia-1b and OLMo-1B, each made a map of the same tokens without being told which text
+  a token came from. In both, the tokens spread into three arms by kind of text: code, maths, and prose.</p>
+
   <figure class="pfig p-wide" data-fig="hero">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “hero”.</figcaption>
+    <figcaption class="p-legend-cap">
+      <ul class="p-legend" aria-label="What you are looking at">
+        <li><b>A dot is one token</b> of {{fact:x.primer_depth.hero.texts}} texts ({{fact:x.primer_depth.hero.tokens_per_text}}
+        from each). The colours are for you; the map never sees them.</li>
+        <li><b>Its place comes from one model:</b> its activations at all {{fact:x.primer_depth.hero.layers}} layers.
+        Modes 1 and 2 are the map's first two coordinates (<a href="#primer/p-neighbours">step 2</a>).</li>
+        <li><b>The slider moves through the layers.</b> The ring is one token in both maps; the line is its
+        path.</li>
+        <li><b>Drawn together by a fit:</b> one rotation or reflection of OLMo-1B's first
+        {{fact:x.primer_depth.hero.fit_k}} modes onto Pythia-1b's, the same at every layer
+        (<a href="#primer/p-two-models">slide 5</a>).</li>
+      </ul>
+    </figcaption>
   </figure>
-  <p class="p-next"><a href="#primer/p-network">How it is made <span aria-hidden="true">↓</span></a>
+
+  <p class="p-next"><a href="#primer/p-network">How such pictures are made, in three techniques <span aria-hidden="true">↓</span></a>
     <span class="p-or">or</span> <a href="#depth">go straight to the Depth embedding tab</a></p>
 </section>
 
+<!-- ============================================================ step 1: the setting and the three techniques -->
 <section class="pslide p-stepstart" id="p-network">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 1</span> One recording, three pictures</span><span class="p-num">1 / 11</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 1</span> Three ways to compare places in a text</span><span class="p-num">1 / 11</span></p>
   <h2>At every layer, a language model turns each position in a text into a vector.</h2>
-  <p class="p-talk">Draft comment.</p>
-  <figure class="pfig" data-fig="network">
+  <p class="p-talk">I want pictures of those vectors made from the activations alone: no labels, nothing trained on
+  top.</p>
+
+  <figure class="pfig" data-fig="network" data-blocks="{{fact:x.depth.blocks}}" data-arch="{{fact:x.viewer.arch}}">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “network”.</figcaption>
+    <figcaption>Drawn with the shape of Pythia-1b and OLMo-1B ({{fact:x.viewer.arch}}), the models of steps 2 and 3,
+    which read {{fact:x.viewer.texts}} documents from the Pile's test split (the first
+    {{fact:x.viewer.text_tokens}} tokens of each). Step 4 uses {{fact:x.hk.model.pythia}},
+    {{fact:x.hk.model.mamba}} and {{fact:x.hk.model.olmo}}.</figcaption>
   </figure>
 </section>
 
 <section class="pslide p-stepcont" id="p-three">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 1</span> One recording, three pictures</span><span class="p-num">2 / 11</span></p>
-  <h2>Three pictures are made from that recording. Each asks a different question about when two places in a text are alike.</h2>
-  <p class="p-talk">Draft comment.</p>
-  <figure class="pfig p-wide" data-fig="fork">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 1</span> Three ways to compare places in a text</span><span class="p-num">2 / 11</span></p>
+  <h2>Three techniques, each with its own answer to when two places in a text are alike.</h2>
+  <p class="p-talk">Each has its own points, its own operation, its own picture and its own tab. The next three steps
+  take them one at a time.</p>
+
+  <figure class="pfig p-wide" data-fig="fork" data-blocks="{{fact:x.depth.blocks}}" data-probes="{{fact:x.hk.probes}}" data-knn="{{fact:x.primer_census.knn}}" data-near="{{fact:x.primer_census.near}}">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “fork”.</figcaption>
+    <figcaption><b>Common to all three:</b> the model's own activation vectors, compared by dot products;
+    nothing trained, no labels. Two end in the eigenvectors of one table of comparisons; the census stops at
+    counting.</figcaption>
   </figure>
+
+  <details class="p-note">
+    <summary>What is fixed across the three, and what is not built yet?</summary>
+    <div class="p-note-body">
+      <p><b>The commitments.</b> A construction that builds a map ends in an eigendecomposition or SVD of something
+      that can be estimated from samples (the census builds no map and stops at counts). Nothing is trained inside a
+      construction: where something is fitted, such as the rotation that draws two models together, it is a readout
+      and is called a fit. The only geometry is a dot product. No labels or classifiers define a space, and no
+      sparsity is assumed.</p>
+      <p><b>Where this comes from.</b> These rules are inherited from the parent project,
+      <a href="https://github.com/CharlesR-W/CoherentModes" target="_blank" rel="noopener">CoherentModes</a>. Depth
+      embedding is the construction of the sibling project
+      <a href="https://charlesr-w.github.io/DepthEmbedding/#primer" target="_blank" rel="noopener">DepthEmbedding</a>,
+      which maps image classifiers and whose primer argues for it at length.</p>
+      <p><b>Not yet run.</b> A later stage (Stage B), designed to link independent chunks of text and the model's
+      next-token predictions through depth, is written up on the <a href="#method/deferred">Method page</a> and has not
+      been run.</p>
+    </div>
+  </details>
 </section>
 
+<!-- ============================================================ step 2: Depth embedding -->
 <section class="pslide p-stepstart" id="p-neighbours">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 2</span> Depth embedding</span><span class="p-num">3 / 11</span></p>
-  <h2>Within one layer: link each token to its nearest neighbours, and use the smoothest functions on that graph as coordinates.</h2>
-  <p class="p-talk">Draft comment.</p>
-  <figure class="pfig p-wide" data-fig="toy-graph">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 2</span> Depth embedding: a token followed through the layers</span><span class="p-num">3 / 11</span></p>
+  <h2>Within a layer, link each token to its nearest neighbours, and use the graph's lowest Laplacian eigenvectors as coordinates.</h2>
+  <p class="p-talk">In many dimensions I trust who is near whom more than how far apart things are, so I keep the
+  links and let the distances go. Those eigenvectors are the smoothest functions on the graph: they change little
+  across a link, so linked tokens land together.</p>
+
+  <figure class="pfig p-wide" data-fig="toy-graph" data-knn="{{fact:x.depth.knn}}">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “toy-graph”.</figcaption>
   </figure>
+
+  <div class="p-eq">$$\text{roughness}(f) \;=\; \tfrac12 \sum_{i,j} w_{ij}\,\bigl(f_i - f_j\bigr)^2 \;=\; f^{\top}(I - M_\ell)\,f$$</div>
+  <p class="p-eqkey">$f$: a number for every token at layer $\ell$. &nbsp;$w_{ij}$: the entries of $M_\ell$, near
+  zero unless tokens $i$ and $j$ are linked. &nbsp;Mode 1 ($\phi_1$) is the least rough $f$ with mean zero and unit
+  size; each next mode is the least rough one orthogonal to those before.</p>
+
+  <details class="p-note">
+    <summary>Why neighbours, and what exactly is the graph?</summary>
+    <div class="p-note-body">
+      <p><b>The graph.</b> Each token's vector at layer $\ell$ is scaled to length 1 (no mean is removed), and
+      distance is cosine distance. Two tokens are linked if either is within the other's
+      {{fact:x.depth.knn}}th-nearest distance (ties kept); every other pair gets a tiny background weight. Symmetric
+      Sinkhorn scaling makes the weights a doubly stochastic $P_\ell$, and $M_\ell = (I + P_\ell)/2$ is the lazy random
+      walk on it. The coordinates are the eigenvectors of $I - M_\ell$ with the smallest non-zero eigenvalues: these
+      are diffusion maps <a class="p-cite" href="#primer/p-refs">(Coifman &amp; Lafon 2006)</a>, with the doubly
+      stochastic balancing studied by <a class="p-cite" href="#primer/p-refs">Landa et al. (2021)</a>.</p>
+      <p><b>Why neighbours.</b> Two maps of the same points can disagree about long distances while agreeing about
+      who is next to whom, and in high dimension the near-neighbour structure is the part I expect to carry over. The
+      <a href="https://charlesr-w.github.io/DepthEmbedding/#primer/p-neighbours" target="_blank" rel="noopener">DepthEmbedding
+      primer</a> makes this argument with figures, and explains the balancing and the lazy walk.</p>
+    </div>
+  </details>
 </section>
 
 <section class="pslide p-stepcont" id="p-through-depth">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 2</span> Depth embedding</span><span class="p-num">4 / 11</span></p>
-  <h2>Across layers: tie every token to itself at the next layer, and solve once. A token becomes a path.</h2>
-  <p class="p-talk">Draft comment.</p>
-  <figure class="pfig" data-fig="stack">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 2</span> Depth embedding: a token followed through the layers</span><span class="p-num">4 / 11</span></p>
+  <h2>Across layers, tie every token to itself at the next layer and solve once. A token becomes a path.</h2>
+  <p class="p-talk">Maps made one layer at a time share no axes: an eigenvector's sign is arbitrary, and near-tied ones
+  swap. Solving all layers together makes each mode one function of token and layer.</p>
+
+  <figure class="pfig" data-fig="stack" data-layers="{{fact:x.depth.layers}}">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “stack”.</figcaption>
+    <figcaption>The threads join a token only to itself: they are fixed by which token it is, not by
+    similarity.</figcaption>
   </figure>
+
+  <div class="p-eq">$$L_\tau \;=\; \operatorname{blockdiag}_\ell\!\Bigl[\tfrac{I - M_\ell}{c_\ell}\Bigr] \;+\; \tau\,\bigl(D_{\text{path}} \otimes I_N\bigr)$$</div>
+  <p class="p-eqkey">$N$: the number of token positions. &nbsp;$c_\ell$: a scale for layer $\ell$. &nbsp;$D_{\text{path}}$:
+  the Laplacian of the chain of {{fact:x.depth.layers}} layers. &nbsp;$\tau$: the strength of the tie (the tab's
+  default is called $t^*$). The modes are the eigenvectors of $L_\tau$ at its smallest eigenvalues, among functions
+  with mean zero over the tokens at every layer.</p>
+
   <figure class="pfig p-wide" data-fig="depth-stills">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “depth-stills”.</figcaption>
+    <figcaption>Early layers sit near the centre because these modes weigh the later layers more, not because the
+    vectors grow: they are compared by angle.</figcaption>
   </figure>
+
+  <details class="p-note">
+    <summary>How strong should the tie be, and where does the operator come from?</summary>
+    <div class="p-note-body">
+      <p><b>The scale $c_\ell$</b> is the mean of the first eight non-zero eigenvalues of $I - M_\ell$, so that no
+      layer's roughness dominates the others. It is a convention, not a result.</p>
+      <p><b>The default tie $t^*$.</b> Functions that change only with depth (constant over tokens at each layer) are
+      removed; $t^*$ is the value of $\tau$ at which the cheapest of them would cost the same as the cheapest mode that
+      varies across tokens. It is a default, not an optimum; the tab also offers $t^*/16$.</p>
+      <p><b>Tokens outside the set</b> are placed in a finished map by Nyström extension: a new token is linked to
+      the set's tokens by the same rule and placed from its links.</p>
+      <p><b>Where the mathematics comes from.</b> We take the inflated dynamic Laplacian, a supra-Laplacian, that
+      Froyland and co-authors use to follow coherent sets through time in dynamical systems and in time-evolving
+      networks <a class="p-cite" href="#primer/p-refs">(Froyland &amp; Koltai 2023; Froyland, Kalia &amp; Koltai
+      2024)</a>, with depth in place of time, as built in DepthEmbedding. Within a layer the ingredients are those of
+      diffusion maps <a class="p-cite" href="#primer/p-refs">(Coifman &amp; Lafon 2006)</a> with Sinkhorn balancing
+      <a class="p-cite" href="#primer/p-refs">(Landa et al. 2021)</a>.</p>
+    </div>
+  </details>
 </section>
 
 <section class="pslide p-stepcont" id="p-two-models">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 2</span> Depth embedding</span><span class="p-num">5 / 11</span></p>
-  <h2>Comparing two models: do their first 16 modes span the same space?</h2>
-  <p class="p-talk">Draft comment.</p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 2</span> Depth embedding: a token followed through the layers</span><span class="p-num">5 / 11</span></p>
+  <h2>To compare two models, ask whether their first {{fact:x.d1-depth.k}} modes span the same space.</h2>
+  <p class="p-talk">A mode's sign is arbitrary and near-tied modes can mix, so I compare the space the modes span, not
+  mode by mode. The test: change which token in one model is paired with which in the other, and watch the overlap
+  fall.</p>
+
   <figure class="pfig" data-fig="overlap">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “overlap”.</figcaption>
+    <figcaption>Pythia-1b against OLMo-1B, tie $t^*$. Each set of tokens is a separate pair of maps.</figcaption>
   </figure>
+
+  <p class="p-found"><span class="p-found-k">Finding</span> Across the sets of texts, pairing each token with itself gives the most
+  overlap ({{fact:x.d1-depth.q3.own.min}} to {{fact:x.d1-depth.q3.own.max}}). Much of it survives re-pairing
+  with another occurrence of the same word piece ({{fact:x.d1-depth.q3.sameid.min}} to
+  {{fact:x.d1-depth.q3.sameid.max}}), but that re-pairing leaves {{fact:x.d1-depth.q3.fixed.min}} to
+  {{fact:x.d1-depth.q3.fixed.max}} of tokens in place, so it cannot say how much of the agreement word identity
+  explains. The map also depends strongly on which tokens it is built from
+  (<a href="#experiments/x-d1-depth">entry D1</a>).</p>
+
+  <details class="p-note">
+    <summary>What is overlap, and isn't the rotation in the hero doing all the work?</summary>
+    <div class="p-note-body">
+      <p><b>Overlap.</b> Take the coordinates of the same token occurrences in two maps, first $k$ modes, centred at
+      each layer and stacked over layers. With $U_A$ and $U_B$ orthonormal bases of their column spaces,</p>
+      <div class="p-eq p-eq-sm">$$\operatorname{ov}_k(A, B) \;=\; \tfrac1k\,\bigl\lVert U_A^{\top} U_B \bigr\rVert_F^2 ,$$</div>
+      <p>which is 1 when the two $k$-dimensional spaces are the same and near 0 when they are unrelated. It compares
+      spaces, not individual axes or sizes. A re-pairing moves a token's whole path, all
+      {{fact:x.depth.layers}} layers together; the re-paired marks are means over {{fact:x.d1-depth.draws}}
+      re-pairings.</p>
+      <p><b>The hero's fit</b> is one orthogonal $k \times k$ matrix ($k = {{fact:x.primer_depth.hero.fit_k}}$), the
+      same at every layer, fitted on the set's own tokens. It cannot move dots one by one. On tokens held out from
+      the fit it leaves a residual of {{fact:x.primer_depth.hero.fit.held_out}}, where 0 means identical maps and
+      tokens matched at random give {{fact:x.primer_depth.hero.fit.random}}. One of the
+      {{fact:x.primer_depth.hero.fit_k}} directions has almost no counterpart in the other model (cosine
+      {{fact:x.primer_depth.hero.fit.smallest_cosine}}), so that part of the rotation is poorly determined.</p>
+    </div>
+  </details>
 </section>
 
+<!-- ============================================================ step 3: the neighbour census -->
 <section class="pslide p-stepstart" id="p-census">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 3</span> The neighbour census</span><span class="p-num">6 / 11</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 3</span> Neighbour census: how should a token's past count?</span><span class="p-num">6 / 11</span></p>
   <h2>Before building a map with memory, count: where do a token's most similar tokens sit?</h2>
-  <p class="p-talk">Draft comment.</p>
+  <p class="p-talk">$y_t$ is the layer-{{fact:x.e1-neighbours.m1.layer}} vector at position $t$, one average removed,
+  scaled to length 1. Through attention it already depends on the earlier text. Its most similar tokens are found
+  among all {{fact:x.viewer.pool_tokens}}.</p>
+
   <figure class="pfig p-wide" data-fig="census-strip">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “census-strip”.</figcaption>
   </figure>
+
+  <p class="p-found"><span class="p-found-k">Finding</span> A token's neighbours come disproportionately from its own
+  text: {{fact:x.e1-neighbours.m1.c.mem_none.own}} in Pythia-1b, where chance would give about
+  {{fact:x.primer_census.chance.own}}. The own-text share differs widely between texts, from {{fact:x.primer_census.own_by_text.min}} to
+  {{fact:x.primer_census.own_by_text.max}}.</p>
 </section>
 
 <section class="pslide p-stepcont" id="p-memory">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 3</span> The neighbour census</span><span class="p-num">7 / 11</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 3</span> Neighbour census: how should a token's past count?</span><span class="p-num">7 / 11</span></p>
   <h2>To let the past count, compare two pasts lag by lag, with weights that fade.</h2>
-  <p class="p-talk">Draft comment.</p>
+
   <figure class="pfig" data-fig="lags">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “lags”.</figcaption>
   </figure>
+
+
   <figure class="pfig p-wide" data-fig="census-memory">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “census-memory”.</figcaption>
   </figure>
+
+  <p class="p-found"><span class="p-found-k">Finding</span> Memory mostly pulls a token's neighbours next door: the
+  share from nearby in the same text rises from {{fact:x.e1-neighbours.m1.c.mem_none.near}} with no memory to
+  {{fact:x.e1-neighbours.m1.c.mem_64.near}} at memory 64. So a hand-set memory mostly finds “the same passage”.
+  Step 4 tries another answer to the same question.</p>
+
+  <details class="p-note">
+    <summary>Is that the model, or just the formula?</summary>
+    <div class="p-note-body">
+      <p><b>A reference.</b> Give every token id a fixed random vector in place of the model's, and run the same
+      census: at memory 64 the nearby share is {{fact:x.e1-neighbours.random.mem_64.near}}, against
+      {{fact:x.e1-neighbours.m1.c.mem_64.near}} for the model. It is the model, not only the formula, that pulls neighbours next
+      door.</p>
+      <p><b>Credit.</b> The comparison is a weighted form of a recurrence plot, which marks pairs of times whose states
+      are close <a class="p-cite" href="#primer/p-refs">(Eckmann, Oliffson Kamphorst &amp; Ruelle 1987)</a>.</p>
+      <p><b>More.</b> The Viewer also shows OLMo-1B and settings that set nearby tokens aside. The Experiments tab
+      measures the census (<a href="#experiments/x-e1-neighbours">E1</a>), asks whether similar tokens agree about
+      the next token (<a href="#experiments/x-e2-concordance">E2</a>) and records what this decided
+      (<a href="#experiments/x-e3-selection">E3</a>).</p>
+    </div>
+  </details>
 </section>
 
+<!-- ============================================================ step 4: Layer states -->
 <section class="pslide p-stepstart" id="p-probes">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 4</span> Layer states</span><span class="p-num">8 / 11</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 4</span> Layer states: let the model say what matters about the past</span><span class="p-num">8 / 11</span></p>
   <h2>Describe a prefix by how one block answers test inputs placed after it.</h2>
-  <p class="p-talk">Draft comment.</p>
-  <figure class="pfig p-wide" data-fig="probe">
+  <p class="p-talk">Instead of choosing how the past should count, ask the block: two prefixes are alike if it answers
+  alike to whatever comes next.</p>
+
+  <figure class="pfig p-wide" data-fig="probe" data-probes="{{fact:x.hk.probes}}" data-prefixes="{{fact:x.hk.rows}}">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “probe”.</figcaption>
   </figure>
+
+  <p class="p-talk p-after">Two prefixes are close when the block's answers after them are similar, on average over
+  the {{fact:x.hk.probes}} probes.</p>
+
+  <details class="p-note">
+    <summary>What exactly is a probe, and what does one step ahead measure?</summary>
+    <div class="p-note-body">
+      <p><b>Probes are inputs, not classifiers.</b> A probe is a recorded input of the same block, taken from documents
+      that are not among the prefixes. It is placed after the recorded prefix and the block is run once more; the
+      layers below are not recomputed. The answer is the block's output vector at the probe's position.</p>
+      <p><b>One step ahead.</b> In systems theory a past can be described by the outputs it would produce under
+      future inputs, laid out as a past × future table: a Hankel matrix, whose rank gives the size of a minimal linear
+      state <a class="p-cite" href="#primer/p-refs">(Ho &amp; Kalman 1966)</a>; predictive state representations
+      describe state by predictions of future observations <a class="p-cite" href="#primer/p-refs">(Littman, Sutton
+      &amp; Singh 2001)</a>. Here we sample {{fact:x.hk.probes}} possible next inputs and read one block output for
+      each: a small, one-step piece of that table.</p>
+      <p><b>Architecture matters.</b> A transformer block reads the prefix through attention; a Mamba block through
+      its running state. So what the answers isolate differs between {{fact:x.hk.model.mamba}} and the
+      others.</p>
+    </div>
+  </details>
 </section>
 
 <section class="pslide p-stepcont" id="p-prefixes">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 4</span> Layer states</span><span class="p-num">9 / 11</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 4</span> Layer states: let the model say what matters about the past</span><span class="p-num">9 / 11</span></p>
   <h2>In the resulting map, a dot is a prefix.</h2>
-  <p class="p-talk">Draft comment.</p>
+  <p class="p-talk">With random weights, one document's growing prefix traces a short, smooth trail. With trained
+  weights it jumps about within a region.</p>
+
   <figure class="pfig p-wide" data-fig="prefixes">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “prefixes”.</figcaption>
+    <figcaption>In the tab, the block slider shows a separately computed map for each block, so a prefix cannot be
+    followed from block to block (only the Depth embedding tab's slider follows one point on shared
+    axes).</figcaption>
   </figure>
 </section>
 
 <section class="pslide p-stepcont" id="p-random">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 4</span> Layer states</span><span class="p-num">10 / 11</span></p>
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 4</span> Layer states: let the model say what matters about the past</span><span class="p-num">10 / 11</span></p>
   <h2>Comparing with freshly sampled weights: what does training change?</h2>
-  <p class="p-talk">Draft comment.</p>
+  <p class="p-talk">Count how many modes it takes to hold most of the variation among prefixes:</p>
+
+  <div class="p-eq p-eq-sm">$$n_{90} \;=\; \min\Bigl\{\, k \;:\; \textstyle\sum_{j \le k} \lambda_j \;\ge\; 0.9 \sum_j \lambda_j \Bigr\}$$</div>
+  <p class="p-eqkey">$\lambda_j$: the eigenvalues of $K$, largest first.</p>
+
   <figure class="pfig" data-fig="n90">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “n90”.</figcaption>
   </figure>
+
+  <p class="p-found"><span class="p-found-k">Finding</span> In the {{fact:x.hk.m1r.after_first.trained.n}} paired
+  blocks after the first, trained weights need {{fact:x.hk.m1r.after_first.trained.min}} to
+  {{fact:x.hk.m1r.after_first.trained.max}} modes, random weights {{fact:x.hk.m1r.after_first.random.min}} to
+  {{fact:x.hk.m1r.after_first.random.max}}. With random weights most of the variation lies between documents
+  ({{fact:x.hk.m7r.document.D_dot.min}} to {{fact:x.hk.m7r.document.D_dot.max}} over the
+  {{fact:x.hk.m7r.document.D_dot.n}} paired blocks, against {{fact:x.hk.m7.matched.document.D_dot.min}} to
+  {{fact:x.hk.m7.matched.document.D_dot.max}} trained). Why random weights do this is not known. There is one random
+  sample, and it changes the inputs reaching the block, the probes and the block all at once.</p>
 </section>
 
-<section class="pslide p-stepstart" id="p-tabs">
-  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Step 5</span> Reading the three tabs</span><span class="p-num">11 / 11</span></p>
-  <h2>Reading the three tabs.</h2>
-  <p class="p-talk">Draft comment.</p>
+<!-- ============================================================ closing: the tabs -->
+<section class="pslide p-stepstart p-end" id="p-tabs">
+  <p class="p-kicker"><span class="p-step"><span class="p-stepn">Finally</span> Reading the three tabs</span><span class="p-num">11 / 11</span></p>
+  <h2>Each tab is one technique. Here is what a mark is in each, and what to try first.</h2>
+
+  <div class="p-tabguide">
+    <article>
+      <h3><a href="#depth?m=both&amp;s=d08&amp;t=tstar&amp;fit=pythia&amp;fk=16">Depth embedding <span aria-hidden="true">→</span></a></h3>
+      <p><b>A dot</b> is one token at one layer, as in the hero.</p>
+      <p><b>Controls:</b> the layer slider and Play; <i>Construction set</i>, the tokens the map is built from;
+      <i>Match axes</i>, the fit of slide 5.</p>
+      <p class="p-try"><b>Try first:</b> this link opens both models on the hero's {{fact:x.primer_depth.hero.texts}} texts, axes matched. Press
+      Play.</p>
+    </article>
+    <article>
+      <h3><a href="#viewer?text={{fact:x.primer_census.passage.text}}&amp;model=pythia&amp;layer=8&amp;memory=none&amp;acc=C-none&amp;pos=1336">Viewer <span aria-hidden="true">→</span></a></h3>
+      <p><b>A coloured token</b> is one position; its colour says where its most similar tokens sit, as in
+      step 3.</p>
+      <p><b>Controls:</b> <i>Memory</i>; pointing at a token lists its nearest neighbours.</p>
+      <p class="p-try"><b>Try first:</b> this link opens the passage of step 3. Step the memory from none to 64 and
+      watch the colours change.</p>
+    </article>
+    <article>
+      <h3><a href="#layers?b=2&amp;w=trained&amp;o=average&amp;c=cut">Layer states <span aria-hidden="true">→</span></a></h3>
+      <p><b>A dot</b> is one prefix, the opening of a document, at one block.</p>
+      <p><b>Controls:</b> the slider moves all three models to the same relative depth, each a separate map;
+      <i>Weights</i>, trained or random.</p>
+      <p class="p-try"><b>Try first:</b> this link colours prefixes by length. Switch between trained and random
+      weights.</p>
+    </article>
+  </div>
+
   <figure class="pfig p-wide" data-fig="tabs">
     <div class="pfig-body"></div>
-    <figcaption>Draft caption for figure “tabs”.</figcaption>
   </figure>
+
+  <dl class="p-bridge" aria-label="Labels the tabs use">
+    <div><dt>Construction set</dt><dd>the tokens a map is built from; “{{fact:x.primer_depth.hero.set}} · {{fact:x.primer_depth.hero.texts}} texts” is the hero's.</dd></div>
+    <div><dt>t*</dt><dd>the default strength of the tie between layers.</dd></div>
+    <div><dt>≈ in the Depth tab</dt><dd>modes with nearly equal eigenvalues: only the group they span is
+    meaningful.</dd></div>
+    <div><dt>≈ in the Viewer</dt><dd>a tie at the last neighbour counted.</dd></div>
+    <div><dt>Cut</dt><dd>prefix length, in tokens.</dd></div>
+    <div><dt>Separator-only state</dt><dd>the block's answers after the separator alone, before any document
+    text; one choice of origin.</dd></div>
+  </dl>
+
+  <ul class="p-caveat-list">
+    <li><b>Everything here is exploratory:</b> the beginnings of {{fact:x.viewer.texts}} Pile documents in steps 2 and
+    3, {{fact:x.hk.documents}} in step 4, one run of each model.</li>
+    <li><b>Three techniques, not one:</b> they use overlapping but different models, and nothing yet combines
+    them.</li>
+  </ul>
+
+  <p class="p-cta-row">
+    <a class="p-cta-2" href="#method">The full construction, on the Method page</a>
+    <a class="p-cta-2" href="#experiments">The measurements, in the Experiments tab</a>
+  </p>
 </section>
 
-<section class="pslide p-refs" id="p-refs">
+<!-- ============================================================ references -->
+<section class="p-refs" id="p-refs">
   <h2>References</h2>
-  <ol class="p-reflist"><li id="p-ref-example">Draft reference.</li></ol>
+  <ol class="p-reflist">
+    <li>Coifman, Lafon. Diffusion maps. Applied and Computational Harmonic Analysis 21, 2006.
+    <a href="https://doi.org/10.1016/j.acha.2006.04.006" target="_blank" rel="noopener">doi:10.1016/j.acha.2006.04.006</a></li>
+    <li>Eckmann, Oliffson Kamphorst, Ruelle. Recurrence plots of dynamical systems. Europhysics Letters 4, 1987.
+    <a href="https://doi.org/10.1209/0295-5075/4/9/004" target="_blank" rel="noopener">doi:10.1209/0295-5075/4/9/004</a></li>
+    <li>Froyland, Koltai. Detecting the birth and death of finite-time coherent sets. Communications on Pure and
+    Applied Mathematics 76, 2023. <a href="https://arxiv.org/abs/2103.16286" target="_blank" rel="noopener">arXiv:2103.16286</a></li>
+    <li>Froyland, Kalia, Koltai. Spectral clustering of time-evolving networks using the inflated dynamic Laplacian
+    for graphs. Preprint, 2024. <a href="https://arxiv.org/abs/2409.11984v1" target="_blank" rel="noopener">arXiv:2409.11984v1</a></li>
+    <li>Ho, Kalman. Effective construction of linear state-variable models from input/output functions.
+    Regelungstechnik 14, 1966. <a href="https://doi.org/10.1524/auto.1966.14.112.545" target="_blank" rel="noopener">doi:10.1524/auto.1966.14.112.545</a></li>
+    <li>Landa, Coifman, Kluger. Doubly stochastic normalization of the Gaussian kernel is robust to heteroskedastic
+    noise. SIAM Journal on Mathematics of Data Science 3, 2021. <a href="https://arxiv.org/abs/2006.00402" target="_blank" rel="noopener">arXiv:2006.00402</a></li>
+    <li>Littman, Sutton, Singh. Predictive representations of state. Advances in Neural Information Processing
+    Systems 14, 2002 (NIPS 2001). <a href="https://proceedings.neurips.cc/paper_files/paper/2001/file/1e4d36177d71bbb3558e43af9577d70e-Paper.pdf" target="_blank" rel="noopener">proceedings</a></li>
+  </ol>
 </section>
