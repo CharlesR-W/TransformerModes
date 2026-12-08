@@ -75,7 +75,7 @@ async function census(figure, body, { memoryControl }) {
     el("span", { class: "cz-key-item", role: "listitem" }, chip("far", "word"), el("span", { text: "mostly in the same text, more than 64 tokens away" })),
     el("span", { class: "cz-key-item", role: "listitem" }, chip("near", "word"), el("span", { text: "mostly in the same text, within 64 tokens" })),
     el("span", { class: "cz-key-item", role: "listitem" }, blendChip, el("span", { text: "half of each of the last two" })),
-    el("span", { class: "cz-key-note", text: "Other mixtures blend in proportion: the further a token's colour is from the page background, the more of the 64 are in its own text." }));
+    el("span", { class: "cz-key-note", text: "Other mixtures: the background, blue and orange are mixed in proportion to the three counts." }));
 
   // memory switch
   let memSeg = null;

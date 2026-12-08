@@ -52,14 +52,14 @@ const TABS = [
   },
   {
     key: "layers", name: "Layer states",
-    alt: L => `Screenshot of the Layer states tab: controls for Weights, Origin, Axes, Colour and Path across the top, a depth slider (${L.depth}), a key of document colours, and three scatter plots of coloured dots, one per model (${L.plots.join(", ")}).`,
+    alt: L => `Screenshot of the Layer states tab: controls for Weights, Origin, Axes, Colour and Path across the top, a depth slider (${L.depth}), a colour key for prefix length, and three scatter plots of coloured dots, one per model (${L.plots.join(", ")}).`,
     callouts: L => [
       { boxes: ["plot"], at: [0.06, 0.06], title: "A dot is a prefix.",
         text: `The opening of a document, cut after some number of tokens; its place comes from how one block responds, after reading it, to a fixed set of test inputs. Point at one to ring it in the other two models.` },
       { boxes: ["track"], at: [0, 0.4], off: [-16, 0], title: "The slider: where the block sits in the model.",
         text: `From the first block (<i>${esc(L.ticks[0])}</i>) through ${L.ticks.slice(1, -1).map(t => `<i>${esc(t)}</i>`).join(", ")} of the way to the <i>${esc(L.ticks.at(-1))}</i>. All three models move together, each at its own block number.` },
       { boxes: ["weights"], at: [1, 0], off: [6, -8], title: "Weights.",
-        text: `<i>${esc(on(L.weights, "trained"))}</i>, or <i>${esc(on(L.weights, "init"))}</i>: the same models with untrained weights, as a reference.` },
+        text: `<i>${esc(on(L.weights, "trained"))}</i>, or <i>${esc(on(L.weights, "init"))}</i>: freshly sampled weights for Pythia-160m and OLMo-1B, as a reference.` },
       { boxes: ["colour"], at: [1, 0], off: [6, -8], title: "Colour.",
         text: `By <i>${esc(on(L.colour, "cut"))}</i>, the prefix's length in tokens (shown), or by <i>${esc(on(L.colour, "doc"))}</i>.` },
     ],

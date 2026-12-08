@@ -270,7 +270,7 @@ async function n90(figure, body) {
     }
     if (spec.key === "n90") {
       add("line", { class: "phk-ref", x1: LM, x2: LM + pw, y1: ys(D.ceiling), y2: ys(D.ceiling) });
-      add("text", { class: "phk-reflab", x: LM + 4, y: ys(D.ceiling) - 4 }, `most modes possible: ${D.ceiling.toLocaleString("en")} (prefixes − 1)`);
+      add("text", { class: "phk-reflab", x: LM + 4, y: ys(D.ceiling) - 4 }, `rank ceiling: ${D.ceiling.toLocaleString("en")} modes in total (prefixes − 1)`);
     } else {
       add("line", { class: "phk-ref", x1: LM, x2: LM + pw, y1: ys(D.unstructured), y2: ys(D.unstructured) });
       add("text", { class: "phk-reflab", x: LM + 4, y: ys(D.unstructured) - 4 }, `chance level (prefixes grouped at random): ${pct(D.unstructured)}`);

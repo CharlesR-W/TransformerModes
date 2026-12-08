@@ -538,7 +538,7 @@ async function probe(figure, body) {
     `A prefix $p$ is the opening of a document: a separator $x_0$ and the first $t$ tokens, as the inputs one block $F$ received. A probe $a$ is one more input, recorded at the same block in another document. $R_{p,a}$ is the block’s output at the probe’s position.`);
   // (b) the table of answers
   const b = card("2 · Tabulate the answers", "\\delta_{p,a} = R_{p,a} - \\operatorname*{mean}_{q}\\, R_{q,a}",
-    `One row per prefix, one column per probe; every entry is a vector in $\\mathbb{R}^d$. Row $\\delta_p$: how the block’s answers after $p$ differ from its mean answer to the same probe over all prefixes. Another origin (such as the answer after the separator alone) keeps every distance between prefixes but changes $K$’s eigenvalues and the axes.`);
+    `One row per prefix, one column per probe; every entry is a vector in $\\mathbb{R}^d$. Row $\\delta_p$: how the block’s answers after $p$ differ from its mean answer to the same probe over all prefixes. The study’s primary origin is the answer after the separator alone; changing the origin keeps every distance between whole rows but can change the leading axes.`);
   // (c) the comparison table and its eigenvectors
   const c = card("3 · Compare the rows", "K_{pq} = \\operatorname*{mean}_{a}\\; \\delta_{p,a}\\cdot\\delta_{q,a}, \\qquad K = U\\Lambda U^{\\top}",
     `A dot product, averaged over the probes; nothing is trained. The leading eigenvectors give each prefix its coordinates, $U\\sqrt{\\Lambda}$: one dot per prefix.`);

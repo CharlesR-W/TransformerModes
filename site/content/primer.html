@@ -41,7 +41,7 @@
         path.</li>
         <li><b>Drawn together by a fit:</b> one rotation or reflection of OLMo-1B's first
         {{fact:x.primer_depth.hero.fit_k}} modes onto Pythia-1b's, the same at every layer
-        (<a href="#primer/p-two-models">slide 5</a>).</li>
+        (<a href="#primer/p-fit-note">the fit, in a note on slide 5</a>).</li>
       </ul>
     </figcaption>
   </figure>
@@ -188,7 +188,7 @@
   <p class="p-found"><span class="p-found-k">Finding</span> Across the {{fact:x.primer_depth.overlap.sets_shown}}
   sets of documents without a mark, pairing each token with itself gives the most overlap
   ({{fact:x.primer_depth.overlap.shown.matched_min}} to {{fact:x.primer_depth.overlap.shown.matched_max}}). Much
-  of it survives re-pairing with another occurrence of the same word piece
+  of it survives re-pairing with a random occurrence of the same word piece
   ({{fact:x.primer_depth.overlap.shown.same_piece_min}} to {{fact:x.primer_depth.overlap.shown.same_piece_max}}),
   but that re-pairing is expected to leave {{fact:x.primer_depth.overlap.shown.in_place_min}} to
   {{fact:x.primer_depth.overlap.shown.in_place_max}} of tokens in place, so it cannot say how much of the
@@ -261,8 +261,8 @@
       <p><b>A reference.</b> With a fixed random vector per token id in place of the model's, the share within 64
       tokens at memory 64 is {{fact:x.e1-neighbours.random.mem_64.near}}, against
       {{fact:x.e1-neighbours.m1.c.mem_64.near}} for the model: there the pull comes mostly from the model. At the
-      whole past the formula alone gives {{fact:x.e1-neighbours.random.mem_whole.near}}, as it favours similar
-      positions.</p>
+      whole past even this reference gives {{fact:x.e1-neighbours.random.mem_whole.near}}: the kernel favours
+      prefixes of similar length.</p>
       <p><b>Credit.</b> The comparison is a weighted form of a recurrence plot, which marks pairs of times whose states
       are close <a class="p-cite" href="#primer/p-refs">(Eckmann, Oliffson Kamphorst &amp; Ruelle 1987)</a>.</p>
       <p><b>More.</b> The Viewer also shows OLMo-1B and settings that set nearby tokens aside. The Experiments tab
@@ -293,9 +293,9 @@
       <p><b>Probes are inputs, not classifiers.</b> A probe is a recorded input of the same block, taken from documents
       that are not among the prefixes. It is placed after the recorded prefix and the block is run once more; the
       layers below are not recomputed. The answer is the block's output vector at the probe's position.</p>
-      <p><b>Where it comes from.</b> In systems theory a past is described by its outputs under future inputs, laid
-      out as a past × future table, a Hankel matrix; for a finite-dimensional linear time-invariant system its rank
-      is the size of a minimal state <a class="p-cite" href="#primer/p-refs">(Ho &amp; Kalman 1966)</a>. Predictive
+      <p><b>Where it comes from.</b> For a finite-dimensional linear time-invariant system, the Hankel matrix of
+      its delayed impulse responses (a past × future table) has rank equal to the size of a minimal state
+      <a class="p-cite" href="#primer/p-refs">(Ho &amp; Kalman 1966)</a>. Predictive
       state representations describe state by predictions of future observations <a class="p-cite"
       href="#primer/p-refs">(Littman, Sutton &amp; Singh 2001)</a>. Here a nonlinear block is given
       {{fact:x.hk.probes}} sampled next inputs, one step ahead: a small piece of such a table. Slide 10's mode counts
@@ -316,8 +316,8 @@
 
   <figure class="pfig p-wide" data-fig="prefixes">
     <div class="pfig-body"></div>
-    <figcaption>In the tab each block has its own map, so a prefix cannot be followed from block to
-    block.</figcaption>
+    <figcaption>In the tab the same prefix can be found at every block, but each block has its own axes, so
+    its positions do not trace a path.</figcaption>
   </figure>
 </section>
 
