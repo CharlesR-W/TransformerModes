@@ -5,7 +5,7 @@
 
 Both viewports (1440x900, 390x844) and every tab: console errors, page errors, external requests, HTTP errors, broken
 images, charts that did not draw, and horizontal page overflow are failures. The Primer checks both themes, slide
-links, figures, and the technical footnote. The viewer: every control is changed and
+links, figures, a technical footnote, and scroll position on tab changes. The viewer: every control is changed and
 restored, the primer and Details open, a token is clicked, a neighbour is opened in its own text and the browser goes
 back. Token cards are compared with neighbour rows decoded here independently (numpy, not the site's JavaScript):
 counts, each shown neighbour's (text, position), the tied-cutoff marks, and the clicked token's predicted ids. Dark-mode
@@ -143,45 +143,74 @@ async page => {
         const fig = figs.nth(i);
         await fig.scrollIntoViewIfNeeded();
         const body = fig.locator('.pfig-body');
-        await body.locator('svg:has(:is(circle, ellipse, line, path, polygon, polyline, rect, text, use)), canvas, img')
+        await body.locator('svg:has(:is(circle, ellipse, line, path, polygon, polyline, rect, text, use)), canvas, img, .cz-tk, .cz-agg-row')
           .first().waitFor({state: 'visible', timeout: 10000});
+        for (const img of await body.locator('img').all()) {
+          await img.scrollIntoViewIfNeeded();
+          await img.evaluate(el => el.decode());
+        }
       }
       await overflow(label);
       const rail = panel.locator('.p-rail');
-      if (await rail.isVisible()) {
+      const railVisible = await rail.isVisible();
+      if (railVisible !== (size === 'desktop')) throw new Error('Unexpected Primer rail visibility');
+      if (railVisible) {
         const active = rail.locator('a[aria-current="step"]');
         const waitForCurrent = hash => page.waitForFunction(
           h => document.querySelector('#primer-root .p-rail [aria-current="step"]')?.hash === h,
           hash, {timeout: 5000});
-        await waitForCurrent('#primer/p-step-two');
-        await rail.locator('a[href="#primer/p-step-one"]').click();
-        await waitForCurrent('#primer/p-step-one');
-        if (!page.url().endsWith('#primer/p-step-one') || await active.count() !== 1)
+        await panel.locator('#p-tabs').evaluate(el => el.scrollIntoView({block: 'start'}));
+        await waitForCurrent('#primer/p-tabs');
+        await rail.locator('a[href="#primer/p-neighbours"]').click();
+        await waitForCurrent('#primer/p-neighbours');
+        if (!page.url().endsWith('#primer/p-neighbours') || await active.count() !== 1)
           throw new Error('Rail link did not select exactly one slide');
       }
       await go('#primer');
-      await panel.locator('.p-hero :is(svg, canvas, img)').waitFor({state: 'visible', timeout: 10000});
+      await panel.locator('#p-hero .pfig-body canvas').first().waitFor({state: 'visible', timeout: 10000});
       await page.waitForFunction(() => scrollY === 0, null, {timeout: 5000});
       await shot(label);
-      await go('#primer/p-step-one-more');
+      await go('#primer/p-two-models');
       await page.waitForFunction(() => {
-        const top = document.querySelector('#p-step-one-more').getBoundingClientRect().top;
+        const top = document.querySelector('#p-two-models').getBoundingClientRect().top;
         const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
         return Math.abs(top - padding) < 3 && scrollY > 0;
       }, null, {timeout: 5000});
-      const note = panel.locator('.p-note');
+      const note = panel.locator('#p-two-models .p-note');
       if (await note.evaluate(el => el.open)) throw new Error('Primer footnote starts open');
       await note.locator('summary').click();
       const equation = note.locator('.katex-display .katex');
       await equation.waitFor({state: 'visible', timeout: 5000});
       await equation.scrollIntoViewIfNeeded();
       if (scheme === 'dark') await shot(`${label}-footnote`);
-      await note.locator('.p-cite').click();
-      await page.waitForURL('**/#primer/p-ref-example');
+      await page.evaluate(() => { location.hash = '#primer/p-through-depth'; });
+      const citedNote = panel.locator('#p-through-depth .p-note');
+      await citedNote.locator('summary').click();
+      await citedNote.locator('.p-cite').first().click();
+      await page.waitForURL('**/#primer/p-refs');
       await page.waitForFunction(() => {
-        const {top, bottom} = document.querySelector('#p-ref-example').getBoundingClientRect();
-        return top >= 0 && bottom <= innerHeight;
+        const {top, bottom} = document.querySelector('#p-refs h2').getBoundingClientRect();
+        return top >= document.querySelector('.tabs').getBoundingClientRect().bottom && bottom <= innerHeight;
       }, null, {timeout: 5000});
+
+      await go('#primer');
+      const depthLink = panel.locator('#p-tabs h3 a[href^="#depth?"]');
+      await depthLink.scrollIntoViewIfNeeded();
+      if (await page.evaluate(() => scrollY < innerHeight)) throw new Error('Expected to start deep in the Primer');
+      await depthLink.click();
+      await page.locator('#tab-depth #dp[data-state="ready"]').waitFor({state: 'visible'});
+      if (await page.evaluate(() => scrollY !== 0)) throw new Error('Depth did not open at the top');
+      await page.goBack();
+      await page.waitForURL('**/#primer');
+      await page.waitForFunction(() => document.body.dataset.tab === 'primer' && scrollY > innerHeight, null, {timeout: 5000});
+      await page.goForward();
+      await page.locator('#tab-depth #dp[data-state="ready"]').waitFor({state: 'visible'});
+      if (await page.evaluate(() => scrollY !== 0)) throw new Error('Forward did not restore the top of Depth');
+      await page.goBack();
+      await panel.waitFor({state: 'visible'});
+      await page.getByRole('tab', {name: 'Viewer', exact: true}).click();
+      await viewerReady();
+      if (await page.evaluate(() => scrollY !== 0)) throw new Error('Viewer did not open at the top');
     });
   };
 

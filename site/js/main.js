@@ -3,6 +3,20 @@
 // The tabs are the panels the build included (Depth embedding only with --depth, Layer states only with --hankel).
 const TABS = [...document.querySelectorAll(".tab-panel")].map(p => p.dataset.tab);
 let viewer = null, depth = null, layers = null, primer = null;
+let newHashUrl;
+
+// Leave the browser's scroll restoration in charge on Back/Forward.
+if (window.navigation) {
+  window.navigation.addEventListener("navigate", event => {
+    if (event.hashChange) newHashUrl = event.navigationType !== "traverse" ? event.destination.url : undefined;
+  });
+} else {
+  window.addEventListener("click", event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest?.('a[href^="#"]');
+    if (link && !link.target && link.href !== location.href) newHashUrl = link.href;
+  });
+}
 
 function resolveHash() {
   const raw = decodeURIComponent(location.hash.slice(1));
@@ -19,9 +33,12 @@ function resolveHash() {
 
 async function route() {
   const { tab, id, anchor, query } = resolveHash();
+  const resetScroll = document.body.dataset.tab !== tab && newHashUrl === location.href;
+  newHashUrl = undefined;
   document.body.dataset.tab = tab;
   document.querySelectorAll(".tab-panel").forEach(p => p.hidden = p.dataset.tab !== tab);
   document.querySelectorAll(".tablist a").forEach(a => a.setAttribute("aria-selected", String(a.dataset.tab === tab)));
+  if (resetScroll && !anchor && tab !== "experiments") window.scrollTo(0, 0);
   if (tab === "viewer") {
     if (!viewer) {
       const { Viewer } = await import("./viewer.js");
@@ -55,7 +72,7 @@ async function route() {
     return;
   }
   document.title = `${tab[0].toUpperCase()}${tab.slice(1)} · TransformerModes`;
-  if (tab === "experiments") { xpView(id, anchor); figures(); renderVisibleSoon(); return; }
+  if (tab === "experiments") { xpView(id, anchor, resetScroll); figures(); renderVisibleSoon(); return; }
   if (tab === "primer") {
     primer ||= import("./primer.js").then(m => m.mount(document.getElementById("primer-root"))).catch(error => {
       primer = null;
@@ -63,7 +80,7 @@ async function route() {
     });
   } else { figures(); renderVisibleSoon(); }
   xp.cur = undefined;
-  if (anchor) scrollToAnchor(anchor); else window.scrollTo(0, 0);
+  if (anchor) scrollToAnchor(anchor);
 }
 function barHeight() {
   const set = () => { const b = document.querySelector(".vw-bar"); if (b) document.documentElement.style.setProperty("--bar-h", b.offsetHeight + "px"); };
@@ -91,11 +108,11 @@ function xpNav() {
   document.getElementById("tab-experiments").prepend(nav);
   return (xp.nav = nav);
 }
-function xpView(id, anchor) {
+function xpView(id, anchor, resetScroll) {
   const panel = document.getElementById("tab-experiments"), art = panel.querySelector(".xp"), list = xpEntries(), nav = xpNav();
   const sec = anchor?.closest(".xp > section.experiment") || null;
   const view = id === "all" && !anchor ? "all" : sec ? "entry" : "landing";
-  const prev = xp.cur, entry = list.find(e => e.el === sec);
+  const prev = xp.cur, prevView = panel.dataset.view, entry = list.find(e => e.el === sec);
   art.dataset.view = panel.dataset.view = document.body.dataset.xview = view;
   list.forEach(e => e.el.classList.toggle("x-current", e.el === sec));
   nav.hidden = view !== "entry";
@@ -114,7 +131,7 @@ function xpView(id, anchor) {
   xp.cur = sec;
   if (anchor && anchor !== sec) scrollToAnchor(anchor);
   else if (view === "entry") { if (prev !== sec) window.scrollTo({ top: 0, behavior: "instant" }); }
-  else window.scrollTo({ top: 0, behavior: "instant" });
+  else if (resetScroll || (prevView && prevView !== view)) window.scrollTo({ top: 0, behavior: "instant" });
 }
 window.addEventListener("hashchange", route);
 

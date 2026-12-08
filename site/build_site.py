@@ -46,6 +46,10 @@ each unit's .npz, probe.json, whole_kernel.json) and the sha256 of the pack's me
 A unit whose run gates failed is accepted as absent only with an exclusion record made from its manifest (pack_hankel.py
 --excluded) that the audit vouches for; the pack's code must be committed. A --dev build includes an unaudited pack, lists these problems in the
 banner, and marks the tab and the entry "unaudited" (and "pilot data" for the pilot).
+
+The Primer is built when all three studies are included. Its audit (--primer-audit, default
+DEPTH_RELEASE/audit_primer/report.json) must cover the generated assets, presentation files and source hashes of
+this build. A --dev build lists audit problems in the banner and marks the tab "unaudited".
 """
 from __future__ import annotations
 
@@ -429,6 +433,77 @@ def hankel_problems(pack: Path, audit_path: Path):
     return problems, report
 
 
+PRIMER_AUDIT_GROUPS = ("facts", "figure_data", "page_numbers", "static")
+PRIMER_PRESENTATION = (
+    "content/primer.html", "js/primer.js", "js/primer/util.js", "js/primer/diagrams.js", "js/primer/depth.js",
+    "js/primer/census.js", "js/primer/hk.js", "js/primer/tabs.js", "xsite/gen_primer.py", "xsite/gen_primer_depth.py",
+    "xsite/gen_primer_census.py", "xsite/gen_primer_hk.py", "primer/make_toys.py",
+)
+PRIMER_FACTS = ("assets/x/primer_census.facts.json", "assets/x/primer_depth.facts.json", "assets/x/primer_hk.facts.json")
+
+
+def primer_problems(out: Path, audit_path: Path, data: Path, depth: Path, fit: Path, hankel: Path):
+    """Check that the independent audit covers this build's Primer files and inputs."""
+    import hashlib
+
+    if not audit_path.is_file():
+        return [f"the independent Primer audit report {audit_path} is missing"]
+    try:
+        report = build_x.read_json(audit_path)
+    except BuildError as e:
+        return [f"could not read the independent Primer audit report: {e}"]
+    if not isinstance(report, dict) or report.get("audit") != "primer":
+        return [f"{audit_path} is not a Primer audit report"]
+
+    problems = []
+    if report.get("passed") is not True:
+        problems.append("the independent Primer audit did not pass")
+    checks = report.get("checks")
+    if not isinstance(checks, list) or any(not isinstance(c, dict) or not isinstance(c.get("group"), str)
+                                           or not c["group"] for c in checks):
+        problems.append("the Primer audit report has invalid checks")
+    else:
+        present = {c["group"] for c in checks}
+        absent = [g for g in PRIMER_AUDIT_GROUPS if g not in present]
+        failed = sorted({c["group"] for c in checks if c.get("passed") is not True})
+        if absent:
+            problems.append(f"the Primer audit has no checks in group(s) {', '.join(absent)}")
+        if failed:
+            problems.append(f"Primer audit checks failed in group(s) {', '.join(failed)}")
+
+    presentation = {p: sha256_file(HERE / p) for p in PRIMER_PRESENTATION}
+    if report.get("presentation_sha256") != hashlib.sha256(json.dumps(presentation, sort_keys=True).encode()).hexdigest():
+        problems.append("the Primer presentation differs from what the audit checked (presentation_sha256 differs)")
+    source_paths = {
+        "depth_meta_sha256": depth / "meta.json", "fit_meta_sha256": fit / "meta.json",
+        "hankel_meta_sha256": hankel / "meta.json", "stage_a_audit_sha256": data / "audit_a" / "report.json",
+    }
+    missing = [str(p) for p in source_paths.values() if not p.is_file()]
+    if missing:
+        problems.append(f"Primer source file(s) missing: {', '.join(missing)}")
+    elif report.get("sources") != {k: sha256_file(p) for k, p in source_paths.items()}:
+        problems.append("the Primer audit checked different source files (sources differ)")
+
+    inv = report.get("inventory")
+    if not isinstance(inv, dict) or inv.get("algorithm") != "sha256" or not isinstance(inv.get("files"), dict):
+        problems.append("the Primer audit report has no sha256 inventory")
+        return problems
+    listed = inv["files"]
+    if inv.get("count") != len(listed):
+        problems.append("the Primer audit inventory's count does not match its own file list")
+    if inv.get("digest") != canonical_digest(listed):
+        problems.append("the Primer audit inventory's digest does not match its own file list")
+    missing = [p for p in PRIMER_FACTS if not (out / p).is_file()]
+    if missing:
+        problems.append(f"Primer facts file(s) missing from the build: {', '.join(missing)}")
+    paths = [*(out / "assets" / "primer").rglob("*"), *(out / p for p in PRIMER_FACTS)]
+    built = {p.relative_to(out).as_posix(): sha256_file(p) for p in paths if p.is_file()}
+    diff = sorted(built.keys() ^ listed.keys()) + sorted(p for p in built.keys() & listed.keys() if built[p] != listed[p])
+    if diff:
+        problems.append(f"{len(diff)} Primer file(s) not as the audit verified them: {', '.join(diff[:5])}")
+    return problems
+
+
 def strip_fit(text: str, keep: bool) -> str:
     """The tab's markup about the fit sits between <!--FIT--> and <!--/FIT-->: kept (markers dropped) or removed."""
     if keep:
@@ -453,7 +528,7 @@ class Builder:
     def __init__(self, data: Path, out: Path, dev: bool, allow_placeholders: bool, note: str | None = None,
                  depth: Path | None = None, depth_audit: Path | None = None, depth_release: Path | None = None,
                  fit: Path | None = None, fit_audit: Path | None = None, hankel: Path | None = None,
-                 hankel_audit: Path | None = None):
+                 hankel_audit: Path | None = None, primer_audit: Path | None = None):
         self.data, self.dev, self.allow, self.note = data.resolve(), dev, allow_placeholders, note
         self.depth = depth.resolve() if depth else None
         self.depth_audit = (depth_audit or (self.depth.parent / "audit_depth" / "report.json")) if self.depth else None
@@ -470,6 +545,8 @@ class Builder:
             self.fit = self.fit_audit = None
         self.hk = hankel.resolve() if hankel else None
         self.hk_audit = (hankel_audit or (self.hk.parent / "audit_hankel" / "report.json")) if self.hk else None
+        self.primer = bool(self.depth and self.fit and self.hk)      # the Primer draws on all three studies
+        self.primer_audit = (primer_audit or (self.depth_release / "audit_primer" / "report.json")) if self.primer else None
         if self.hk:
             require((self.hk / "meta.json").is_file(), self.hk, "no meta.json: not the output of exp1/pack_hankel.py")
         requested = out.absolute()
@@ -512,7 +589,7 @@ class Builder:
         self.check_copies(manifest)
         xdir = self.out / "assets" / "x"
         xdir.mkdir(parents=True)
-        self.primer = bool(self.depth and self.fit and self.hk)      # the Primer draws on all three studies
+        self.primer_problems = []
         if self.primer:
             shutil.copytree(HERE / "assets" / "primer", self.out / "assets" / "primer")
         if self.depth:
@@ -551,6 +628,10 @@ class Builder:
             import gen_primer  # noqa: PLC0415
             gen_primer.run(self.out, xdir, self.depth_release)
             log(f"gen_primer (Primer tab figures and facts, from d/, dd/ and hk/): {time.time() - t:.1f} s")
+            self.primer_problems = primer_problems(self.out, self.primer_audit, self.data, self.depth, self.fit, self.hk)
+            problems += [f"Primer: {p}" for p in self.primer_problems]
+            if self.primer_problems and not self.dev:
+                raise BuildError("not fit for a release build:\n  - " + "\n  - ".join(problems) + "\n(use --dev for a development build)")
         self.assemble(xdir)
         if self.depth:
             self.check_depth_size()
@@ -706,7 +787,10 @@ class Builder:
         else:
             hk = (("{{HK_PANEL}}", ""), ("{{HK_TAB_LINK}}", ""), ("{{HK_CSS}}", ""))
         if self.primer:
-            primer = (('{{PRIMER_PANEL}}', '  <section class="tab-panel" id="tab-primer" data-tab="primer" hidden>\n    <article id="primer-root">\n'
+            watermark = ('      <div class="hk-watermark" role="note"><b>Unaudited Primer.</b> '
+                         'No passing independent audit covers this build.</div>\n') if self.primer_problems else ""
+            primer = (('{{PRIMER_PANEL}}', '  <section class="tab-panel" id="tab-primer" data-tab="primer" hidden>\n'
+                       + '    <article id="primer-root">\n' + watermark
                        + (HERE / "content" / "primer.html").read_text(encoding="utf-8") + '    </article>\n  </section>\n'),
                       ('{{PRIMER_TAB_LINK}}', '      <a role="tab" href="#primer" data-tab="primer">Primer</a>\n'))
         else:
@@ -746,10 +830,11 @@ def main():
     ap.add_argument("--procrustes-audit", type=Path, help="fit audit report (default PROCRUSTES/../audit_procrustes/report.json)")
     ap.add_argument("--hankel", type=Path, help="packed Layer states data (exp1/pack_hankel.py output); adds the tab and entry H1")
     ap.add_argument("--hankel-audit", type=Path, help="layer-states audit report (default HANKEL/../audit_hankel/report.json)")
+    ap.add_argument("--primer-audit", type=Path, help="Primer audit report (default DEPTH_RELEASE/audit_primer/report.json)")
     a = ap.parse_args()
     try:
         Builder(a.data, a.out, a.dev, a.allow_placeholders, a.dev_note, a.depth, a.depth_audit, a.depth_release,
-                a.procrustes, a.procrustes_audit, a.hankel, a.hankel_audit).run()
+                a.procrustes, a.procrustes_audit, a.hankel, a.hankel_audit, a.primer_audit).run()
     except (BuildError, OSError, KeyError, ValueError) as e:
         ap.exit(1, f"build failed: {e}\n")
 
