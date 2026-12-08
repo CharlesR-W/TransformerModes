@@ -157,30 +157,42 @@ def slide_signature(part):
 # reports actual literals, text and source locations; do not refresh hashes blindly.
 REVIEWED_SLIDES = {
     "navigation": "5df9620643acb3213c429156d937e3b48c99394e3d63a03ad13a42e6c5611924",
-    "p-hero": "31509eb8eefadbf1316a97f3f24e25814550fa120dd3048997c491b37762ed9d",
+    "p-hero": "f64b47bfda241013d2987927867991ba1d655a3644cc965935517cc789212cf1",
     "p-network": "3a06ed0ef59238486bbad5d65cfb6c54afc110c0a70b3c07c231c1895c7ad03f",
-    "p-three": "7430c34c49cbd8148d0fefd9497ec52a0c2bb3db53a4a26e039d45bfd549338b",
-    "p-neighbours": "22e39b27035f8e27dc326cdba68d76f62a25fc744093018f8cebf523a1bf7339",
-    "p-through-depth": "9bf9fec77b28ac3ba064f0ee23ed8a21810363528b9d0a4a02f96405b0a834c0",
+    "p-three": "6da8dceba732a686798a193e76af0cd325d06f5407aeb4697e3020b962f6a655",
+    "p-neighbours": "e4030f451fa65095e2a7d9e8b2f583b4206cac55d370bf26f3561cbefe448afc",
+    "p-through-depth": "dd05e806afe82b1bb44d0f2007429da6aca679134f520f779f69434ff8b740db",
     "p-two-models": "56c2b8010d8cf08258c5cbe5463961c51b821621a58d65d6e04d40516dd834d5",
     "p-census": "29044cbfcf77b9118eb8aa3ab75c1c392e537397ab53afd5abe38038a320f5d9",
     "p-memory": "1f6ef417e653d6e12c4b0837c42311b0d3db007df4276adca9ce500b8f95ccfa",
     "p-probes": "fa54f0d3af166e166fe5a7bf786beaa0d1178c09bb6b81ad25b6fbc9382da227",
     "p-prefixes": "922fb8d6e9fc2e1b96250625c8dbc403af1d6d749341c0a5db991b051369fd56",
-    "p-random": "e4de71dc340ac8ec1a9c815184e9cdd83ec65cae999e53bdcac85dbec9dcbb6a",
-    "p-tabs": "b5e3d8964dede0ccac0fe8f3cf76bdc6b0d7cdcb7159ee9d3b4434bed07395b8",
+    "p-random": "2d75f66acbef7d90eda5fa87d7974defde22ee98590afe76c0b1c687a6db1d70",
+    "p-tabs": "2e35866618a81ee6b63d79b8329e8cf8bf292e84d1fc07fb5460490b99e2054b",
     "p-refs": "23efc52985b2d7679be02688dd670a9655603d92c9d636e052bf4ca73368f9c2",
 }
 REVIEWED_JS = {
-    "js/primer.js": "8d9ec247c433c08c0a9bf7552aeccbd1f152d078e1725240296c2ce813588ecf",
-    "js/primer/util.js": "d75c383b604f7c846ccb66bedf8dccd68d1348015fd7c5621c8dfecadff9311a",
-    "js/primer/diagrams.js": "127ac93295b879c0cbf5c2c7682e6f4edbfb0c596e563dddac613276213fbfbd",
-    "js/primer/depth.js": "37994e6fcdbd6d8389d77958688970547472e3edbfd1224645157ad9e75b8d36",
+    "js/primer.js": "3843ff813e74eff4f0884dc8672ba26e054a4f83ff6be937f6feea8a6d01d589",
+    "js/primer/util.js": "0430464c7ac2fe3157d1c7f41e3b3b61dbfac7f2034617c9f38765fc9bf5140e",
+    "js/primer/diagrams.js": "c263c921c74446a11fec183ddd364aa87a817b200a8f277ee2003e5fa6caeb1e",
+    "js/primer/depth.js": "b75c0dd8bf9f1f72ce3a64dcff8527b5c563f8f8593aef3e31e425e5bc5e338d",
     "js/primer/census.js": "6d4f4d03ecd364079896112a97909c04a4c06235e19b084ba632e109537d6bf9",
-    "js/primer/hk.js": "8ade034e85c52c6880a2a63fc4a1db53bdb14edfc1863d6175bf8a6c13bd47ce",
+    "js/primer/hk.js": "08488507647531a84dce736eb096d25a3fb24b65ee9a6b33265a6ca79b0c3a7c",
     "js/primer/tabs.js": "8c13ef1f8c4e6f341952bf2bb9c86a9eb41cefcc5cd13f56edfbe8b89e892da9",
 }
 
+
+# These readings identify rejected contexts ONLY to distinguish a reviewed
+# literal inventory from an unread one. They can never pass a context check.
+# Even a spelling change in one of them requires another independent reading.
+WITHHELD = {
+    "57cb3b56b3b5d56453007759a5b731be9d78be632b8d3db878e415656f0a4f5f": "depth.overlap.fixed_interpretation",
+    "286c01d0c801f436a85281017701632f3416d73991563e378f55a438fce26875": "memory.random_reference_scope",
+    "23beb0294eb4109b8ec7a94e86eda2445bc0873548cdd29c4998e11672a06af4": "hk.scope.realization_theorem",
+    "a0ce8fa6fa0c72072bc29fbcf5b3ed50db3d180a9d4d9e70c8206a637178b413": "hk.scope.prefix_identity_across_blocks",
+    "442651410830a76de27c9ace63085635976d606f9e3ba7bbdd4d43c9b317d846": "census.colour_distance_legend",
+    "f76d5c80c10c0b271f86508d013fce78a9450bc46622501002cef5068cf30daa": "tabs.layers.alt_colour_key, tabs.layers.weights_scope",
+}
 
 SLIDE_EVIDENCE = {
     "navigation": "Navigation numbering follows the four step starts and eleven numbered slides.",
@@ -200,7 +212,7 @@ SLIDE_EVIDENCE = {
 }
 JS_EVIDENCE = {
     "primer.js": "Figure registration and error feedback; no scientific numeric readouts.",
-    "util.js": "Normalized playback range 0 through 1 in steps of 0.01; error status is the HTTP response status.",
+    "util.js": "Playback controls and asset loader. Shared memory starts at 64; the lag sketch and empirical passage read it and follow each other's changes.",
     "diagrams.js": "Schematic positions 1–5; layers 0, middle and last. Branch/operation numbers 1–4 and mode indices 1,2. Strip points, eigenfunctions and degrees; stack layer/point indices; invented probe rows and dimensions in toys check. Memory settings, decay powers, half-lives and equality/approximation labels in lags check.",
     "depth.js": "Displayed axes and one-based token positions; 0 is embedding; block ticks every 4; intermediate slider positions are linear interpolation. Five stills; overlap and fixed-point readouts draw on per-set records, axis 0, .25, .5, .75, 1.",
     "census.js": "Top count 64, near distance 64, memories 2, 8, 64; ranks start at 1. Readouts show raw counts, same-query totals, origin shares to integer percent and neighbour similarities. Census checks include final display rounding.",
@@ -267,10 +279,13 @@ def review_page(a, add):
     seen = []
     for key, line, part in section_texts(source):
         seen.append(key)
-        section_reviewed = slide_signature(part) == REVIEWED_SLIDES.get(key)
+        digest = slide_signature(part)
+        issue = WITHHELD.get(digest)
+        section_reviewed = digest == REVIEWED_SLIDES.get(key) and issue is None
         add("page_numbers", "review." + key,
             section_reviewed,
-            f"site/content/primer.html:{line} {SLIDE_EVIDENCE.get(key, 'New slide requires review')}. "
+            (f"Withheld: see {issue}. " if issue else "") +
+            f"site/content/primer.html:{line} {SLIDE_EVIDENCE.get(key, 'New slide requires review.')} "
             "A changed sentence or placement needs independent review even when all its keys already exist.")
         for number, row in enumerate(part.splitlines(), line):
             other = FACT.sub("", row)
@@ -278,7 +293,7 @@ def review_page(a, add):
             nums = NUMBER.findall(html.unescape(other))
             if nums:
                 add("page_numbers", f"html.typed.{number}", key in SLIDE_EVIDENCE and
-                    section_reviewed,
+                    (section_reviewed or issue is not None),
                     f"typed by hand, site/content/primer.html:{number}: {', '.join(nums)} | {row.strip()}")
     add("page_numbers", "html.slide_inventory", seen == list(REVIEWED_SLIDES), str(seen))
     actual_js = {str(p.relative_to(a.site)) for p in (a.site / "js/primer").glob("*.js")} | {"js/primer.js"}
@@ -286,10 +301,13 @@ def review_page(a, add):
     for name in sorted(actual_js):
         js = a.site / name
         body = js.read_text()
-        reviewed = sha(js) == REVIEWED_JS.get(name)
+        digest = sha(js)
+        issue = WITHHELD.get(digest)
+        reviewed = digest == REVIEWED_JS.get(name) and issue is None
         add("page_numbers", "review." + name, reviewed and (a.build / name).is_file()
-            and sha(js) == sha(a.build / name),
-            f"site/{name}: {JS_EVIDENCE.get(js.name, 'unknown renderer')}. Includes computed values with no literal in their label.")
+            and digest == sha(a.build / name),
+            (f"Withheld: see {issue}. " if issue else "") +
+            f"site/{name}: {JS_EVIDENCE.get(js.name, 'Unknown renderer.')} Includes computed values with no literal in their label.")
         inventory = []
         for line, code in enumerate(body.splitlines(), 1):
             if code.strip().startswith("//"):
@@ -303,31 +321,50 @@ def review_page(a, add):
                 ref = f"x.{file}.{key}"
                 add("page_numbers", f"js:{line}.{ref}", ref in checked_refs and ref in facts,
                     f"site/{name}:{line} dataset fallback {ref} = {facts.get(ref, {}).get('text')}")
-        add("page_numbers", "js.typed." + name, reviewed,
+        add("page_numbers", "js.typed." + name, reviewed or issue is not None,
             "typed by hand, site/" + name + "; line numbers include formatting, math and drawing constants.\n" +
             "\n".join(inventory))
     manifest = shared_values(a, facts, add)
     mem = {k.removeprefix("x.e1-neighbours.m1.layermean.mem_").removesuffix(".near")
            for k in facts if re.fullmatch(r"x\.e1-neighbours\.m1\.layermean\.mem_\w+\.near", k)}
     add("page_numbers", "lags.memory_fact_lookup", mem == {s["memory"] for s in manifest["settings"]},
-        f"site/js/primer/diagrams.js:457 dynamically reads E1 memory names {sorted(mem)}.")
+        f"site/js/primer/diagrams.js:457 discovers the available memories from E1 keys {sorted(mem)}.")
     template = " ".join(source.split())
-    add("page_numbers", "memory.passage_scope", "a hand-set memory mostly finds" not in template,
-        "site/content/primer.html:252–255. Nearby is a distance of ≤64 positions. At memories 2 and 8 only 16.5% and 26.0% are nearby; 50.8% at memory 64. Qualify the conclusion.")
-    add("page_numbers", "depth.held_out_fit_identity", "On tokens held out from the fit it leaves a residual" not in template,
-        "site/content/primer.html:211–215. The displayed rotation uses all 2,048 tokens. The held-out residual evaluates two different half-sample fits; each is scored on the other half (SPEC_DEPTH_PROCRUSTES.md:49–55).")
+    add("page_numbers", "memory.passage_scope",
+        "a majority only at 64" in template and "and the whole past" in template,
+        "site/content/primer.html:251–256 restricts the majority to the two longest memory settings. "
+        "The external E1 records are compared with the measured census separately.")
+    add("page_numbers", "depth.held_out_fit_identity",
+        all(phrase in template for phrase in ("fitted on all the set's tokens",
+            "Refitted on a random half of the tokens and scored on the other half, both ways",
+            "total squared mismatch over total squared Pythia-1b coordinates")),
+        "site/content/primer.html:208–215. The displayed rotation uses all 2,048 tokens. "
+        "The two half-sample fits are each scored on the other half; depth.fitted_map reproduces both residuals.")
     diagram = (a.site / "js/primer/diagrams.js").read_text()
-    add("page_numbers", "lags.rounding_disclosure", "the weights are exact" not in diagram or ".toFixed(2)" not in diagram,
-        "site/js/primer/diagrams.js:470,494–501. At memory 64 the lag-one weight is 63/64 = 0.984375; its label reads 0.98. The computation is exact at this lag, the displayed weights are rounded.")
-    add("page_numbers", "probe.average_prefix", "differ from those after the average prefix" not in diagram,
-        "site/js/primer/diagrams.js:535. The subtracted vector is the mean of the individual responses to this probe. There is no run following an average prefix.")
+    add("page_numbers", "depth.fork_constraints",
+        "selected token positions" in diagram and "values average to zero at each layer" in diagram,
+        "site/js/primer/diagrams.js:309–310, SPEC_DEPTH §§3–4: sampled layer-token pairs, "
+        "restricted at each layer to exclude the depth-only eigenspace.")
+    add("page_numbers", "lags.rounding_disclosure",
+        "rounded to two decimals" in diagram and "v.toFixed(2)" in diagram,
+        "site/js/primer/diagrams.js:476,500–511. For example, at memory 64 the lag-one weight "
+        "is 63/64 = 0.984375 and its label is 0.98.")
+    add("page_numbers", "probe.average_prefix",
+        "mean answer to the same probe over all prefixes" in diagram,
+        "site/js/primer/diagrams.js:540–541. For each probe, subtract the mean of its individual prefix responses.")
     census_js = (a.site / "js/primer/census.js").read_text()
-    add("page_numbers", "census.similarity_definition", "similarity is the angle between token vectors" not in census_js,
-        "site/js/primer/census.js:64. The no-memory score is the cosine of the angle. With memory it is the normalized inner product of weighted histories.")
-    add("page_numbers", "census.chance_sampling_scope", "picked at random from all tokens" not in census_js,
-        "site/js/primer/census.js:139. The uniform null draws from all OTHER eligible tokens, not all tokens. This difference disappears when displayed as a whole percent.")
-    add("page_numbers", "census.highlight_scope", "dashed boxes mark its nearest neighbours that are in this passage" not in census_js,
-        "site/js/primer/census.js:112,190–195. Only the first eight identities are shipped for marking; counts cover 64 and four snippets are shown.")
+    add("page_numbers", "census.similarity_definition",
+        all(t in census_js for t in ("cosine of the angle between the two token vectors",
+                                     "cosine of the angle between the two weighted pasts", "SIMILARITY(state.memory)")),
+        "site/js/primer/census.js:17–18,69. No memory compares single vectors. Other settings use "
+        "the normalized inner product of weighted histories (SPEC.md §4).")
+    add("page_numbers", "census.chance_sampling_scope",
+        "picked at random from all other tokens" in census_js and "all.tokens - 1" in census_js,
+        "site/js/primer/census.js:69,145. The uniform null excludes its query from the candidate pool.")
+    add("page_numbers", "census.highlight_scope",
+        "setting.marked" in census_js and "setting.shown" in census_js,
+        "site/js/primer/census.js:117–118,196–207. Of 64 counted, eight identities can mark "
+        "visible neighbours and four provide snippets; verified against the exported passage rows.")
 
 
 def tab_checks(a, add):
@@ -341,22 +378,57 @@ def tab_checks(a, add):
     shotfile = "assets/primer/tabs/tabs.json"
     tabs = read_json(a.build / shotfile)["tabs"]
     photographed = {
-        "depth": "m=both&s=d32&t=tstar&x=1&y=2&c=text&o=none&fix=1&sq=0&lim=q&l=8.00&fit=pythia&fk=16",
-        "viewer": "text=15&model=pythia&layer=8&memory=8&acc=C-none&pos=1336",
-        "layers": "b=2&w=trained&o=average&x=1&y=2&c=doc&p=&sel=0,1,2,3,4,5,6,7",
+        "depth": "m=both&s=d08&t=tstar&x=1&y=2&c=text&o=none&fix=1&sq=0&lim=all&l=16.00&fit=pythia&fk=16",
+        "viewer": "text=15&model=pythia&layer=8&memory=none&acc=C-none&pos=1336",
+        "layers": "b=2&w=trained&o=average&x=1&y=2&c=cut&p=",
     }
+    anchors = {"depth": "/dp-what", "viewer": "", "layers": "/hk-controls"}
+    # A different photograph or pin location needs visual review even if the accompanying labels did not change.
+    reviewed_images = {
+        "depth": "f298153702c731546563b23e97d7412a57bc81ea337156cf2442893d7ee667d9",
+        "viewer": "da6401001c4c848f98b6e9c5f13691a33caa3acaeeebfc51148ea330964a6d75",
+        "layers": "3d8d450425a9ab9b46c87f7f315452324df34167fb9b9b39928a16f0c222ba0d",
+    }
+    index = (a.build / "index.html").read_text()
+    closing = index.split('id="p-tabs">', 1)[1].split("</section>", 1)[0]
+    hrefs = [html.unescape(href) for href in re.findall(r'<a\s+[^>]*href="([^"]+)"', closing)]
+    study_links = ["#experiments/x-d1-depth", "#experiments/x-e1-neighbours", "#method",
+                   "#experiments/x-h1-layer-states"]
+    add("page_numbers", "tabs.study_links", hrefs[-4:] == study_links and all(
+        f'id="{target}"' in index for target in ("x-d1-depth", "x-e1-neighbours", "x-e2-concordance",
+                                                  "x-e3-selection", "tab-method", "x-h1-layer-states")),
+        "Closing links land on D1, E1 (next entries E2 and E3), Method, H1.")
+    tabs_js = (a.site / "js/primer/tabs.js").read_text()
+    layers_copy = tabs_js.split('key: "layers", name: "Layer states"', 1)[1].split("const val", 1)[0]
     add("page_numbers", "tabs.capture_inventory", tabs.keys() == photographed.keys(),
-        "The three photographed states are set in site/primer/export_tabs.py:50–52.")
+        "The three photographed states are set in site/primer/export_tabs.py:54–56.")
     lines = (a.site / shotfile).read_text().splitlines()
     labels_at = [i + 1 for i, s in enumerate(lines) if '"labels":' in s]
     for i, (key, entry) in enumerate(tabs.items()):
         loc = f"site/{shotfile}:{labels_at[i] if i < len(labels_at) else 1}"
         values = entry["labels"]
-        state = dict(parse_qsl(entry["state_hash"].partition("?")[2]))
-        link = dict(parse_qsl(entry["link"].partition("?")[2]))
-        add("page_numbers", "tabs.state." + key, state == link == dict(parse_qsl(photographed.get(key, ""))),
-            f"{loc} captured query and link {state}. Screenshot measurements are copied from the static export.")
+        if key not in photographed:
+            add("page_numbers", "tabs.unknown", False, f"{loc} no review for {key}")
+            continue
+        capture = f"#{key}?{photographed[key]}"
+        link = f"#{key}{anchors[key]}?{photographed[key]}"
+        state = dict(parse_qsl(photographed[key], keep_blank_values=True))
+        add("page_numbers", "tabs.state." + key, entry["state_hash"] == capture and entry["link"] == link,
+            f"{loc} expected captured state {capture} and annotated figure link {link}.")
+        add("page_numbers", "tabs.html_links." + key, [h for h in hrefs if h.startswith(f"#{key}")] == [capture, link]
+            and (not anchors[key] or f'id="{anchors[key][1:]}"' in index),
+            f"Resolved heading and Try first links, including all controls and the landing anchor: {capture}, {link}.")
+        image_record = {k: entry[k] for k in ("width", "height", "boxes")}
+        image_record["images"] = {theme: sha((a.build / shotfile).parent / file)
+                                  for theme, file in entry["images"].items()}
+        add("static", "tabs.reviewed_images." + key,
+            hash_text(json.dumps(image_record, sort_keys=True)) == reviewed_images[key],
+            f"{loc} light/dark exports, dimensions and callout boxes match the independently inspected screenshots.")
         if key == "depth":
+            hero = index.split('id="p-hero">', 1)[1].split("</section>", 1)[0]
+            hero_links = [html.unescape(href) for href in re.findall(r'href="(#depth[^"]*)"', hero)]
+            add("page_numbers", "tabs.hero_link", hero_links == [link],
+                f"site/content/primer.html:50, built hero opens the verified Depth state: {link}.")
             rows = depth_rows["sets"][state["s"]]
             counts = Counter(doc for doc, _ in rows)
             n_docs, n = len(counts), len(rows)
@@ -368,10 +440,10 @@ def tab_checks(a, add):
                             model="Both", set=title, set_hint=note, fit="onto Pythia-1b", fit_modes=f"first {int(state['fk'])} modes",
                             strength="t*", x=state["x"], y=state["y"], colour="text (document or sequence)",
                             placed="none (construction set only)",
-                            limits=f"fit {depth['axis_quantile']:.0%} of the coordinates, each axis to its own mode (the rest drawn on the edge and counted)")
+                            limits="fit every token, each axis to its own mode")
             valid = (len(set(counts.values())) == 1 and list(sorted(counts)) == list(range(n_docs)) and
                      state["m"] == "both" and state["fit"] == "pythia" and state["t"] == "tstar" and
-                     state["lim"] == "q" and state["o"] == "none" and state["c"] == "text" and
+                     state["lim"] == "all" and state["o"] == "none" and state["c"] == "text" and
                      0 < layer <= blocks and 1 <= int(state["x"]) <= int(state["fk"]) and
                      1 <= int(state["y"]) <= int(state["fk"]) <= depth["modes_shown"])
         elif key == "viewer":
@@ -381,7 +453,13 @@ def tab_checks(a, add):
                 doc = json.load(f)
             p = chart["passage"]
             idx = pos - p["first"]
-            far_other, far, near = p["memories"][state["memory"]]["counts"][idx]
+            setting = next(s for s in manifest["settings"] if
+                           (s["model"], s["site"], s["memory"], s["reading"], s["centring"], s["mask"], s["candidate_pool"])
+                           == ("pythia", int(state["layer"]), state["memory"], "cosine", "C", "none", "corpus"))
+            first, last = next((lo, hi) for tid, lo, hi in manifest["candidate_pools"]["corpus"] if tid == text_id)
+            with gzip.open(src / manifest["data_directory"] / setting["files"][str(text_id)], "rb") as f:
+                f.seek(16 * (last - first) + 3 * (pos - first))
+                far_other, far, near = f.read(3)
             k = far_other + far + near
             title = " ".join(doc["text"].split())[:44]
             expected = dict(text=f"{text_id} · {doc['subset']} · “{title}…”", model="Pythia-1b", layer=state["layer"],
@@ -390,7 +468,8 @@ def tab_checks(a, add):
                             corners=["other texts", "own text, far", "own text, near"],
                             card_counts=f"Its {k} nearest neighbours: {near} in the same text within {chart['setting']['near']} positions, {far} in the same text further away, {far_other} in other texts.")
             valid = (p["text"] == text_id and 0 <= idx < len(p["tokens"]) and state["model"] == "pythia" and
-                     state["acc"] == "C-none" and int(state["layer"]) == chart["setting"]["layer"] and k == chart["setting"]["near"])
+                     state["acc"] == "C-none" and int(state["layer"]) == chart["setting"]["layer"] and k == 64 == chart["setting"]["near"]
+                     and p["default"] == pos and p["memories"][state["memory"]]["counts"][idx] == [far_other, far, near])
         elif key == "layers":
             j = int(state["b"])
             models = [u for u in hk["units"] if u["weights"] == "trained"]
@@ -402,10 +481,18 @@ def tab_checks(a, add):
                             x=state["x"], y=state["y"], plots=[u["name"] for u in models], ticks=hk["depths"])
             for field, selector in [("weights", "w"), ("origin", "o"), ("colour", "c")]:
                 expected[field] = [dict(v=v, label=l, on=v == state[selector]) for v, l in groups[field]]
-            valid = len(models) == 3 and state["w"] == "trained" and set(map(int, state["sel"].split(","))) <= set(hk["rows"]["documents"])
-        else:
-            add("page_numbers", "tabs.unknown", False, f"{loc} no review for {key}")
-            continue
+            valid = (len(models) == 3 and state["w"] == "trained" and state["p"] == "" and
+                     state["c"] == "cut" and hk["depths"][j] == "½")
+            alt = re.search(r"alt: L => `([^`]+)`", layers_copy)
+            add("page_numbers", "tabs.layers.alt_colour_key", bool(alt and
+                re.search(r"cut|length", alt[1], re.I) and "key of document colours" not in alt[1]),
+                f"site/js/primer/tabs.js:55: both exports show the cut-position colour key, "
+                f"{min(hk['rows']['cuts'])} to {max(hk['rows']['cuts'])} tokens; name it in the alternative text.")
+            init = [u["name"] for u in hk["units"] if u["weights"] == "init"]
+            add("page_numbers", "tabs.layers.weights_scope", len(models) == len(init) or
+                "the same models with untrained weights" not in layers_copy,
+                f"site/js/primer/tabs.js:62: trained panels {[u['name'] for u in models]}, "
+                f"random-weight panels {init}; qualify which models are available.")
         add("page_numbers", "tabs.state_meaning." + key, valid, f"{loc} independently decoded selected tab controls.")
         add("page_numbers", "tabs.label_set." + key, set(expected) == set(values), f"{loc} {sorted(values)}")
         for field, value in expected.items():
@@ -506,7 +593,7 @@ def census_checks(a, add):
             texts[item["id"]] = json.loads(gzip.decompress(path.read_bytes()))
     passage_tokens = texts[doc]["token_strings"][first-1:last]
     expected_setting = dict(model=model, layer=8, compared="cosine", centring="one average removed", barred="none",
-                            candidates=population, texts=len(ranges), near=near, shown=shown,
+                            candidates=population, texts=len(ranges), near=near, shown=shown, marked=ranks,
                             memories=list(mems), alpha=alphas)
     eq("figure_data", "setting", expected_setting, chart.get("setting"), "SPEC.md §§2–5 and Stage A manifest.")
     eq("figure_data", "asset_keys", sorted(["all", "passage", "setting", "texts", "sources", "snippets"]),
@@ -529,7 +616,7 @@ def census_checks(a, add):
     # V8 toFixed uses the exact binary float and resolves equal-distance choices toward increasing magnitude.
     js = (a.site / "js/primer/census.js").read_text()
     fixed = re.search(r"sim\.toFixed\((\d+)\)", js)
-    add("page_numbers", "census.similarity_formatter", bool(fixed),
+    add("page_numbers", "census.similarity_formatter", bool(fixed) and fixed[1] == "2",
         "Checked census.js similarity readout precision." if fixed else "Unknown similarity display formula; inspect before accepting.")
     step = Decimal(1).scaleb(-int(fixed.group(1))) if fixed else None
 
@@ -595,18 +682,21 @@ def census_checks(a, add):
                     if true is None:
                         if actual is not None:
                             discrepancy.append(f"expected an absent similarity at position {first+i}, rank {j+1}")
-                    elif type(actual) not in (float, int) or not math.isfinite(actual) or actual not in (true, round(true,3)):
-                        discrepancy.append(f"position {first+i}, rank {j+1}: source {true}, encoded {actual}")
-                    elif j < shown and step is not None:
-                        ranked_readouts += 1
-                        if fixed_value(true) != fixed_value(actual):
-                            mismatches.append(f"memory {mem}, text {doc}, position {first+i}, rank {j+1}: "
-                                              f"{true:.9g} should display {fixed_value(true)}, displays {fixed_value(actual)}")
+                    elif type(actual) not in (float, int) or not math.isfinite(actual):
+                        discrepancy.append(f"position {first+i}, rank {j+1}: source {true}, invalid score {actual}")
+                    else:
+                        if actual not in (true, round(true, 6)):
+                            discrepancy.append(f"position {first+i}, rank {j+1}: source {true}, encoded {actual}")
+                        if j < shown and step is not None:
+                            ranked_readouts += 1
+                            if fixed_value(true) != fixed_value(actual):
+                                mismatches.append(f"memory {mem}, text {doc}, position {first+i}, rank {j+1}: "
+                                                  f"{true:.9g} should display {fixed_value(true)}, displays {fixed_value(actual)}")
                 ref_positions.append(positions)
             eq("figure_data", f"{mem}.ranks", ref_positions, got_positions, f"All {ranks} ordered pool indices per query in {fn}.")
             add("figure_data", f"census.{mem}.similarities", not discrepancy and len(section["neighbours"])==len(ix[sl]),
                 f"{len(discrepancy)} differences; {discrepancy[:3]}. Compare source 1 minus float32 distance, "
-                "either exact or correctly rounded to the encoded three decimals (independent readout check below).")
+                "either exact or correctly rounded to the encoded six decimals (independent readout check below).")
         whole_pool[mem] = totals / (population*knn)
         rows = [r for r in geometry if (r["input"], r["mask"], r["memory"]) == ("random","none",mem)]
         if len(rows) != 1:
@@ -640,9 +730,10 @@ def census_checks(a, add):
         passage="d/ texts/c15 and neighbours/pythia/c15/cosine_C/site08/*_none",
         all=f"d/ figures/e1: {geometry_rel}, input site08, mask none, field origin; chance_origin"),
         chart.get("sources"), "Displayed series and passage match these source locations.")
-    add("page_numbers", "census.single_round_similarity", bool(step) and not mismatches,
+    add("page_numbers", "census.single_round_similarity",
+        bool(step) and ranked_readouts == len(mems) * len(passage_tokens) * shown and not mismatches,
         f"{len(mismatches)} of {ranked_readouts} interactive similarity labels differ from a single rounding "
-        f"of source 1−distance to the displayed decimal places (gen_primer_census.py:139; census.js:201). "
+        f"of source 1−distance to the displayed decimal places (gen_primer_census.py:86–92,147; census.js:203). "
         + "\n".join(mismatches))
     # The first rounding of a bar height must also preserve the percentage a reader sees.
     percent = lambda x: math.floor(100*x + .5)
@@ -695,12 +786,12 @@ def census_checks(a, add):
     fact("near",near,"gen_primer_census.py NEAR: the census's definition of 'near' in positions (SPEC.md), the cutoff between origins same_text_near and same_text_far")
     fact("asset_kb",round(asset.stat().st_size/1024),"size of assets/primer/census/census.json")
     eq("facts","key_set",sorted(seen),sorted(records),"Unknown or absent census facts require review.")
-    annotation = chance_detail.removeprefix(chance_src).strip(": ").lower()
-    annotated_counts = {int(value.replace(",", "")) for value in re.findall(r"\d[\d,]*", annotation)}
-    mentions_exclusion = any(phrase in annotation for phrase in ("other token", "eligible", "exclu", "except", "apart from", "other than"))
-    correctly_described = not annotation or (mentions_exclusion and annotated_counts <= {population, population - 1})
+    annotation = chance_detail.removeprefix(chance_src).strip(": ")
+    correctly_described = annotation == (
+        f"share of a token's neighbours in its own text if they were drawn at random from the "
+        f"{population - 1:,} other tokens of the {population:,}")
     add("facts","census.chance_denominator_description", correctly_described,
-        f"gen_primer_census.py:198, chance.own source: {chance_detail}. Each query has exactly {population-1:,} "
+        f"gen_primer_census.py:207, chance.own source: {chance_detail}. Each query has exactly {population-1:,} "
         f"eligible candidates in the {population:,}-token pool (SPEC.md §§4–5).")
 
     # Independent values for the externally generated fact records used in the census discussion.
@@ -711,10 +802,13 @@ def census_checks(a, add):
                  ("viewer.text_tokens",viewer.get("text_tokens"),len(texts[doc]["token_strings"])),
                  ("viewer.arch",viewer.get("arch"),"16 blocks, width 2,048"),
                  ("e1.m1.layer",e1.get("m1.layer"),8),
-                 ("e1.m1.c.mem_none.own",e1.get("m1.c.mem_none.own"),sum(whole_pool["none"][1:])),
-                 ("e1.m1.c.mem_none.near",e1.get("m1.c.mem_none.near"),whole_pool["none"][2]),
-                 ("e1.m1.c.mem_64.near",e1.get("m1.c.mem_64.near"),whole_pool["64"][2]),
-                 ("e1.random.mem_64.near",e1.get("random.mem_64.near"),null["64"][2])]
+                 ("e1.m1.c.mem_none.own",e1.get("m1.c.mem_none.own"),sum(whole_pool["none"][1:]))]
+    for m in mems:
+        key = f"m1.c.mem_{m}.near"
+        originals.append(("e1." + key, e1.get(key), whole_pool[m][2]))
+    for m in ("64", "whole"):
+        key = f"random.mem_{m}.near"
+        originals.append(("e1." + key, e1.get(key), null[m][2]))
     for key,r,value in originals:
         if isinstance(value,str):
             label = value
@@ -727,6 +821,46 @@ def census_checks(a, add):
         add("page_numbers","census.external."+key,bool(ok),
             f"{key}: {value} ({label}); " + ("SPEC.md §2, typed architecture" if key=="viewer.arch" else "Stage A release") +
             ("" if ok else f"; actual {r}"))
+    near_shares = [whole_pool[m][2] for m in mems]
+    add("page_numbers", "memory.near_majorities",
+        all(x < y for x, y in zip(near_shares, near_shares[1:]))
+        and [m for m in mems if whole_pool[m][2] > 0.5] == ["64", "whole"],
+        "site/content/primer.html:251–256. Whole-pool Pythia layer 8, cosine C, unmasked, share within 64: "
+        + ", ".join(f"{m} {100 * whole_pool[m][2]:.4f}%" for m in mems))
+
+    page = " ".join((a.site / "content/primer.html").read_text().split())
+    add("page_numbers", "memory.random_reference_scope", "the formula alone gives" not in page,
+        f"site/content/primer.html:264. The {100 * null['whole'][2]:.4f}% is measured on the actual ordered texts "
+        "with a fixed random vector per token ID. The formula gives a position-dependent upper bound on cosine; "
+        "it does not determine the empirical near-neighbour share. Replace ‘the formula alone’ with ‘this reference’.")
+    add("page_numbers", "census.colour_distance_legend", "the further a token's colour is from the page background" not in js,
+        "site/js/primer/census.js:78. Light theme, memory 8: position 1,238 (52 far + 6 near) renders "
+        "rgb(167,189,227), OKLab distance 0.20526 from paper; position 1,336 (34 far + 26 near) renders "
+        "rgb(198,180,193), distance 0.20374. The larger own-text share is closer to paper. Say the background, "
+        "blue and orange are mixed in proportion to the three counts.")
+
+    # The E2 handoff reports a direction of change. Rebuild both agreement measures from
+    # covered, matched strata rather than quoting the linked experiment's headline.
+    for model_name in ("pythia", "olmo"):
+        path = a.data / "analysis" / "prediction" / f"{model_name}.json"
+        source_files.add(path)
+        rows = [r for r in read_json(path)["settings"]
+                if (r["site"], r["reading"], r["centring"], r["mask"]) == (8, "cosine", "C", "none")]
+        by_memory = {r["memory"]: r["strata"] for r in rows}
+        if len(rows) != len(mems) or set(by_memory) != set(mems):
+            raise ValueError(f"Incomplete E2 comparison for {model_name}")
+        advantage, top1 = [], []
+        for m in mems:
+            covered = [s for s in by_memory[m].values()
+                       if s["matched"] >= 200 and 2 * s["matched"] >= s["pairs"]]
+            advantage.append(np.mean([s["advantage"] / s["matched"] for s in covered]))
+            top1.append(np.mean([(s["top1_neighbour"] - s["top1_control"]) / s["matched"] for s in covered]))
+        declines = all(x > y for series in (advantage, top1) for x, y in zip(series, series[1:]))
+        add("page_numbers", "memory.e2_matched_agreement." + model_name, declines,
+            f"site/content/primer.html:268–271, SPEC.md §5. {model_name} layer 8, cosine C, no mask, means over "
+            f"covered strata of matched pairs in memory order {mems}. Top-20 overlap advantages "
+            + ", ".join(f"{v:.5f}" for v in advantage) + "; top-1 advantages "
+            + ", ".join(f"{v:.5f}" for v in top1) + ".")
     audit = read_json(a.data/"audit_a/report.json")
     hashes = audit["inventory"]["files"]
     bad = [str(p.relative_to(a.data)) for p in sorted(source_files) if hashes.get(str(p.relative_to(a.data)))!=sha(p)]
@@ -851,6 +985,9 @@ def _dp_hero(a, add, matrices, flags, manifest, texts, names, fit_pack):
     add("figure_data", "depth.fitted_map", bool(fit_ok),
         "Independent stacked OLMo-to-Pythia polar factor, all singular values, held-out and free-repairing residuals; "
         "SPEC_DEPTH_PROCRUSTES.md §2, 20 draws. Signed release axes retained, reflections allowed.")
+    add("page_numbers", "depth.weak_direction_count", f["weak_directions"] == 1,
+        f"site/content/primer.html:213–215. Of {len(s)} principal cosines, {f['weak_directions']} "
+        f"fall below 5% of the largest; smallest cosine {s[-1]:.6f}.")
     xy = np.stack([x[:, :, :2], (y @ r)[:, :, :2]])
     scale = float(np.max(np.abs(xy)))
     encoded = np.rint(32767 * (xy / scale)).astype("<i2")
@@ -881,18 +1018,22 @@ def _dp_hero(a, add, matrices, flags, manifest, texts, names, fit_pack):
         right = "".join(vocab[str(i)] for i in ids[pos:pos + 6])
         snippets.append([("…" if pos > 7 else "") + left, vocab[str(idx)], right + ("…" if pos + 6 < len(ids) else "")])
     select, = (i for i, (c, p, _) in enumerate(rr) if (names[c], p) == ("c01", 1297))
-    # Examine the stated "widest" and "about as far apart as is usual" choices
-    # directly on the measured axes. A choice of width is needed to test "widest".
+    # Check the explanation of how the illustrative rest frame was selected.
     categories = np.asarray([{"Github": "code", "DM Mathematics": "maths exercises"}.get(all_texts[t]["subset"], "prose") for t in slots])
     centroids = np.stack([xy[:, :, categories == cat].mean(axis=2) for cat in sorted(set(categories))])
     separations = np.stack([np.linalg.norm(centroids[i] - centroids[j], axis=-1) for i, j in ((0, 1), (0, 2), (1, 2))])
     gaps = np.linalg.norm(xy[0, -1] - xy[1, -1], axis=1)
     percentile = (gaps[np.asarray(slots) == slots[select]] <= gaps[select]).mean()
     add("figure_data", "depth.rest_selection", True,
-        f"site/xsite/gen_primer_depth.py:37–40 calls layer 16 widest without specifying a width or a population. "
+        "site/xsite/gen_primer_depth.py:37–40 describes layer 16 as an illustrative choice. "
         f"Peak layers (Pythia, OLMo), farthest pair of category centroids: {separations.max(axis=0).argmax(axis=-1).tolist()}; "
         f"mean pair distance: {separations.mean(axis=0).argmax(axis=-1).tolist()}. Selected token's "
         f"between-model distance is at percentile {100*percentile:.1f} within its text at the final layer.")
+    rms = np.sqrt(np.mean(np.sum(xy[0] ** 2, axis=-1), axis=-1))
+    add("page_numbers", "depth.early_layers",
+        bool(np.all(rms[[0, 4]] < rms[-1])),
+        f"site/content/primer.html:151–152. RMS distance from the origin in the two displayed coordinates "
+        f"of the Pythia stills at layers 0, 4, 16: {rms[[0, 4, -1]].tolist()}.")
     counts = np.bincount(slots)
     add("facts", "depth.equal_text_contributions", bool(np.all(counts == counts[0])), str(counts.tolist()))
     shape = list(xy.shape)
@@ -1031,23 +1172,25 @@ def depth_checks(a, add):
         add("page_numbers", "depth.external." + key,
             v is not None and _dp_equal(rec.get("value"), v) and rec.get("text") == expected,
             f"x.d1-depth.{key} independently recalculated from release, {v!r}, rendered {expected}.")
-    # Verify the population and meaning of these compound claims as well as
-    # their individual keys. The independent presentation inventory handles
-    # new text; these diagnostics explain known attribution problems.
-    for p in re.findall(r"<p\b[^>]*>.*?</p>", html, flags=re.S):
-        if "q3.own." in p and "q3.sameid." in p:
-            population = ("across the sets of texts" not in " ".join(p.lower().split())
-                          and "unflagged" in p.lower() and "random" in p.lower())
-            add("page_numbers", "depth.overlap.populations", population,
-                "site/content/primer.html, slide 5 finding: D1 own includes the stable random-token set, sameid covers "
-                "the nine stable document sets, fixed covers ten document sets including doc00. The endpoints happen to "
-                "agree. Use population-specific Primer facts or explain all three populations.")
-        if ("q3.fixed." in p or "overlap.shown.in_place_" in p):
-            s = " ".join(p.lower().split())
-            add("page_numbers", "depth.overlap.fixed_interpretation",
-                ("expect" in s or "on average" in s) and "another occurrence" not in s,
-                "site/content/primer.html, slide 5 finding: matches can include the original occurrence. "
-                "The fixed fraction is an expectation, independent of the sampled permutations.")
+    # Read the entire finding in order: matching endpoints on differently
+    # filtered populations cannot establish the comparison.
+    slide = next(part for key, _, part in section_texts(html) if key == "p-two-models")
+    finding = re.search(r'<p class="p-found">(.*?)</p>', slide, re.S)
+    claim = " ".join(finding[1].split()) if finding else ""
+    ranges = [f"x.primer_depth.overlap.shown.{measure}_{end}"
+              for measure in ("matched", "same_piece", "in_place") for end in ("min", "max")]
+    add("page_numbers", "depth.overlap.populations",
+        FACT.findall(claim) == ["x.primer_depth.overlap.sets_shown", *ranges]
+        and "sets of documents without a mark" in claim
+        and all(r["matched"] > max(r["same_piece"]["mean"], r["random"]["mean"]) for r in shown),
+        f"site/content/primer.html:188–194. All six endpoints are calculated on "
+        f"the same {len(shown)} unflagged document sets: {', '.join(r['set'] for r in shown)}. "
+        "For every set, matched overlap exceeds both shuffled means.")
+    add("page_numbers", "depth.overlap.fixed_interpretation",
+        "expected to leave" in claim and "another occurrence" not in claim,
+        "site/content/primer.html:191. The expectation is now labelled, but within-ID permutations "
+        "include each token's original occurrence. Replace 'another occurrence' with 'a random occurrence'. "
+        f"For d08 the expected fixed fraction is {lead['in_place']:.3%}.")
     for i, line in enumerate(js.splitlines(), 1):
         if "pct(" in line and ".in_place)" in line:
             add("page_numbers", f"depth.js.expected_fixed.{i}",
@@ -1060,8 +1203,8 @@ def depth_checks(a, add):
         "Lines 188–190 share one signed-int16 scale across both models, then bound each axis by its decoded extrema. "
         "Line 210 uses 14 opening tokens; lines 224–229 take six tokens either side of a one-based position. "
         "site/js/primer/depth.js:56–60 linearly interpolates between measured layers; lines 113–115 scale axes "
-        "independently in screen pixels. Coloured texts follow the Primer's subset palette, despite the source "
-        "comment at site/js/primer/depth.js:74–75 describing the Depth tab's different colour ordering.")
+        "independently in screen pixels. The Primer assigns colours by subset; depth.js:74–77 acknowledges the "
+        "difference from the Depth tab's order.")
     add("figure_data", "depth.overlap_label_scope", True,
         "site/xsite/gen_primer_depth.py:43 and :303 differ: unmapped natural subsets receive the generic label "
         "'natural' in overlap.json, including FreeLaw, ArXiv, HackerNews, StackExchange and Wikipedia (en). "
@@ -1153,7 +1296,31 @@ def hankel_checks(a, add):
     shared.update(documents=len(docs), rows=n, probes=probes)
     chosen_tracks = {}
     page_source = (a.site / "content/primer.html").read_text()
+    slides = {key: " ".join(part.split()) for key, _, part in section_texts(page_source)}
     js_source = (a.site / "js/primer/hk.js").read_text()
+    # Reconstruction of the full-run design (SPEC_HANKEL §3). The published run
+    # manifests retain the actual donor positions separately from the response table.
+    design_rng = np.random.default_rng(20261129)
+    donors = []
+    for first in (24, 28):
+        eligible = [(d, t) for d in range(first, first + 4) for t in range(16, 513)]
+        donors.extend(eligible[i] for i in design_rng.choice(len(eligible), 64, replace=False))
+    manifest_root = release.parent / "full"
+    manifests = meta["run_checks"]["manifests"]
+    add("figure_data", "hk.prefix_probe_manifest_inventory", manifests.keys() == units.keys(),
+        f"Expected a signed run manifest for every measured unit: {sorted(units)}; found {sorted(manifests)}.")
+    for key in units:
+        path = manifest_root / key / "manifest.json"
+        if not path.is_file():
+            add("figure_data", "hk.prefix_probe_design." + key, False,
+                f"Missing {path}; cannot verify which prefix and donor positions were used.")
+            continue
+        plan = read_json(path)["plan"]
+        balanced = [tuple(row) for row, keep in zip(plan["rows"], plan["balanced"], strict=True) if keep]
+        add("figure_data", "hk.prefix_probe_design." + key,
+            sha(path) == manifests.get(key) and balanced == rows and list(map(tuple, plan["probes"])) == donors,
+            "Replayed the seeded donor selection; all 128 (document, cut) pairs are the same across "
+            "the recorded units, with disjoint row/probe documents, 24/8. The model supplies its own activations.")
     table = charts["spectra_table"]
     count_column = next(i for i, c in enumerate(table["columns"]) if c.get("sub") == "average origin" and c["label"] == "modes for 90%")
     count_lookup = {(row["cells"][0]["text"], int(row["cells"][1]["text"].split()[0])):
@@ -1191,6 +1358,8 @@ def hankel_checks(a, add):
                     count_values.append(rank)
                     ds.append(share)
             counts[weight], document_shares[weight] = count_values, ds
+            if cp == "olmo":
+                shared[f"m1r.first.olmo.{weight}"] = count_values[0]
             text_key = f"n90.{cp}.{weight}."
             for k, value in zip(("first", "last", "min", "max"),
                                 (count_values[0], count_values[-1], min(count_values), max(count_values))):
@@ -1277,6 +1446,28 @@ def hankel_checks(a, add):
               "All four paired series on average-origin D_dot, blocks, labels, excluded unit, analytic rank upper "
               "bound and reference (documents-1)/(prefixes-1). M7 uses the full kernel, not the displayed axes.")
 
+    olmo = units["olmo_trained"]
+    same_olmo = stage["model_metadata"]["olmo"]
+    block = 8
+    add("page_numbers", "hk.page.block_numbering",
+        (olmo["model_id"], olmo["revision"]) == (same_olmo["id"], same_olmo["revision"]) and
+        olmo["blocks"][2] == block and block in stage["viewer_sites"] and
+        "block 8 reads layer 8 and is its ninth block" in slides["p-probes"],
+        "Same OLMo checkpoint and revision in Stage A and H1. exp1/extract.py:115–118 numbers the "
+        "embedding 0 and block outputs from 1; exp1/hankel.py:73–79 takes the pre-hook on layers[b]. "
+        "Zero-based block 8 is the ninth block and reads residual layer 8.")
+    prefix_slide = slides["p-prefixes"]
+    add("page_numbers", "hk.page.two_mode_shares",
+        "they hold {{fact:x.primer_hk.prefixes.random.m12}} of the variation with random weights, "
+        "{{fact:x.primer_hk.prefixes.trained.m12}} with trained" in prefix_slide and
+        all(actual_facts.get(k, {}).get("text") == facts[k] for k in
+            ("prefixes.random.m12", "prefixes.trained.m12")),
+        "Pythia-160m, block 6, average origin, (lambda1 + lambda2)/full trace. Random "
+        f"{facts['prefixes.random.m12']}, trained {facts['prefixes.trained.m12']}.")
+    add("page_numbers", "hk.page.more_modes_after_first",
+        all(t > r for m in models for t, r in zip(m["n90"]["trained"][1:], m["n90"]["random"][1:])),
+        "Paired, not pooled: the trained 90% trace crossing is larger in every measured block after "
+        "block 0 of both checkpoints that have a valid random twin.")
     for weight, scope in [("trained", "m7.matched"), ("random", "m7r")]:
         after = [v for m in models for v in m["n90"][weight][1:]]
         docshares = [v for m in models for v in m["docshare"][weight]]
@@ -1305,20 +1496,33 @@ def hankel_checks(a, add):
         add("page_numbers", "hk.page.projected_trail", bool(np.all(_random < _trained)),
             "Projected lengths in units of each panel's bounding-box diagonal; doc 0 random/trained "
             f"{_random[0]:.3f}/{_trained[0]:.3f}; same ordering for every document. Descriptive in two displayed axes only.")
-    for name, pattern, location, issue in [
-        ("finite_bank", r"alike to whatever comes next", "content/primer.html",
-         "Only the finite imposed probe bank was measured, not arbitrary future inputs."),
-        ("row_document_scope", r"\{\{fact:x\.hk\.documents\}\} in step 4", "content/primer.html",
-         "24 counts prefix documents only. Eight disjoint documents also supply the probes (SPEC_HANKEL §3)."),
-        ("rank_ceiling", r"all modes: \$\{D\.ceiling", "js/primer/hk.js",
-         f"{ceiling:,} is the rank upper bound, not a measured mode count; n90 can be at most "
-         f"{(9 * ceiling + 9) // 10:,} for a nonnegative spectrum."),
-    ]:
-        src = page_source if location.endswith("html") else js_source
-        match = re.search(pattern, src)
-        if match:
-            line = src.count("\n", 0, match.start()) + 1
-            add("page_numbers", "hk.scope." + name, False, f"site/{location}:{line}: {issue}")
+    add("page_numbers", "hk.scope.finite_bank",
+        len(donors) == probes and "alike to the sampled next inputs" in slides["p-probes"] and
+        "{{fact:x.hk.probes}} sampled next inputs, one step ahead" in slides["p-probes"],
+        "site/content/primer.html:281–282,301. Only the imposed bank of 128 one-step probes was measured.")
+    donor_docs = {d for d, _ in donors}
+    add("page_numbers", "hk.scope.row_document_scope",
+        donor_docs == set(stage_rows) - set(docs) and donor_docs.isdisjoint(docs) and
+        "{{fact:x.hk.documents}} of them supply the prefixes and the rest the test inputs" in slides["p-tabs"],
+        f"site/content/primer.html:376–378. {len(docs)} prefix documents, {len(donor_docs)} other "
+        "documents supplying the probes, verified against Stage A's complete pool and the full-run design.")
+    add("page_numbers", "hk.scope.rank_ceiling",
+        'most modes possible: ${D.ceiling.toLocaleString("en")} (prefixes − 1)' in js_source and
+        all(max(series) <= (9 * ceiling + 9) // 10 for m in models for series in m["n90"].values()),
+        f"site/js/primer/hk.js:273. {ceiling:,} is the centered rank upper bound. The label now "
+        f"distinguishes it from n90, which can be at most {(9 * ceiling + 9) // 10:,}.")
+    add("page_numbers", "hk.scope.realization_theorem",
+        "a past × future table, a Hankel matrix; for a finite-dimensional linear time-invariant system its rank"
+        not in slides["p-probes"],
+        "site/content/primer.html:296–298. Ho–Kalman concerns the full Markov-parameter Hankel matrix, "
+        "or a sufficiently large block of it. A memoryless system y=u has minimal state dimension 0 "
+        "but its raw answers to nonzero inputs give a rank-1 past-by-future table. Name the full Hankel "
+        "matrix of impulse-response coefficients at positive lags in the theorem sentence.")
+    add("page_numbers", "hk.scope.prefix_identity_across_blocks",
+        "a prefix cannot be followed from block to block" not in prefix_slide,
+        "site/content/primer.html:319–320. The same document/cut identifies a row at every block. "
+        "site/js/hankel.js:118 changes blocks and :241–243 rings the same hovered row. Say the same "
+        "prefix can be identified at each block but its positions are in separately fitted coordinates.")
 
 
 def main():
