@@ -14,6 +14,8 @@
   display: inline-block; font-size: 11.5px; font-weight: 600; padding: 0 7px; border-radius: 99px; white-space: nowrap;
   border: 1px solid var(--line); background: var(--wash); color: var(--ink-2);
 }
+#primer-root a.pd-cue { text-decoration: underline dotted; text-underline-offset: 2px; }
+#primer-root a.pd-cue:hover, #primer-root a.pd-cue:focus-visible { border-color: var(--mute-2); color: var(--fg); }
 #primer-root .pd-canvas {
   display: block; width: 100%; aspect-ratio: 1.22 / 1; cursor: crosshair; touch-action: pan-y pinch-zoom;
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-family: var(--sans);

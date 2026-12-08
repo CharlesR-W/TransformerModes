@@ -72,7 +72,8 @@ function loadSet() {
 }
 
 // colours as the canvas needs them, read from the page's tokens (so both themes work); text colours are the Depth
-// tab's own eight (css/depth.css --dp-cat-1..8), assigned to texts in the same order as the tab assigns them
+// tab's own eight (css/depth.css --dp-cat-1..8), but given to texts by kind (xsite/gen_primer_depth.py SUBSET_SLOTS),
+// not in the tab's order, so a text's colour here can differ from its colour in the tab
 function readPalette(host) {
   const probe = el("span");
   probe.style.display = "none";
@@ -307,8 +308,11 @@ async function hero(figure, body) {
     else {
       head.append(el("span", "", ` turned onto ${set.models[0].name}'s axes by one fitted rotation`));
       if (fit.weak || fit.cuts_band) {
-        // the cue the Depth tab shows on a turned plot; what it means is spelled out in the note under the figure
-        head.append(" ", el("span", "pd-cue", [fit.weak ? `weak in ${fit.weak_directions} of ${fit.k} directions` : "", fit.cuts_band ? "unstable fit" : ""].filter(Boolean).join(" · ")));
+        // the cue the Depth tab shows on a turned plot; a link to slide 5's note, which explains it
+        const cue = el("a", "pd-cue", [fit.weak ? `weak in ${fit.weak_directions} of ${fit.k} directions` : "", fit.cuts_band ? "unstable fit" : ""].filter(Boolean).join(" · "));
+        cue.href = "#primer/p-fit-note";
+        cue.title = "What this means: the note on the fit, slide 5";
+        head.append(" ", cue);
       }
     }
     panel.canvas.setAttribute("aria-label", `${model.name}: ${int(set.n)} token positions of ${set.texts.length} texts as dots, coloured by text. Arrow keys move the selected token.`);
@@ -321,7 +325,7 @@ async function hero(figure, body) {
   const legend = textLegend(data, state, () => paint());
   const note = el("p", "pd-note");
   note.textContent = `The ring is the same token in both maps; the line is its path from layer 0 (the open square). `
-    + `Point at or tap any dot to follow that token (keyboard: arrow keys on a map). Between layers the dots slide in straight lines, for the eye only.`;
+    + `Point at or tap any dot to follow that token (keyboard: arrow keys on a map).`;
   body.append(bar, legend, plots, readout.node, note);
 
   let palette = readPalette(body), frame = 0, timer = 0, untouched = true;
@@ -344,6 +348,8 @@ async function hero(figure, body) {
     if (frame || timer) { pause(); setLayer(Math.round(state.layer)); return; }
     if (untouched || state.layer >= last) setLayer(0);            // the first Play shows the whole depth, not its tail
     untouched = false;
+    // bring the bar and both plots into view together if the plots run below the window
+    if (plots.getBoundingClientRect().bottom > innerHeight) bar.scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
     play.textContent = "Pause";
     play.setAttribute("aria-label", "Pause");
     if (reducedMotion()) {
@@ -420,12 +426,12 @@ async function overlap(figure, body) {
   body.textContent = "";
   body.classList.add("po");
   const title = el("p", "po-title", "How much overlap survives if we change which occurrences are matched?");
-  const sub = el("p", "po-sub", `To compare two models' maps, each token occurrence in one is paired with an occurrence in the other. Plotted: the overlap of the maps' first ${record.k} modes, all layers together; 0 = nothing in common, 1 = the same ${record.k}-dimensional space.`);
+  const sub = el("p", "po-sub", `Plotted: the overlap of the maps' first ${record.k} modes, all layers together; 0 = nothing in common, 1 = the same ${record.k}-dimensional space.`);
   const stage = el("div", "po-stage"), svg = svgElement("svg", { class: "po-svg", role: "group" });
   svg.setAttribute("aria-label", `For the ${count(lead)} of the map at the top: overlap ${num(lead.matched)} with each token paired with itself, ${num(lead.same_piece.mean)} with each token paired with a random occurrence of the same word piece, ${num(lead.random.mean, 3)} with tokens paired at random.`);
   const labels = [
     { key: "matched", cls: "po-lab po-matched", value: num(lead.matched), words: "each token paired with itself in the other model" },
-    { key: "same", cls: "po-lab po-same", value: num(lead.same_piece.mean), words: "paired with a random occurrence of the same word piece", more: `${pct(lead.in_place)} of tokens end up paired with themselves anyway` },
+    { key: "same", cls: "po-lab po-same", value: num(lead.same_piece.mean), words: "paired with a random occurrence of the same word piece", more: `expected to leave ${pct(lead.in_place)} of tokens paired with themselves` },
     { key: "random", cls: "po-lab po-random", value: num(lead.random.mean, 3), words: "paired with any token, at random" },
   ].map(spec => {
     const node = el("div", spec.cls);
@@ -439,12 +445,12 @@ async function overlap(figure, body) {
   readout.setAttribute("aria-live", "polite");
   const idle = "Point at or tap a fainter row for its three values.";
   let chosen = null;                                              // the set whose values the readout shows; it stays until another row is picked
-  const flagNote = `its cutoff at ${record.k} modes splits a group of near-tied modes in one model, so its values are not stable`;
-  const randomNote = row => `the word-piece pairing leaves ${pct(row.in_place)} of its tokens paired with themselves, so its diamond says little`;
-  const describe = row => `${count(row)}${kinds(row)}: ${num(row.matched)} paired with itself · ${num(row.same_piece.mean)} with the same word piece (${num(row.same_piece.min)} to ${num(row.same_piece.max)} over the re-pairings; ${pct(row.in_place)} of tokens end up paired with themselves) · ${num(row.random.mean, 3)} at random`
+  const flagNote = `its cutoff at ${record.k} modes splits a group of near-tied modes in one model, so its values may be sensitive to the cutoff`;
+  const randomNote = row => `the word-piece re-pairing is expected to leave ${pct(row.in_place)} of its tokens paired with themselves, so its diamond says little`;
+  const describe = row => `${count(row)}${kinds(row)}: ${num(row.matched)} paired with itself · ${num(row.same_piece.mean)} with the same word piece (${num(row.same_piece.min)} to ${num(row.same_piece.max)} over the re-pairings; expected to leave ${pct(row.in_place)} of tokens paired with themselves) · ${num(row.random.mean, 3)} at random`
     + (row.flagged ? `. † ${flagNote[0].toUpperCase()}${flagNote.slice(1)}.` : "") + (row.documents ? "" : `. ‡ ${randomNote(row)[0].toUpperCase()}${randomNote(row).slice(1)}.`);
-  const notes = [`Diamonds and squares are means of ${record.draws} random re-pairings; a short line through a diamond is their range where it is wider than the mark (for the ${count(lead)}: ${num(lead.same_piece.min)} to ${num(lead.same_piece.max)}).`,
-    "Fainter rows: the other sets of tokens that maps were built from, compared the same way."];
+  const notes = [`Diamonds and squares: means of ${record.draws} re-pairings (a line through a diamond: their range, where wider than the mark).`,
+    "Fainter rows: other sets of tokens."];
   if (drawn.some(row => row.flagged)) notes.push(`† ${flagNote}.`);
   for (const row of drawn.filter(row => !row.documents)) notes.push(`‡ a set of random tokens: ${randomNote(row)}.`);
   const note = el("p", "pd-note", notes.join(" "));

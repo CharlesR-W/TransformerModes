@@ -34,7 +34,9 @@ STRENGTH = "tstar"             # the tab's default tie between layers
 FIT_K = 16                     # the tab's default "Match axes": OLMo-1B's first 16 modes onto Pythia-1b's
 AXES = (1, 2)                  # the two fitted axes drawn (1-based mode numbers of the reference model, Pythia-1b)
 REFERENCE, TURNED = "pythia", "olmo"
-DEFAULT_LAYER = 16             # the hero rests on the last layer: the three arms are widest there in both models
+DEFAULT_LAYER = 16             # the hero rests on the last layer, chosen by looking. Where the arms are widest depends on
+                               # the measure: the farthest pair of kind centroids peaks at layer 16 in Pythia-1b and 14 in
+                               # OLMo-1B, the mean pair distance at 15 and 16 (audit run 1), so no page says "widest"
 STILL_LAYERS = (0, 4, 8, 12, 16)
 PRESELECT = ("c01", 1297)      # (text, position) of the token ringed at rest: "cleanup" in "curl_global_cleanup()", a
                                # code token whose two positions are about as far apart as is usual for its text

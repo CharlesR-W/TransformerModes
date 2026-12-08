@@ -13,8 +13,6 @@
 
 #primer-root .tb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 #primer-root .tb-name { margin: 0; font: 650 17px/1.3 var(--sans); color: var(--fg); }
-#primer-root .tb-mark { margin: 0; color: var(--ink-2); font-size: 14.5px; }
-#primer-root .tb-mark b { color: var(--fg); }
 
 /* the screenshot, framed so a light page's capture or a dark one sits on either theme */
 #primer-root .tb-shot {
@@ -53,7 +51,6 @@
 #primer-root .tb-gloss { margin: 14px 0 0; padding: 8px 12px; border-left: 2px solid var(--line-2, var(--line)); font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
 #primer-root .tb-gloss-h { display: block; font: 600 11.5px/1.6 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
 #primer-root .tb-gloss b { color: var(--fg); }
-#primer-root .tb-state { margin: 10px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--mute); }
 #primer-root .tb-open { margin: 10px 0 0; }
 #primer-root .tb-open a { font-weight: 600; }
 

@@ -22,14 +22,12 @@ const on = (list, v) => list.find(o => o.v === v)?.label ?? v;
 const TABS = [
   {
     key: "depth", name: "Depth embedding",
-    mark: "<b>A dot is one token</b> (a word or piece of a word) of one text, at one layer of the model. The same token is the same dot at every layer.",
     alt: L => `Screenshot of the Depth embedding tab at ${L.layer.toLowerCase()}: a Play button and layer slider across the top, two scatter plots of coloured dots (Pythia-1b on the left; OLMo-1B on the right, marked FIT), and on the right the controls for Model (${L.model}), Construction set and Match axes.`,
-    state: L => `Shown: ${L.layer} (${L.layer_sub}), both models, construction set ${L.set.split(" ·")[0]}, axes modes ${L.x} and ${L.y}, OLMo-1B turned ${L.fit}.`,
     callouts: L => [
       { boxes: ["plot"], at: [0.06, 0.06], title: "A dot is a token.",
-        text: `Its place is two of its coordinates in the map (here modes ${L.x} and ${L.y}). Point at a dot to read the token in its sentence; the same token is ringed in the other model's plot.` },
+        text: `A token (a word or piece of a word) at one layer; its place is two of its coordinates (here modes ${L.x} and ${L.y}). Point at a dot to read the token in its sentence and ring it in the other plot.` },
       { boxes: ["track", "play"], at: [1, 0.7], off: [14, 0], title: "Play and the layer slider.",
-        text: "Layer 0 is the token's input; each later layer is the output of one more block. <i>Play</i> moves every dot through the layers; ← and → step one layer." },
+        text: `The link opens at ${esc(L.layer.toLowerCase())}, as the hero rests. <i>Play</i> runs every dot from layer 0, the token's input, through the layers; ← and → step one layer.` },
       { boxes: ["fit", "model"], at: [0, 0.5], off: [-16, 0], title: "Model, and Match axes.",
         text: `<i>${esc(L.model)}</i> puts the two models side by side. <i>Match axes</i> turns OLMo-1B's map onto Pythia-1b's by one rotation fitted on the same tokens (that plot is marked <i>FIT</i>), so the two can be read together; <i>off</i> shows each on its own axes.` },
       { boxes: ["set"], at: [0, 0.5], off: [-16, 0], title: "Construction set: the tokens the map is built from.",
@@ -39,37 +37,33 @@ const TABS = [
   },
   {
     key: "viewer", name: "Viewer",
-    mark: L => `<b>A coloured span is one token</b>; its colour says where its ${L.k} most similar tokens sit.`,
     alt: L => `Screenshot of the Viewer tab: a bar of controls (Text, Model, Layer, Memory, Settings) above a text whose every token is shaded blue, orange or grey; the token “${L.token}” is selected, a triangular colour key is on the right, and below it a card lists that token's nearest neighbours.`,
-    state: L => `Shown: text ${L.text.split(" · ").slice(0, 2).join(", ")}, ${L.model}, layer ${L.layer}, memory ${L.memory}, ${L.settings.toLowerCase()}; the token “${L.token}” (position ${L.position.toLocaleString("en")}) selected.`,
     callouts: L => [
       { boxes: ["token"], at: [0.5, 0], off: [0, -16], title: "A span is a token.",
-        text: `Its colour mixes three places its ${L.k} most similar tokens (by the model's state at this layer) can be: in other texts, in the same text far away, or in the same text nearby.` },
+        text: `Its colour mixes three places its ${L.k} most similar tokens (by the model's state at this layer) can be. Point at a token for those counts.` },
       { boxes: ["key"], at: [0, 0.12], off: [-14, 0], title: "The colour key.",
         text: `Its corners: <i>${esc(L.corners[0])}</i> (plain), <i>${esc(L.corners[1])}</i> (blue), <i>${esc(L.corners[2])}</i>, meaning within ${L.k} positions (orange). A token whose neighbours are split between places gets a mixed colour.` },
       { boxes: ["memory"], at: [1, 0.5], off: [16, 0], title: "Memory.",
         text: `How far back each comparison looks: <i>${esc(L.memories[0])}</i> compares only the two tokens' own states; ${L.memories.slice(1, -1).map(m => `<i>${esc(m)}</i>`).join(", ")} also compare roughly that many tokens before each, older ones counting less; <i>${esc(L.memories.at(-1))}</i> uses the whole past.` },
-      { boxes: ["card"], at: [0, 0.06], off: [-14, 0], title: "Click a token to see its neighbours.",
-        text: `The card lists its nearest neighbours as text, with their similarity and where each sits. For “${esc(L.token)}”: ${esc(L.counts)}` },
+      { boxes: ["card"], at: [0, 0.06], off: [-14, 0], title: "Click or tap a token to list its neighbours.",
+        text: `The card shows them as text, with their similarity and where each sits. For “${esc(L.token)}” at memory <i>${esc(L.memory)}</i>, as in step 3: ${esc(L.counts)}` },
     ],
-    gloss: L => `<b>≈</b> in a neighbour list: a tie at the last place. <b>Settings</b>: what is subtracted from every state before comparing, and whether tokens within ${L.k} positions in the same text may count as neighbours at all (here: <i>${esc(L.settings.toLowerCase())}</i>${/barred/.test(L.settings) ? "" : ", nothing barred"}).`,
+    gloss: L => `<b>≈</b> in a neighbour list: a tie at the last place. <b>Settings</b>: what is subtracted before comparing, and whether nearby tokens may count (here: <i>${esc(L.settings.toLowerCase())}</i>${/barred/.test(L.settings) ? "" : ", nothing barred"}).`,
   },
   {
     key: "layers", name: "Layer states",
-    mark: "<b>A dot is a prefix</b>: the opening of a document, cut after some number of tokens.",
     alt: L => `Screenshot of the Layer states tab: controls for Weights, Origin, Axes, Colour and Path across the top, a depth slider (${L.depth}), a key of document colours, and three scatter plots of coloured dots, one per model (${L.plots.join(", ")}).`,
-    state: L => `Shown: ${L.depth.replace(/:.*/, "")} (${L.blocks}), ${on(L.weights, "trained")} weights, origin ${L.origin.find(o => o.on).label}, axes modes ${L.x} and ${L.y}, coloured by ${L.colour.find(o => o.on).label}.`,
     callouts: L => [
       { boxes: ["plot"], at: [0.06, 0.06], title: "A dot is a prefix.",
-        text: `Its place comes from how one block of the model responds, after reading that prefix, to a fixed set of test inputs. The same prefixes in all three models (${esc(L.plots.join(", "))}); point at one to ring it in the other two.` },
+        text: `The opening of a document, cut after some number of tokens; its place comes from how one block responds, after reading it, to a fixed set of test inputs. Point at one to ring it in the other two models.` },
       { boxes: ["track"], at: [0, 0.4], off: [-16, 0], title: "The slider: where the block sits in the model.",
         text: `From the first block (<i>${esc(L.ticks[0])}</i>) through ${L.ticks.slice(1, -1).map(t => `<i>${esc(t)}</i>`).join(", ")} of the way to the <i>${esc(L.ticks.at(-1))}</i>. All three models move together, each at its own block number.` },
       { boxes: ["weights"], at: [1, 0], off: [6, -8], title: "Weights.",
         text: `<i>${esc(on(L.weights, "trained"))}</i>, or <i>${esc(on(L.weights, "init"))}</i>: the same models with untrained weights, as a reference.` },
       { boxes: ["colour"], at: [1, 0], off: [6, -8], title: "Colour.",
-        text: `By <i>${esc(on(L.colour, "doc"))}</i>, or by <i>${esc(on(L.colour, "cut"))}</i>, which is the prefix's length in tokens.` },
+        text: `By <i>${esc(on(L.colour, "cut"))}</i>, the prefix's length in tokens (shown), or by <i>${esc(on(L.colour, "doc"))}</i>.` },
     ],
-    gloss: L => `<b>cut</b>: a prefix's length in tokens. <b>Origin</b> sets where zero is: <i>${esc(on(L.origin, "given"))}</i> is the block's response after the empty prefix (the separator token alone); <i>${esc(on(L.origin, "average"))}</i> is the average of all the prefixes.`,
+    gloss: L => `<b>Origin</b> sets where zero is: <i>${esc(on(L.origin, "given"))}</i> is the block's response after the empty prefix (the separator token alone); <i>${esc(on(L.origin, "average"))}</i> is its response averaged over all the prefixes.`,
   },
 ];
 
@@ -85,7 +79,7 @@ function row(spec, rec, uid) {
   const sec = el("section", "tb-row");
   sec.dataset.tab = spec.key;
   const head = el("header", "tb-head");
-  head.append(el("h3", "tb-name", esc(spec.name)), el("p", "tb-mark", val(spec.mark, L)));
+  head.append(el("h3", "tb-name", esc(spec.name)));
 
   const shot = el("div", "tb-shot");
   shot.style.aspectRatio = `${rec.width} / ${rec.height}`;
@@ -203,7 +197,7 @@ function row(spec, rec, uid) {
   const a = el("a", null, `Open ${esc(spec.name)} in this view <span aria-hidden="true">→</span>`);
   a.href = rec.link;
   open.append(a);
-  side.append(list, gloss, el("p", "tb-state", esc(spec.state(L))), open);
+  side.append(list, gloss, open);
   sec.append(head, shot, detail, side);
   // after a theme change or a resize: the theme's image, and the open inset redrawn at the new size
   function refresh(theme) {

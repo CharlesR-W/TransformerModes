@@ -64,12 +64,15 @@ export function mount(root) {
   addEventListener("scroll", updateRail, { passive: true });
   updateRail();
 
-  let drawFrame = 0;
+  // a new width redraws every started figure, offscreen ones too, so none keeps a layout wider than the page
+  let drawFrame = 0, drawnWidth = 0;
   function redraw() {
     if (drawFrame) return;
     drawFrame = requestAnimationFrame(() => {
       drawFrame = 0;
-      for (const { renderer, visible } of figures.values()) if (visible) renderer?.draw();
+      const width = root.clientWidth, all = width !== drawnWidth;
+      drawnWidth = width;
+      for (const { renderer, visible } of figures.values()) if (visible || all) renderer?.draw();
       updateRail();
     });
   }

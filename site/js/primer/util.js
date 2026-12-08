@@ -83,3 +83,16 @@ export function loadAsset(path, kind = "json") {
   }).catch(e => { cache.delete(url.href); throw e; }));
   return cache.get(url.href);
 }
+
+// The memory setting shared by slide 7's lag sketch (diagrams.js) and passage figure (census.js): both start from it,
+// and a change in either is announced so that the other follows.
+export const sharedMemory = {
+  value: "64",
+  set(memory, from) {
+    this.value = memory;
+    dispatchEvent(new CustomEvent("primer-memory", { detail: { memory, from } }));
+  },
+  follow(from, apply) {
+    addEventListener("primer-memory", event => { if (event.detail.from !== from) apply(event.detail.memory); });
+  },
+};

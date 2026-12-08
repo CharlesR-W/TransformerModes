@@ -45,7 +45,7 @@ async function prefixes(figure, body) {
   const head = el("div", "phk-head");
   head.append(el("p", "phk-title", `Each dot is one <b>prefix</b>: the opening of a document, from ${lo} to ${hi} tokens long. `
     + `${N.toLocaleString("en")} prefixes (${docIds.length} documents × ${new Set(cuts).size} lengths) at ${esc(P0.name)}'s middle block, block ${P0.block} of 0–${P0.n_blocks - 1}. `
-    + `A prefix's place comes from how the block answers the same ${D.probes} test inputs put after it. `
+    + `A prefix's place comes from how the block answers the same ${D.probes} test inputs put after it (the same positions in both panels, each recorded in its own model). `
     + `<span class="phk-mute">Each panel has its own axes (that model's two leading modes): compare the shapes, not positions across panels.</span>`));
   const key = el("div", "phk-key");
   const rampKey = el("span", "phk-keyitem", `<span class="phk-keylab">prefix length</span> ${lo} <i class="phk-ramp"></i> ${hi} tokens`);
@@ -72,7 +72,7 @@ async function prefixes(figure, body) {
     for (let i = 0; i < N; i++) { xy[2 * i] = p.xy[2 * i] * p.scale[0]; xy[2 * i + 1] = p.xy[2 * i + 1] * p.scale[1]; }
     return { p, box, plot, cv, svg, xy, scr: new Float32Array(2 * N), r: 2.5 };
   });
-  const note = el("p", "phk-note", `Origin (cross-hairs): the average prefix. Each panel is scaled to fit its own points, with equal units across and up. Two modes are only part of the picture: the distances between prefixes use all of them.`);
+  const note = el("p", "phk-note", `Origin (cross-hairs): the mean answer over prefixes. Each panel is scaled to fit its own points, with equal units across and up. Two modes are only part of the picture: the distances between prefixes use all of them.`);
   const readout = el("div", "phk-readout");
   readout.setAttribute("aria-live", "polite");
   root.append(head, grid, readout, note);
@@ -222,7 +222,7 @@ async function n90(figure, body) {
   });
   const readout = el("p", "phk-nread");
   readout.setAttribute("aria-live", "polite");
-  const foot = el("p", "phk-note", `Each point is one block. Five blocks of each model were recorded: the first, the last and three spread evenly between (block numbers under the first chart). `
+  const foot = el("p", "phk-note", `Five blocks of each model were recorded: the first, the last and three spread evenly between. `
     + `Trained: the published checkpoint. Random weights: the same architecture with freshly sampled weights (one sample).`
     + (D.left_out.length ? ` ${D.left_out.join(" and ")} is not shown: it has trained weights only (its random-weights run failed a correctness check).` : ""));
   root.append(grid, readout, foot);
@@ -270,7 +270,7 @@ async function n90(figure, body) {
     }
     if (spec.key === "n90") {
       add("line", { class: "phk-ref", x1: LM, x2: LM + pw, y1: ys(D.ceiling), y2: ys(D.ceiling) });
-      add("text", { class: "phk-reflab", x: LM + 4, y: ys(D.ceiling) - 4 }, `all modes: ${D.ceiling.toLocaleString("en")}`);
+      add("text", { class: "phk-reflab", x: LM + 4, y: ys(D.ceiling) - 4 }, `most modes possible: ${D.ceiling.toLocaleString("en")} (prefixes − 1)`);
     } else {
       add("line", { class: "phk-ref", x1: LM, x2: LM + pw, y1: ys(D.unstructured), y2: ys(D.unstructured) });
       add("text", { class: "phk-reflab", x: LM + 4, y: ys(D.unstructured) - 4 }, `chance level (prefixes grouped at random): ${pct(D.unstructured)}`);
@@ -318,8 +318,21 @@ async function n90(figure, body) {
     drawPanel(panels[1], W1, two ? 330 : 280, false);
   }
 
-  root.addEventListener("pointerover", ev => { const c = ev.target.closest(".phk-npt, .phk-hit"); if (c) setActive({ id: c.dataset.s, j: +c.dataset.j }); });
-  root.addEventListener("pointerdown", ev => { const c = ev.target.closest(".phk-npt, .phk-hit"); setActive(c ? { id: c.dataset.s, j: +c.dataset.j } : null); });
+  // the pointer picks the nearest visible mark in screen pixels: hit circles of neighbouring series overlap, and the one
+  // painted last would otherwise win even at the centre of another mark
+  const nearestMark = ev => {
+    const svg = ev.target.closest?.(".phk-nsvg");
+    if (!svg) return null;
+    let best = null, bd = (ev.pointerType === "touch" ? 22 : 12) ** 2;
+    for (const c of svg.querySelectorAll(".phk-npt")) {
+      const b = c.getBoundingClientRect(), d = (b.left + b.width / 2 - ev.clientX) ** 2 + (b.top + b.height / 2 - ev.clientY) ** 2;
+      if (d < bd) { bd = d; best = c; }
+    }
+    return best;
+  };
+  const markOf = c => (c ? { id: c.dataset.s, j: +c.dataset.j } : null);
+  root.addEventListener("pointermove", ev => { const c = nearestMark(ev); if (c && !(active && active.id === c.dataset.s && active.j === +c.dataset.j)) setActive(markOf(c)); });
+  root.addEventListener("pointerdown", ev => setActive(markOf(nearestMark(ev))));
   root.addEventListener("focusin", ev => { const c = ev.target.closest(".phk-npt, .phk-hit"); if (c) setActive({ id: c.dataset.s, j: +c.dataset.j }); });
   root.addEventListener("pointerleave", ev => { if (ev.pointerType !== "touch" && !root.contains(document.activeElement)) setActive(null); });
   root.addEventListener("focusout", () => setTimeout(() => { if (!root.contains(document.activeElement)) setActive(null); }));

@@ -15,16 +15,18 @@ the box of every control a callout points at (as fractions of the image, so the 
 and outlines over the image at any size), the text the controls show in that state (read from the page, so the
 figure quotes what the reader will see), and the link that opens the tab in the same state.
 
-The states (what each screenshot shows):
-  depth   Depth embedding: both models (Pythia-1b and OLMo-1B), construction set d32, coupling strength t*, x = mode 1,
-          y = mode 2, colour by text, no placed tokens, axis limits "99% of each mode" fixed across layers, linear
-          scale, layer 8 (output of block 8 of 16), Match axes: OLMo-1B turned onto Pythia-1b with the first 16 modes.
-  viewer  Viewer: text 15 (Wikipedia, the incompleteness theorems), Pythia-1b, layer 8, memory 8, one average
-          removed, token " Neumann" at position 1,336 selected (its card open). The same text, model, layer and
-          token as the Primer's neighbour-census figure; memory is the tab's own default.
-  layers  Layer states: depth 1/2 (Pythia-160m block 6, Mamba-130m block 12, OLMo-1B block 8), trained weights,
-          origin "average prefix", x = mode 1, y = mode 2, colour by document with documents 0-7 in colour (the
-          tab's default; given explicitly so the link restores it after a reader has changed the selection), no path.
+The states are the ones the Primer's "Try first" links open (site/content/primer.html, slide p-tabs), so a reader
+sees the same view in the thumbnail, at the link and on the earlier slides:
+  depth   Depth embedding as the Primer's hero rests: both models (Pythia-1b and OLMo-1B), the hero's construction set,
+          axes and last layer (read from the served build's assets/x/primer_depth.facts.json: hero.set, hero.axis_x,
+          hero.axis_y, hero.default_layer, hero.fit_k), coupling strength t*, colour by text, no placed tokens, axis
+          limits "fit every token" fixed across layers (the hero's frame also holds every dot), linear scale, Match
+          axes: OLMo-1B turned onto Pythia-1b with hero.fit_k modes.
+  viewer  Viewer: the Primer's census passage (text primer_census.facts.json passage.text, Wikipedia, the
+          incompleteness theorems), Pythia-1b, layer 8, memory none, one average removed, token " Neumann" at
+          position 1,336 selected (its card open): the figure of step 3 at its starting memory.
+  layers  Layer states as on step 4's slides: depth 1/2 (Pythia-160m block 6, Mamba-130m block 12, OLMo-1B block 8),
+          trained weights, origin "average prefix", x = mode 1, y = mode 2, colour by cut position, no path.
 The Depth tab's own choice of which texts are in colour is not in its URL state, so its link cannot restore it after a
 reader has changed it in the same visit (by default c00-c07 are in colour, as in the screenshot).
 """
@@ -35,6 +37,7 @@ import argparse
 import io
 import json
 import sys
+import urllib.request
 from datetime import date
 from pathlib import Path
 
@@ -47,9 +50,10 @@ VIEWPORT = {"width": 1440, "height": 1000}
 QUALITY = 78
 THEMES = ("light", "dark")
 
-DEPTH_Q = "m=both&s=d32&t=tstar&x=1&y=2&c=text&o=none&fix=1&sq=0&lim=q&l=8.00&fit=pythia&fk=16"
-VIEWER_Q = "text=15&model=pythia&layer=8&memory=8&acc=C-none&pos=1336"
-LAYERS_Q = "b=2&w=trained&o=average&x=1&y=2&c=doc&p=&sel=0,1,2,3,4,5,6,7"   # sel: the documents in colour
+# {SET}, {X}, {Y}, {L}, {FK} and {TEXT} are filled from the served build's Primer facts (see `hero_facts`)
+DEPTH_Q = "m=both&s={SET}&t=tstar&x={X}&y={Y}&c=text&o=none&fix=1&sq=0&lim=all&l={L}.00&fit=pythia&fk={FK}"
+VIEWER_Q = "text={TEXT}&model=pythia&layer=8&memory=none&acc=C-none&pos=1336"
+LAYERS_Q = "b=2&w=trained&o=average&x=1&y=2&c=cut&p="
 
 # Each tab: the hash that sets its state, the link the figure gives (the same state, plus an anchor where the router
 # needs one to land on the plots rather than on the tab's own primer), the element whose box frames the screenshot,
@@ -64,7 +68,8 @@ TABS = {
         "scroll": "frame",
         "ready": """() => { const d = window.__depth, r = document.getElementById('dp');
             return d && r.dataset.state === 'ready' && d.panels.length === 2 && !d.playing && d.st.m === 'both'
-              && d.st.s === 'd32' && d.st.t === 'tstar' && +d.st.l === 8 && d.st.fit === 'pythia' && +d.st.fk === 16
+              && d.st.s === '{SET}' && d.st.t === 'tstar' && +d.st.l === {L} && d.st.lim === 'all' && d.st.fit === 'pythia'
+              && +d.st.fk === {FK} && d.st.x === {X} && d.st.y === {Y}
               && !/loading/.test(document.getElementById('dp-status').textContent)
               && !document.getElementById('dp-fit-row').hidden; }""",
         "targets": {
@@ -93,7 +98,7 @@ TABS = {
         "scroll": "landing",          # the tab itself centres the selected token; keep the reader's landing view
         "ready": """() => { const v = window.__viewer, r = document.getElementById('vw'), c = document.querySelector('.vw-card');
             const s = document.querySelector('.vw-text .tk.sel');
-            return v && r.dataset.state === 'ready' && v.state && v.state.pos === 1336 && c && !c.hidden
+            return v && r.dataset.state === 'ready' && v.state && v.state.pos === 1336 && String(v.state.memory) === 'none' && c && !c.hidden
               && !c.querySelector('.vw-card-loading') && s && /Neumann/.test(s.textContent); }""",
         "targets": {
             "token": [".vw-text .tk.sel"],
@@ -121,7 +126,7 @@ TABS = {
         "scroll": "frame",
         "ready": """() => { const l = window.__layers, r = document.getElementById('hk');
             return l && r.dataset.state === 'ready' && l.st.b === 2 && l.st.w === 'trained' && l.st.o === 'average'
-              && l.st.c === 'doc' && l.st.p === '' && (l.st.sel || []).join(',') === '0,1,2,3,4,5,6,7' && document.querySelectorAll('#hk-plots canvas').length === 3
+              && l.st.c === 'cut' && l.st.p === '' && document.querySelectorAll('#hk-plots canvas').length === 3
               && document.getElementById('hk-status').textContent.trim() === ''; }""",
         "targets": {
             "plot": ["#hk-plots canvas"],
@@ -168,6 +173,29 @@ MEASURE = """([frame, bottom, targets, firstOnly]) => {
 }"""
 
 
+def hero_facts(base):
+    """The Primer's own choices the links follow, read from the served build (never typed here)."""
+    def facts(name):
+        with urllib.request.urlopen(f"{base}assets/x/{name}.facts.json") as r:
+            return {k: v["value"] for k, v in json.load(r).items()}
+    d, c = facts("primer_depth"), facts("primer_census")
+    return {"SET": d["hero.set"], "X": int(d["hero.axis_x"]), "Y": int(d["hero.axis_y"]),
+            "L": int(d["hero.default_layer"]), "FK": int(d["hero.fit_k"]), "TEXT": int(c["passage.text"])}
+
+
+def fill(obj, values):
+    """`obj` with every {NAME} in its strings replaced (str.format would trip on the JavaScript's braces)."""
+    if isinstance(obj, str):
+        for k, v in values.items():
+            obj = obj.replace("{" + k + "}", str(v))
+        return obj
+    if isinstance(obj, dict):
+        return {k: fill(v, values) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return type(obj)(fill(v, values) for v in obj)
+    return obj
+
+
 def settle(page, spec):
     page.wait_for_function(spec["ready"], timeout=120_000)
     page.evaluate("async () => { await document.fonts.ready; }")
@@ -210,9 +238,12 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     record = {"made_by": "site/primer/export_tabs.py", "date": date.today().isoformat(), "viewport": VIEWPORT,
               "tabs": {}}
+    values = hero_facts(base)
+    print("Primer facts:", values)
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=args.chrome)
         for key, spec in TABS.items():
+            spec = {**fill({k: v for k, v in spec.items() if k != "first_only"}, values), "first_only": spec["first_only"]}
             shots = {}
             for theme in THEMES:
                 png, m, labels, hash_now = capture(browser, base, key, spec, theme)

@@ -83,6 +83,14 @@ def model_name(meta_id, fallback):
     return "Pythia-" + s[7:] if s.lower().startswith("pythia-") else s
 
 
+def similarity(d):
+    """1 − the stored distance, kept to 6 decimals, so that the figure's two-decimal label is a single rounding of
+    the source value; where 6 decimals would round to a different two-decimal label, the value is kept in full."""
+    exact = 1 - float(d)
+    kept = round(exact, 6)
+    return kept if f"{kept:.2f}" == f"{exact:.2f}" else exact
+
+
 def pool_locator(ranges):
     starts, off = [], 0
     for _, a, b in ranges:
@@ -136,7 +144,7 @@ def run(out: Path, xdir: Path, assets: Path):
                 if j == missing:
                     continue
                 t, p = locate(j)
-                sim = None if dist is None or not np.isfinite(dist[i, r]) else round(1 - float(dist[i, r]), 3)
+                sim = None if dist is None or not np.isfinite(dist[i, r]) else similarity(dist[i, r])
                 row.append([t, p, sim])
                 if r < SHOWN:
                     snippets.setdefault(f"{t}:{p}", None)
@@ -174,6 +182,7 @@ def run(out: Path, xdir: Path, assets: Path):
     data = dict(
         setting=dict(model=model_name(meta.get("id"), MODEL), layer=SITE, compared="cosine", centring="one average removed",
                      barred="none", candidates=pool_size, texts=len(m["candidate_pools"][POOL]), near=NEAR, shown=SHOWN,
+                     marked=min(MARKED, max(len(row) for mem in MEMORIES for row in per_memory[mem]["neighbours"])),
                      memories=list(MEMORIES), alpha={mem: settings[mem]["alpha"] for mem in MEMORIES}),
         passage=dict(text=PASSAGE_TEXT, subset=passage.get("subset") or "", first=PASSAGE_FIRST, last=PASSAGE_LAST,
                      default=DEFAULT_TOKEN, tokens=tokens, memories=per_memory,
@@ -195,7 +204,7 @@ def run(out: Path, xdir: Path, assets: Path):
         facts[key] = dict(value=value, text=fmt(value, digits=digits, pct=pct), source=source)
 
     src_all = f"{geo['source']} (d/ figures/e1) input site{SITE:02d}, mask {MASK}"
-    fact("chance.own", 1 - chance[0], f"{src_all}, 1 − chance_origin[0]: share of a token's neighbours in its own text if they were drawn at random from all {pool_size:,} tokens", pct=True)
+    fact("chance.own", 1 - chance[0], f"{src_all}, 1 − chance_origin[0]: share of a token's neighbours in its own text if they were drawn at random from the {pool_size - 1:,} other tokens of the {pool_size:,}", pct=True)
     fact("chance.own_1dp", 1 - chance[0], f"{src_all}, 1 − chance_origin[0]", pct=True, digits=1)
     fact("chance.near", chance[2], f"{src_all}, chance_origin[2]", pct=True, digits=1)
     own0 = allrows["none"]["origin"][1] + allrows["none"]["origin"][2]

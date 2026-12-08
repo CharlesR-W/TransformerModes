@@ -2,16 +2,20 @@
 // Data: assets/primer/census/census.json, made by site/xsite/gen_primer_census.py from the Viewer's export (d/).
 // Colour code: the Viewer's own (js/viewer.js): each token's background is the paper colour moved towards the "far" tint
 // and the "near" tint by the shares of its 64 nearest neighbours that sit in its own text far away / within 64 tokens.
-import { loadAsset } from "./util.js";
+import { loadAsset, sharedMemory } from "./util.js";
 
 const MEM_WORDS = { none: "none", "2": "about 2", "8": "about 8", "64": "about 64", whole: "whole past" };
 const MEM_LONG = {
   none: "no memory: each token compared on its own vector",
-  "2": "memory about 2: each comparison also weighs the token's last few predecessors, fading fast",
-  "8": "memory about 8: each comparison also weighs roughly the last 8 tokens, fading",
-  "64": "memory about 64: each comparison also weighs roughly the last 64 tokens, fading slowly",
-  whole: "whole past: each comparison weighs every earlier token in the text equally",
+  "2": "memory about 2: the last few tokens, fading fast",
+  "8": "memory about 8: roughly the last 8 tokens, fading",
+  "64": "memory about 64: roughly the last 64 tokens, fading slowly",
+  whole: "whole past: every earlier token, equally",
 };
+// what is ranked at each memory: with none, the cosine of the angle between the two current vectors; with memory, the
+// normalised inner product of the two weighted pasts, K_a(t,t') / sqrt(K_a(t,t) K_a(t',t')) (SPEC.md, memory kernel)
+const SIMILARITY = m => m === "none" ? "similarity: cosine of the angle between the two token vectors"
+  : "similarity: cosine of the angle between the two weighted pasts (lag by lag, as in the sketch above)";
 const nf = new Intl.NumberFormat("en");
 const pct = v => `${Math.round(100 * v)}%`;
 const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -54,14 +58,15 @@ async function census(figure, body, { memoryControl }) {
   const { setting, passage, all, texts, snippets } = data;
   const mems = setting.memories, N = passage.tokens.length, first = passage.first;
   const preset = passage.default - passage.first;
-  const state = { memory: memoryControl ? "64" : "none", pinned: preset, shown: preset };
+  const state = { memory: memoryControl ? sharedMemory.value : "none", pinned: preset, shown: preset };
   const subset = t => texts[String(t)]?.subset || "";
   const passageLabel = `text ${passage.text}${passage.subset ? ` (${passage.subset})` : ""}, tokens ${nf.format(passage.first)}–${nf.format(passage.last)}`;
 
   // header, legend
+  const sub = el("p", { class: "cz-sub" });
+  const subText = () => `${setting.model}, layer ${setting.layer}, one average removed · ${SIMILARITY(state.memory)} · the 64 are searched for among the other ${nf.format(all.tokens - 1)} analysed tokens of ${setting.texts} texts`;
   const head = el("div", { class: "cz-head" },
-    el("p", { class: "cz-title", text: memoryControl ? "The same passage, now with memory: where are a token's 64 most similar tokens?" : "Where are a token's 64 most similar tokens?" }),
-    el("p", { class: "cz-sub", text: `${setting.model}, layer ${setting.layer} · similarity is the angle between token vectors (cosine), one average removed · the 64 are searched for among all ${nf.format(all.tokens)} analysed tokens of ${setting.texts} texts` }));
+    el("p", { class: "cz-title", text: memoryControl ? "The same passage, now with memory: where are a token's 64 most similar tokens?" : "Where are a token's 64 most similar tokens?" }), sub);
   const chip = (cls, word) => el("span", { class: `cz-chip ${cls}`, text: word });
   const blendChip = chip("blend", "word");
   const key = el("div", { class: "cz-key", role: "list", "aria-label": "Colour key" },
@@ -70,7 +75,7 @@ async function census(figure, body, { memoryControl }) {
     el("span", { class: "cz-key-item", role: "listitem" }, chip("far", "word"), el("span", { text: "mostly in the same text, more than 64 tokens away" })),
     el("span", { class: "cz-key-item", role: "listitem" }, chip("near", "word"), el("span", { text: "mostly in the same text, within 64 tokens" })),
     el("span", { class: "cz-key-item", role: "listitem" }, blendChip, el("span", { text: "half of each of the last two" })),
-    el("span", { class: "cz-key-note", text: "Other mixtures blend in proportion: the darker the colour, the more of the 64 are in the token's own text." }));
+    el("span", { class: "cz-key-note", text: "Other mixtures blend in proportion: the further a token's colour is from the page background, the more of the 64 are in its own text." }));
 
   // memory switch
   let memSeg = null;
@@ -90,8 +95,9 @@ async function census(figure, body, { memoryControl }) {
       memSeg.querySelector(`[data-m="${m}"]`).focus();
     });
   }
+  // the weights of each memory are spelled out by the lag sketch above, which this switch is linked to
   const memBar = memoryControl ? el("div", { class: "cz-membar" }, el("span", { class: "cz-mem-lab", text: "Memory" }), memSeg,
-    el("span", { class: "cz-mem-desc", "aria-live": "polite" }, el("span", { class: "cz-mem-words" }), el("span", { class: "cz-mem-math" }))) : null;
+    el("span", { class: "cz-mem-desc", "aria-live": "polite" }, el("span", { class: "cz-mem-words" }))) : null;
 
   // the passage
   const textBox = el("div", { class: "cz-text", tabindex: "0", role: "group",
@@ -109,7 +115,7 @@ async function census(figure, body, { memoryControl }) {
   const passagePanel = el("section", { class: "cz-panel cz-passage" },
     el("h4", { class: "cz-ph" }, el("span", { class: "cz-scope", text: "One passage" }), el("span", { text: passageLabel })),
     textBox,
-    el("p", { class: "cz-hint", text: "Point at or tap a token to see its own 64; dashed boxes mark its nearest neighbours that are in this passage." }),
+    el("p", { class: "cz-hint", text: `Point at or tap a token to see its own 64. Of its ${setting.marked} closest, those in this passage have a dashed outline.` }),
     card);
 
   // all tokens
@@ -136,7 +142,7 @@ async function census(figure, body, { memoryControl }) {
     allPanel.append(row);
   }
   allPanel.append(el("p", { class: "cz-chance-lab" }, el("b", { class: "cz-chance-key" }),
-    `Chance: if the 64 were picked at random from all tokens, only ${pct(chanceOwn)} would be in the token's own text; everything left of the dashed line would be "other texts".`));
+    `Chance: if the 64 were picked at random from all other tokens, only ${pct(chanceOwn)} would be in the token's own text; everything left of the dashed line would be "other texts".`));
 
   const grid = el("div", { class: "cz-grid" }, passagePanel, allPanel);
   const root = el("div", { class: "cz" + (memoryControl ? " cz-withmem" : "") }, head, memBar, key, grid);
@@ -145,6 +151,7 @@ async function census(figure, body, { memoryControl }) {
   // ---------------------------------------------------------------- painting
   let mix = palette(), themeKey = "";
   function paint() {
+    sub.textContent = subText();
     const rec = passage.memories[state.memory];
     rec.counts.forEach(([o, f, n], i) => {
       const s = o + f + n;
@@ -161,12 +168,7 @@ async function census(figure, body, { memoryControl }) {
         b.setAttribute("aria-checked", String(on));
         b.tabIndex = on ? 0 : -1;
       });
-      memBar.querySelector(".cz-mem-words").textContent = MEM_LONG[state.memory] + ". ";
-      const a = setting.alpha[state.memory], math = memBar.querySelector(".cz-mem-math");
-      const tex = state.memory === "none" ? String.raw`a = 0:\ \text{only the token itself } (s = 0)` : state.memory === "whole" ? String.raw`a = 1:\ \text{every lag } s \text{ back to the start}`
-        : String.raw`\text{weight } a^{s} \text{ at lag } s,\ a = 1 - 1/${state.memory} = ${a}`;
-      if (window.katex) window.katex.render(tex, math, { throwOnError: false });
-      else math.textContent = state.memory === "none" ? "a = 0" : state.memory === "whole" ? "a = 1" : `weight a^s at lag s, a = 1 − 1/${state.memory} = ${a}`;
+      memBar.querySelector(".cz-mem-words").textContent = MEM_LONG[state.memory] + ".";
     }
     showCard(state.shown);
   }
@@ -215,11 +217,14 @@ async function census(figure, body, { memoryControl }) {
           list)));
   }
 
-  function setMemory(m) {
+  // one memory setting for this figure and the lag sketch above it (diagrams.js): each announces a change, the other follows
+  function setMemory(m, announce = true) {
     if (m === state.memory || !passage.memories[m]) return;
     state.memory = m;
     paint();
+    if (announce) sharedMemory.set(m, root);
   }
+  if (memoryControl) sharedMemory.follow(root, m => setMemory(m, false));
 
   // ---------------------------------------------------------------- interaction: hover shows, click/tap pins, arrows step
   const tokenAt = e => e.target.closest?.(".cz-tk");

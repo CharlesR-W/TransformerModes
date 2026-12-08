@@ -6,7 +6,7 @@
 // Numbers that appear as text are never typed here: they are read from a `data-` attribute of the <figure> when the
 // page supplies one, otherwise from the build's own fact files (assets/x/*.facts.json), and the toys' numbers come
 // from assets/primer/toys.json (site/primer/make_toys.py).
-import { svgElement as S, loadAsset } from "./util.js";
+import { svgElement as S, loadAsset, sharedMemory } from "./util.js";
 
 // ------------------------------------------------------------------ small helpers
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -306,8 +306,8 @@ async function fork(figure, body) {
   const branches = [
     { name: "Depth embedding", step: "#primer/p-neighbours", stepName: "step 2", tab: "#depth", tabName: "Depth embedding",
       alike: "Alike: neighbours in a layer’s cloud of vectors, followed through the layers.",
-      rows: [[m => planes(m, false), "<b>Points:</b> every token of a chosen set of texts, at every layer."],
-        [m => planes(m, true), `Link each token to its nearest neighbours <span class="dg-k dg-k-within">within a layer</span> and to <span class="dg-k dg-k-thread">itself at the next layer</span>. Take the smoothest non-constant functions on that graph as coordinates.`],
+      rows: [[m => planes(m, false), "<b>Points:</b> selected token positions of a set of texts, repeated at every layer."],
+        [m => planes(m, true), `Link each token to its nearest neighbours <span class="dg-k dg-k-within">within a layer</span> and to <span class="dg-k dg-k-thread">itself at the next layer</span>. Take as coordinates the smoothest functions on that graph whose values average to zero at each layer.`],
         [seeDepth, "<b>You see:</b> a map in which a token is a dot that moves with depth."]] },
     { name: "Neighbour census", step: "#primer/p-census", stepName: "step 3", tab: "#viewer", tabName: "Viewer",
       alike: "Alike: similar vectors at one layer, with or without their recent pasts.",
@@ -458,16 +458,22 @@ async function lags(figure, body) {
   if (!mems.length) throw new Error("lags: the memory settings are not available");
   const decay = m => m === "none" ? 0 : m === "whole" ? 1 : 1 - 1 / Number(m);
   const A = ["…", "said", "that", "the", "old", "cat", "sat", "on", "the", "mat"], B = ["…", "saw", "how", "a", "big", "dog", "lay", "on", "the", "rug"];
-  let pick = Math.max(0, mems.indexOf("8")), parts = null;
+  let pick = Math.max(0, mems.indexOf(sharedMemory.value)), parts = null;      // linked to the passage figure below
   body.replaceChildren(); body.classList.add("dg-plain");
   const root = el("div", "dg dg-lags"); body.append(root);
-  root.append(el("p", "dg-title", rich(`Two passages, lined up at their last tokens. Tokens the same number of steps back (the same lag $s$) are compared by the dot product of their vectors $y$, and the memory setting decides how fast a comparison’s weight fades with the lag.`)));
+  root.append(el("p", "dg-title", rich(`Two passages, lined up at their last tokens. Tokens the same number of steps back (lag $s$) are compared by a dot product, with a weight that fades with the lag.`)));
   const bar = el("div", "dg-ctl"); bar.append(el("span", "dg-ctlname", "Memory $m$".replace("$m$", tex("m")))); root.append(bar);
-  segmented(bar, mems.map(m => m === "none" ? "none" : m === "whole" ? "whole past" : `about ${m}`), i => { pick = i; update(); }, pick, "Memory");
+  const seg = segmented(bar, mems.map(m => m === "none" ? "none" : m === "whole" ? "whole past" : `about ${m}`), i => setPick(i, true), pick, "Memory");
+  // one memory setting for this sketch and the passage figure below (census.js): each announces a change, the other follows
+  function setPick(i, announce) {
+    pick = i; seg.querySelectorAll("button").forEach((b, j) => b.setAttribute("aria-pressed", String(j === i))); update();
+    if (announce) sharedMemory.set(mems[i], root);
+  }
+  sharedMemory.follow(root, m => { const i = mems.indexOf(m); if (i >= 0 && i !== pick) setPick(i, false); });
   const st = stage(root);
   const sum = el("p", "dg-sum"); root.append(sum);
   const out = el("p", "dg-readout"); out.setAttribute("aria-live", "polite"); root.append(out);
-  root.append(el("p", "dg-fine", rich(`The words stand for the model’s vectors at those positions; the weights are exact, the passages are made up. Neighbours are then ranked by $K_a(t,t')\\big/\\sqrt{K_a(t,t)\\,K_a(t',t')}$.`)));
+  root.append(el("p", "dg-fine", rich(`The passages are made up; the weights are those of each setting, rounded to two decimals. This switch also sets the passage below. Neighbours are ranked by $K_a(t,t')\\big/\\sqrt{K_a(t,t)\\,K_a(t',t')}$.`)));
 
   function layout(W) {
     const wide = W >= 600, mL = wide ? 178 : 8, nL = clamp(Math.floor((W - mL - 10) / (wide ? 66 : 56)), 4, 8), cw = (W - mL - 10) / (nL + .6);
@@ -506,7 +512,7 @@ async function lags(figure, body) {
     sum.innerHTML = tex(parts.wide ? `K_a(t,t') \\;=\\; ${lhs} \\;${eq}\\; ${rhs}` : `\\begin{aligned} K_a(t,t') &= ${lhs} \\\\ &${eq} ${rhs} \\end{aligned}`, true);
     const half = a > 0 && a < 1 ? Math.log(.5) / Math.log(a) : null;
     out.innerHTML = rich(m === "none" ? `No memory: $a = 0$. Only the two current tokens are compared, $K_0(t,t') = y_t\\cdot y_{t'}$.`
-      : m === "whole" ? `Whole past: $a = 1$. Every lag counts the same, back to the start of the shorter of the two texts.`
+      : m === "whole" ? `Whole past: $a = 1$. Every lag counts the same, back to the start of the shorter prefix ($y = 0$ before a text starts). With vectors of length 1, tokens at positions $t < t'$ are then at most $\\sqrt{t/t'}$ alike: this setting favours similar positions in any text.`
       : `Memory $m = ${m}$: $a = 1 - 1/m ${Math.abs(a * 1000 - Math.round(a * 1000)) < 1e-9 ? "=" : "\\approx"} ${(+a.toFixed(3))}$. The weight halves ${Number.isInteger(half) ? "" : "about "}every ${half < 10 ? +half.toFixed(1) : Math.round(half)} token${half === 1 ? "" : "s"} back.`);
   }
   return widthDriven(body, layout, update);
@@ -532,7 +538,7 @@ async function probe(figure, body) {
     `A prefix $p$ is the opening of a document: a separator $x_0$ and the first $t$ tokens, as the inputs one block $F$ received. A probe $a$ is one more input, recorded at the same block in another document. $R_{p,a}$ is the block’s output at the probe’s position.`);
   // (b) the table of answers
   const b = card("2 · Tabulate the answers", "\\delta_{p,a} = R_{p,a} - \\operatorname*{mean}_{q}\\, R_{q,a}",
-    `One row per prefix, one column per probe; every entry is a vector in $\\mathbb{R}^d$. Row $\\delta_p$ says how the block’s answers after $p$ differ from those after the average prefix.`);
+    `One row per prefix, one column per probe; every entry is a vector in $\\mathbb{R}^d$. Row $\\delta_p$: how the block’s answers after $p$ differ from its mean answer to the same probe over all prefixes. Another origin (such as the answer after the separator alone) keeps every distance between prefixes but changes $K$’s eigenvalues and the axes.`);
   // (c) the comparison table and its eigenvectors
   const c = card("3 · Compare the rows", "K_{pq} = \\operatorname*{mean}_{a}\\; \\delta_{p,a}\\cdot\\delta_{q,a}, \\qquad K = U\\Lambda U^{\\top}",
     `A dot product, averaged over the probes; nothing is trained. The leading eigenvectors give each prefix its coordinates, $U\\sqrt{\\Lambda}$: one dot per prefix.`);
