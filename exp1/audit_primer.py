@@ -157,16 +157,16 @@ def slide_signature(part):
 # reports actual literals, text and source locations; do not refresh hashes blindly.
 REVIEWED_SLIDES = {
     "navigation": "5df9620643acb3213c429156d937e3b48c99394e3d63a03ad13a42e6c5611924",
-    "p-hero": "f64b47bfda241013d2987927867991ba1d655a3644cc965935517cc789212cf1",
+    "p-hero": "a3e948d525ccd5689aa4e36cfcc0c8d261bf1af2815d2d59a81206d5d5f3c05e",
     "p-network": "3a06ed0ef59238486bbad5d65cfb6c54afc110c0a70b3c07c231c1895c7ad03f",
     "p-three": "6da8dceba732a686798a193e76af0cd325d06f5407aeb4697e3020b962f6a655",
     "p-neighbours": "e4030f451fa65095e2a7d9e8b2f583b4206cac55d370bf26f3561cbefe448afc",
     "p-through-depth": "dd05e806afe82b1bb44d0f2007429da6aca679134f520f779f69434ff8b740db",
-    "p-two-models": "56c2b8010d8cf08258c5cbe5463961c51b821621a58d65d6e04d40516dd834d5",
+    "p-two-models": "91497630550a8dc1024740c3deda16ceab389b5c2aa08f2d38152d6d2e861831",
     "p-census": "29044cbfcf77b9118eb8aa3ab75c1c392e537397ab53afd5abe38038a320f5d9",
-    "p-memory": "1f6ef417e653d6e12c4b0837c42311b0d3db007df4276adca9ce500b8f95ccfa",
-    "p-probes": "fa54f0d3af166e166fe5a7bf786beaa0d1178c09bb6b81ad25b6fbc9382da227",
-    "p-prefixes": "922fb8d6e9fc2e1b96250625c8dbc403af1d6d749341c0a5db991b051369fd56",
+    "p-memory": "548d103e91c8cdf987918bbba226e6d38e5b7dea7db51f83f0d94e31c6259b07",
+    "p-probes": "d515f0c2e63adcadeec07c6e0a242223f7cdfd3b656b28a2c4feba7133766df7",
+    "p-prefixes": "a49f5c9b3b31d1d5335b4dea11d0cb4ef8680275485340caf7f9a6c198715126",
     "p-random": "2d75f66acbef7d90eda5fa87d7974defde22ee98590afe76c0b1c687a6db1d70",
     "p-tabs": "2e35866618a81ee6b63d79b8329e8cf8bf292e84d1fc07fb5460490b99e2054b",
     "p-refs": "23efc52985b2d7679be02688dd670a9655603d92c9d636e052bf4ca73368f9c2",
@@ -174,11 +174,11 @@ REVIEWED_SLIDES = {
 REVIEWED_JS = {
     "js/primer.js": "3843ff813e74eff4f0884dc8672ba26e054a4f83ff6be937f6feea8a6d01d589",
     "js/primer/util.js": "0430464c7ac2fe3157d1c7f41e3b3b61dbfac7f2034617c9f38765fc9bf5140e",
-    "js/primer/diagrams.js": "c263c921c74446a11fec183ddd364aa87a817b200a8f277ee2003e5fa6caeb1e",
+    "js/primer/diagrams.js": "06096c962fd3d49fe7e0d84c8acc5ee545a3146b36870807c8e21715a80779e7",
     "js/primer/depth.js": "b75c0dd8bf9f1f72ce3a64dcff8527b5c563f8f8593aef3e31e425e5bc5e338d",
-    "js/primer/census.js": "6d4f4d03ecd364079896112a97909c04a4c06235e19b084ba632e109537d6bf9",
-    "js/primer/hk.js": "08488507647531a84dce736eb096d25a3fb24b65ee9a6b33265a6ca79b0c3a7c",
-    "js/primer/tabs.js": "8c13ef1f8c4e6f341952bf2bb9c86a9eb41cefcc5cd13f56edfbe8b89e892da9",
+    "js/primer/census.js": "c595f9f0dba412034ba4862788727deb16d20364bf0d1162284da43a96c0abd9",
+    "js/primer/hk.js": "e71b0559565db8210fbf040726fc076874e2c8453be9b89e7be8671bf6eec56d",
+    "js/primer/tabs.js": "7982a2a00eaae0200b96ccf74137a1301ccd7aead8f853c3cb97a59ccc0d0a1e",
 }
 
 
@@ -330,6 +330,11 @@ def review_page(a, add):
     add("page_numbers", "lags.memory_fact_lookup", mem == {s["memory"] for s in manifest["settings"]},
         f"site/js/primer/diagrams.js:457 discovers the available memories from E1 keys {sorted(mem)}.")
     template = " ".join(source.split())
+    slides = {key: part for key, _, part in section_texts(source)}
+    add("page_numbers", "depth.hero_fit_note_link",
+        'href="#primer/p-fit-note"' in slides["p-hero"] and index.count('id="p-fit-note"') == 1
+        and '<p id="p-fit-note"><b>The hero\'s fit</b>' in slides["p-two-models"],
+        "site/content/primer.html:44 links to the fit explanation at :208 on slide 5.")
     add("page_numbers", "memory.passage_scope",
         "a majority only at 64" in template and "and the whole past" in template,
         "site/content/primer.html:251–256 restricts the majority to the two longest memory settings. "
@@ -350,8 +355,12 @@ def review_page(a, add):
         "site/js/primer/diagrams.js:476,500–511. For example, at memory 64 the lag-one weight "
         "is 63/64 = 0.984375 and its label is 0.98.")
     add("page_numbers", "probe.average_prefix",
-        "mean answer to the same probe over all prefixes" in diagram,
-        "site/js/primer/diagrams.js:540–541. For each probe, subtract the mean of its individual prefix responses.")
+        all(text in diagram for text in ("mean answer to the same probe over all prefixes",
+            "primary origin is the answer after the separator alone",
+            "keeps every distance between whole rows but can change the leading axes")),
+        "site/js/primer/diagrams.js:541. SPEC_HANKEL §2: the toy subtracts each probe's mean response. "
+        "The primary origin subtracts its separator-only response. A common row translation cancels "
+        "in every pairwise difference in full response space but can change the uncentred Gram spectrum.")
     census_js = (a.site / "js/primer/census.js").read_text()
     add("page_numbers", "census.similarity_definition",
         all(t in census_js for t in ("cosine of the angle between the two token vectors",
@@ -485,14 +494,15 @@ def tab_checks(a, add):
                      state["c"] == "cut" and hk["depths"][j] == "½")
             alt = re.search(r"alt: L => `([^`]+)`", layers_copy)
             add("page_numbers", "tabs.layers.alt_colour_key", bool(alt and
-                re.search(r"cut|length", alt[1], re.I) and "key of document colours" not in alt[1]),
+                "a colour key for prefix length" in alt[1] and state["c"] == "cut"),
                 f"site/js/primer/tabs.js:55: both exports show the cut-position colour key, "
-                f"{min(hk['rows']['cuts'])} to {max(hk['rows']['cuts'])} tokens; name it in the alternative text.")
+                f"{min(hk['rows']['cuts'])} to {max(hk['rows']['cuts'])} tokens.")
             init = [u["name"] for u in hk["units"] if u["weights"] == "init"]
-            add("page_numbers", "tabs.layers.weights_scope", len(models) == len(init) or
-                "the same models with untrained weights" not in layers_copy,
+            add("page_numbers", "tabs.layers.weights_scope",
+                set(init) == {"Pythia-160m", "OLMo-1B"} and
+                "freshly sampled weights for Pythia-160m and OLMo-1B" in layers_copy,
                 f"site/js/primer/tabs.js:62: trained panels {[u['name'] for u in models]}, "
-                f"random-weight panels {init}; qualify which models are available.")
+                f"random-weight panels {init}. exp1/hankel.py:245–246 instantiates from configuration at seed 0.")
         add("page_numbers", "tabs.state_meaning." + key, valid, f"{loc} independently decoded selected tab controls.")
         add("page_numbers", "tabs.label_set." + key, set(expected) == set(values), f"{loc} {sorted(values)}")
         for field, value in expected.items():
@@ -829,15 +839,15 @@ def census_checks(a, add):
         + ", ".join(f"{m} {100 * whole_pool[m][2]:.4f}%" for m in mems))
 
     page = " ".join((a.site / "content/primer.html").read_text().split())
-    add("page_numbers", "memory.random_reference_scope", "the formula alone gives" not in page,
+    add("page_numbers", "memory.random_reference_scope",
+        "whole past even this reference gives {{fact:x.e1-neighbours.random.mem_whole.near}}" in page,
         f"site/content/primer.html:264. The {100 * null['whole'][2]:.4f}% is measured on the actual ordered texts "
         "with a fixed random vector per token ID. The formula gives a position-dependent upper bound on cosine; "
-        "it does not determine the empirical near-neighbour share. Replace ‘the formula alone’ with ‘this reference’.")
-    add("page_numbers", "census.colour_distance_legend", "the further a token's colour is from the page background" not in js,
-        "site/js/primer/census.js:78. Light theme, memory 8: position 1,238 (52 far + 6 near) renders "
-        "rgb(167,189,227), OKLab distance 0.20526 from paper; position 1,336 (34 far + 26 near) renders "
-        "rgb(198,180,193), distance 0.20374. The larger own-text share is closer to paper. Say the background, "
-        "blue and orange are mixed in proportion to the three counts.")
+        "it does not determine the empirical near-neighbour share.")
+    add("page_numbers", "census.colour_distance_legend",
+        "the background, blue and orange are mixed in proportion to the three counts" in js,
+        "site/js/primer/census.js:78. palette() and paint() give OKLab weights other/64, far/64 "
+        "and near/64 to paper, blue and orange, respectively, before display conversion and rounding.")
 
     # The E2 handoff reports a direction of change. Rebuild both agreement measures from
     # covered, matched strata rather than quoting the linked experiment's headline.
@@ -1187,9 +1197,9 @@ def depth_checks(a, add):
         f"the same {len(shown)} unflagged document sets: {', '.join(r['set'] for r in shown)}. "
         "For every set, matched overlap exceeds both shuffled means.")
     add("page_numbers", "depth.overlap.fixed_interpretation",
-        "expected to leave" in claim and "another occurrence" not in claim,
-        "site/content/primer.html:191. The expectation is now labelled, but within-ID permutations "
-        "include each token's original occurrence. Replace 'another occurrence' with 'a random occurrence'. "
+        "expected to leave" in claim and "a random occurrence of the same word piece" in claim,
+        "site/content/primer.html:191. Within-ID permutations include each token's original occurrence. "
+        "A group of size m contributes m × (1/m) = 1 expected fixed point. "
         f"For d08 the expected fixed fraction is {lead['in_place']:.3%}.")
     for i, line in enumerate(js.splitlines(), 1):
         if "pct(" in line and ".in_place)" in line:
@@ -1507,22 +1517,20 @@ def hankel_checks(a, add):
         f"site/content/primer.html:376–378. {len(docs)} prefix documents, {len(donor_docs)} other "
         "documents supplying the probes, verified against Stage A's complete pool and the full-run design.")
     add("page_numbers", "hk.scope.rank_ceiling",
-        'most modes possible: ${D.ceiling.toLocaleString("en")} (prefixes − 1)' in js_source and
+        'rank ceiling: ${D.ceiling.toLocaleString("en")} modes in total (prefixes − 1)' in js_source and
         all(max(series) <= (9 * ceiling + 9) // 10 for m in models for series in m["n90"].values()),
         f"site/js/primer/hk.js:273. {ceiling:,} is the centered rank upper bound. The label now "
         f"distinguishes it from n90, which can be at most {(9 * ceiling + 9) // 10:,}.")
     add("page_numbers", "hk.scope.realization_theorem",
-        "a past × future table, a Hankel matrix; for a finite-dimensional linear time-invariant system its rank"
-        not in slides["p-probes"],
-        "site/content/primer.html:296–298. Ho–Kalman concerns the full Markov-parameter Hankel matrix, "
-        "or a sufficiently large block of it. A memoryless system y=u has minimal state dimension 0 "
-        "but its raw answers to nonzero inputs give a rank-1 past-by-future table. Name the full Hankel "
-        "matrix of impulse-response coefficients at positive lags in the theorem sentence.")
+        "For a finite-dimensional linear time-invariant system, the Hankel matrix of its delayed impulse responses"
+        in slides["p-probes"] and "measure how these answers vary, not a minimal state's size" in slides["p-probes"],
+        "site/content/primer.html:296–302. The system's Hankel matrix has blocks C A^(i+j) B, i,j >= 0. "
+        "It factors into observability and reachability matrices and has the minimal realization's dimension "
+        "as its rank. Direct feedthrough is excluded. The sampled one-step response table has a separate interpretation.")
     add("page_numbers", "hk.scope.prefix_identity_across_blocks",
-        "a prefix cannot be followed from block to block" not in prefix_slide,
+        "the same prefix can be found at every block, but each block has its own axes" in prefix_slide,
         "site/content/primer.html:319–320. The same document/cut identifies a row at every block. "
-        "site/js/hankel.js:118 changes blocks and :241–243 rings the same hovered row. Say the same "
-        "prefix can be identified at each block but its positions are in separately fitted coordinates.")
+        "site/js/hankel.js:118 changes blocks and :241–243 rings the same hovered row. Each block supplies its own axes.")
 
 
 def main():
