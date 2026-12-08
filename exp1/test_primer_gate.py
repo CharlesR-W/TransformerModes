@@ -35,8 +35,9 @@ def audit_case(tmp_path, monkeypatch):
     presentation = {p: file_hash(site / p) for p in bs.PRIMER_PRESENTATION}
     assets = ("assets/primer/hk/prefixes.json", "assets/primer/tabs/tabs.json", "assets/x/primer_hk.facts.json",
               "assets/x/primer_depth.facts.json", "assets/x/primer_census.facts.json")
-    for name in (*assets, "assets/x/depth.facts.json"):
+    for name in (*assets, *(f"assets/x/{n}" for n in bs.PRIMER_SHARED_FACTS)):
         write(out / name, "{}")
+    shared = {n: file_hash(out / "assets" / "x" / n) for n in bs.PRIMER_SHARED_FACTS}
     files = {p: file_hash(out / p) for p in assets}
     report = dict(
         audit="primer", passed=True,
@@ -46,6 +47,7 @@ def audit_case(tmp_path, monkeypatch):
             json.dumps(files, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()).hexdigest()),
         presentation_sha256=hashlib.sha256(json.dumps(presentation, sort_keys=True).encode()).hexdigest(),
         sources={name: file_hash(path) for name, path in sources.items()},
+        shared_facts_sha256=hashlib.sha256(json.dumps(shared, sort_keys=True).encode()).hexdigest(),
     )
     write(audit, json.dumps(report))
     return (out, audit, data, depth, fit, hankel), report
@@ -85,6 +87,13 @@ def test_gate_refuses_changed_presentation(audit_case):
     args, _ = audit_case
     write(bs.HERE / "js/primer/diagrams.js", "// Changed")
     assert any("presentation_sha256 differs" in p for p in bs.primer_problems(*args))
+
+
+@pytest.mark.parametrize("name", ("viewer.facts.json", "hk.facts.json"))
+def test_gate_refuses_changed_shared_facts(audit_case, name):
+    args, _ = audit_case
+    write(args[0] / "assets" / "x" / name, '{"changed": true}')
+    assert any("shared_facts_sha256 differs" in p for p in bs.primer_problems(*args))
 
 
 @pytest.mark.parametrize("source", ("depth_meta_sha256", "fit_meta_sha256", "hankel_meta_sha256", "stage_a_audit_sha256"))

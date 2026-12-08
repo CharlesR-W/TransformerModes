@@ -440,6 +440,10 @@ PRIMER_PRESENTATION = (
     "xsite/gen_primer_census.py", "xsite/gen_primer_hk.py", "primer/make_toys.py",
 )
 PRIMER_FACTS = ("assets/x/primer_census.facts.json", "assets/x/primer_depth.facts.json", "assets/x/primer_hk.facts.json")
+# Other studies' fact files whose records the Primer's text also quotes; the audit records their hash, so a passing
+# report is not reused after one of them changes.
+PRIMER_SHARED_FACTS = ("viewer.facts.json", "depth.facts.json", "d1-depth.facts.json", "e1-neighbours.facts.json",
+                       "hk.facts.json")
 
 
 def primer_problems(out: Path, audit_path: Path, data: Path, depth: Path, fit: Path, hankel: Path):
@@ -483,6 +487,15 @@ def primer_problems(out: Path, audit_path: Path, data: Path, depth: Path, fit: P
         problems.append(f"Primer source file(s) missing: {', '.join(missing)}")
     elif report.get("sources") != {k: sha256_file(p) for k, p in source_paths.items()}:
         problems.append("the Primer audit checked different source files (sources differ)")
+
+    shared = [out / "assets" / "x" / name for name in PRIMER_SHARED_FACTS]
+    missing = [p.name for p in shared if not p.is_file()]
+    if missing:
+        problems.append(f"fact file(s) the Primer quotes are missing from the build: {', '.join(missing)}")
+    elif report.get("shared_facts_sha256") != hashlib.sha256(
+            json.dumps({p.name: sha256_file(p) for p in shared}, sort_keys=True).encode()).hexdigest():
+        problems.append("the other studies' facts the Primer quotes differ from what the audit checked "
+                        "(shared_facts_sha256 differs)")
 
     inv = report.get("inventory")
     if not isinstance(inv, dict) or inv.get("algorithm") != "sha256" or not isinstance(inv.get("files"), dict):
